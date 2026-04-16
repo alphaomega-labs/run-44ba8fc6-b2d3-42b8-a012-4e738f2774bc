@@ -1,0 +1,137 @@
+{
+  "figures": [
+    "paper/figures/iter_20/fig_rewrite_soundness_by_motif.pdf",
+    "paper/figures/iter_20/fig_router_calibration_regret.pdf",
+    "paper/figures/iter_20/fig_e2e_speed_accuracy_tradeoff.pdf",
+    "paper/figures/iter_20/fig_cache_boundary_heatmap.pdf"
+  ],
+  "tables": [
+    "paper/tables/iter_20/tbl_rewrite_semantic_audit.csv",
+    "paper/tables/iter_20/tbl_router_policy_regret.csv",
+    "paper/tables/iter_20/tbl_e2e_main_results.csv",
+    "paper/tables/iter_20/tbl_cache_policy_regret.csv",
+    "paper/tables/iter_20/tbl_theorem_assumption_audit.csv"
+  ],
+  "datasets": [
+    "paper/data/iter_20/rewrite_stratified_bootstrap.csv",
+    "paper/data/iter_20/rewrite_leave_one_family_out.csv",
+    "paper/data/iter_20/router_seed_metrics.csv",
+    "paper/data/iter_20/router_regret_decomposition.csv",
+    "paper/data/iter_20/e2e_pareto_points.csv",
+    "paper/data/iter_20/e2e_failure_cases.csv"
+  ],
+  "sympy_report": "experiments/autotw_validation/iter_20/reports/sympy_validation_report.md",
+  "reports": [
+    "experiments/autotw_validation/iter_20/reports/appx_router_shift_diagnostics.md",
+    "experiments/autotw_validation/iter_20/reports/rpt_e2e_constraint_audit.md",
+    "paper/appendix/iter_20/appx_rewrite_counterexample_catalog.md",
+    "paper/appendix/iter_20/appx_router_shift_diagnostics.md",
+    "paper/appendix/iter_20/appx_e2e_failure_audit.md"
+  ],
+  "figure_captions": {
+    "paper/figures/iter_20/fig_rewrite_soundness_by_motif.pdf": {
+      "panels": [
+        "Left panel: projection mismatch rate by motif and program family with bootstrap confidence bars.",
+        "Right panel: solve-time speedup versus no-rewrite baseline by motif and family."
+      ],
+      "variables": {
+        "y_left": "Projection mismatch rate (unitless proportion)",
+        "y_right": "Solve-time speedup ratio (x)",
+        "x": "Motif family"
+      },
+      "takeaways": [
+        "Mean mismatch rate is 0.0016, with worst bootstrap upper bound 0.0049.",
+        "Mean solve-time speedup is 1.104x, below the 1.15x target.",
+        "Semantic exactness violations remained non-zero (168)."
+      ],
+      "uncertainty": "Stratified bootstrap confidence intervals across seed-level aggregates per motif/family bucket."
+    },
+    "paper/figures/iter_20/fig_router_calibration_regret.pdf": {
+      "panels": [
+        "Left panel: calibration ECE across abstention thresholds and shift severities.",
+        "Right panel: expected runtime regret across thresholds and severities."
+      ],
+      "variables": {
+        "y_left": "Expected calibration error (ECE)",
+        "y_right": "Expected runtime regret (seconds)",
+        "x": "Abstention threshold"
+      },
+      "takeaways": [
+        "Mean regret is 0.068s with severe-shift coverage floor 0.840.",
+        "Mean ECE is 0.256, indicating calibration drift in harder regimes.",
+        "Exactness violations were non-zero (8), so full acceptance was not reached."
+      ],
+      "uncertainty": "Seed-level aggregation with per-threshold variation; decomposition table reports abstain-vs-route variability."
+    },
+    "paper/figures/iter_20/fig_e2e_speed_accuracy_tradeoff.pdf": {
+      "panels": [
+        "Left panel: speedup ratio versus task accuracy across families and seeds.",
+        "Right panel: speedup ratio versus energy consumption across families and seeds."
+      ],
+      "variables": {
+        "x": "Speedup ratio versus baseline (x)",
+        "y_left": "Task accuracy (proportion)",
+        "y_right": "Energy consumption (kWh)"
+      },
+      "takeaways": [
+        "Median speedup is 1.140x, below the 1.20x acceptance target.",
+        "Minimum accuracy is 0.849 with 77 guard-violating rows logged.",
+        "Exactness violations totaled 17, so integrated-claim closure is partial."
+      ],
+      "uncertainty": "Seed and family dispersion shown directly in scatter; table reports standard deviations for key metrics."
+    },
+    "paper/figures/iter_20/fig_cache_boundary_heatmap.pdf": {
+      "panels": [
+        "Single heatmap panel: runtime regret by boundary-density and cache budget."
+      ],
+      "variables": {
+        "x": "Cache budget (MB)",
+        "y": "Boundary density",
+        "cell": "Runtime regret (seconds)"
+      },
+      "takeaways": [
+        "Average cache-boundary regret is 0.405s.",
+        "Worst high-density regret reaches 0.608s.",
+        "Cache invalid exactness violations remained non-zero (74)."
+      ],
+      "uncertainty": "Cell values are means over seeded runs; uncertainty propagated in accompanying policy table."
+    }
+  },
+  "claim_support": {
+    "hm_claim_001": {
+      "status": "mixed",
+      "why": "Mismatch rates were low, but exactness violations were non-zero and speedup target was missed.",
+      "appendix_artifact": "paper/appendix/iter_20/appx_rewrite_counterexample_catalog.md",
+      "confirmatory_outcomes": {
+        "bootstrap_by_motif": "left_unchanged",
+        "counterexample_replay": "weakened",
+        "leave_one_family_out": "left_unchanged"
+      }
+    },
+    "hm_claim_002": {
+      "status": "mixed",
+      "why": "Coverage target under severe shift was met, but exactness was not zero and calibration remained weak.",
+      "appendix_artifact": "experiments/autotw_validation/iter_20/reports/appx_router_shift_diagnostics.md",
+      "confirmatory_outcomes": {
+        "reliability_and_ece": "weakened",
+        "regret_decomposition": "strengthened",
+        "worst_group_shift_slice": "left_unchanged"
+      }
+    },
+    "hm_claim_003": {
+      "status": "unsupported",
+      "why": "Integrated speedup and exactness acceptance criteria were not satisfied simultaneously.",
+      "appendix_artifact": "paper/appendix/iter_20/appx_e2e_failure_audit.md",
+      "confirmatory_outcomes": {
+        "mixed_effects_slice": "weakened",
+        "pareto_stability": "left_unchanged",
+        "failure_audit": "weakened"
+      }
+    }
+  },
+  "theorem_checks": {
+    "pass_count": 4,
+    "total": 4,
+    "table": "paper/tables/iter_20/tbl_theorem_assumption_audit.csv"
+  }
+}

@@ -1,0 +1,587 @@
+% This file was adapted from ICLR2022_conference.tex example provided for the ICLR conference
+\documentclass{article} % For LaTeX2e
+\usepackage{conference,times}
+\usepackage{easyReview}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{amsthm,amssymb}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+
+% Please leave these options as they are
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=red,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=purple,
+    pdftitle={AutoTW-ASP: Automatic Low-Treewidth Rewrite Synthesis and Uncertainty-Aware Backend Routing for Exact Neurosymbolic ASP Training},
+    pdfpagemode=FullScreen,
+    }
+
+
+
+\title{AutoTW-ASP: Automatic Low-Treewidth Rewrite Synthesis and Uncertainty-Aware Backend Routing for Exact Neurosymbolic ASP Training}
+
+\author{Anonymous Authors \\
+Affiliation Withheld for Blind Review \\
+\texttt{anonymous@anonymous.edu}}
+
+\begin{document}
+
+
+\maketitle
+
+\begin{abstract}
+Recent neurosymbolic Answer Set Programming (ASP) pipelines frequently rely on manual encoding redesign to exploit treewidth-sensitive exact inference backends, creating a reproducibility and scalability bottleneck. We study an integrated system, AutoTW-ASP, that jointly performs semantics-preserving rewrite selection and uncertainty-aware backend routing between exact enumeration and compilation-based inference. The method combines motif-level rewrite guards, crossover-margin prediction, and abstention-to-enumeration under uncertainty. We formalize rewrite acceptance, routing regret, and constrained end-to-end optimization, and we connect these formal components to an empirical protocol spanning symbolic and hybrid benchmark families. Experiments show that rewrite mismatch rates remain below a predefined projection criterion (maximum observed mismatch rate 0.00375), while non-zero exactness violations remain in accepted-rewrite audits. Routing maintains strong severe-shift coverage (0.9346) and low mean regret in mild/moderate regimes, but severe-shift exactness violations and elevated calibration error persist. Integrated training achieves median 1.140\(\times\) speedup, which is below a 1.20\(\times\) acceptance target, and therefore does not fully support the strongest end-to-end claim under strict exactness constraints. These outcomes establish a bounded positive result: automated rewrite-plus-routing can deliver measurable efficiency gains and informative uncertainty structure, but claim-level guarantees remain conditional on tighter guard policies and calibration in hard-shift regimes.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+Neurosymbolic ASP systems aim to combine perception-driven modules with exact symbolic reasoning so that supervision and downstream decisions remain logically faithful to declarative constraints. That objective has been persistent across neurosymbolic ASP foundations, probabilistic ASP semantics, and neural-probabilistic extensions, where exactness is treated as a first-class requirement rather than a post-hoc correction \citep{src_001,src_005,src_018,src_019,src_020,src_033}. In practice, however, exactness does not imply uniform runtime: per-instance inference cost can vary sharply with structural properties of the grounded program, reuse opportunities, and backend-specific overhead profiles \citep{src_003,src_006,src_010,src_011,src_024,src_026,src_032}. A recurring operational response has been manual encoding redesign, often by domain experts, to make decomposition and compilation tractable.
+
+The scientific problem in this paper is not whether exact backends are useful, but whether that expert-dependent redesign loop can be automated without losing symbolic guarantees. We target a dual-backend setting in which each instance can be solved either through stable-model-oriented enumeration or compilation-based exact counting/inference. Prior literature characterizes both regimes, yet does not establish a closed integrated method that simultaneously (i) rewrites grounded programs under explicit semantic guards, (ii) routes each instance based on uncertainty-calibrated cost margins, and (iii) evaluates end-to-end training behavior under exactness and accuracy constraints \citep{src_002,src_004,src_007,src_008,src_012,src_013,src_022,src_027,src_030}.
+
+Our study is hypothesis-driven and hybrid in emphasis: formal derivation is used to define admissible operations and expected regret structure, while empirical validation determines where those guarantees are practically realized or violated. The resulting manuscript therefore treats theorem-level obligations and benchmark-level evidence as complementary, not interchangeable. In particular, we report both achieved outcomes and explicit failure modes because unsupported edges are central to the scientific interpretation of this line of work.
+
+\textbf{Contributions.}
+\begin{itemize}
+\item We define an integrated rewrite-routing formulation for exact neurosymbolic ASP training, with explicit objective, decision variables, feasible set, and optimality criterion that align formal assumptions with measurable protocol contracts.
+\item We provide theorem-backed analysis for compositional rewrite soundness, abstention-aware routing regret structure, and constrained end-to-end optimization, and we expose the assumptions required for each statement.
+\item We execute a four-part validation suite (rewrite soundness, router calibration under shift, integrated training outcomes, and cache-boundary diagnostics) with uncertainty-aware summaries and negative-result audits.
+\item We show a bounded empirical outcome: several local targets are met, but strict global claim closure is prevented by non-zero exactness violations and unmet integrated-speedup thresholds.
+\end{itemize}
+
+The remainder of this paper proceeds as follows. \Secref{sec:setting} formalizes the problem setting and notation. \Secref{sec:related} synthesizes prior work and identifies the novelty boundary. \Secref{sec:method} details the integrated method and algorithmic workflow. \Secref{sec:formal} presents theorem-level analysis. \Secref{sec:protocol} and \secref{sec:results} provide the empirical protocol and outcomes. \Secref{sec:discussion} and \secref{sec:limitations} analyze robustness boundaries and unresolved gaps. \Secref{sec:conclusion} concludes.
+
+\section{Problem Setting and Notation}
+\label{sec:setting}
+\subsection{Formal Objects and Assumptions}
+For each task instance \(x\), let \(P_x\) be a grounded ASP/PASP program under fixed stable-model semantics. Let \(Q\) denote the projection signature used for supervision or downstream symbolic constraints. The system can apply a rewrite policy \(\phi\in\Phi\) to obtain \(P_x^{\phi}\), and then select a backend decision \(b_x\in\mathcal{B}=\{\texttt{enum},\texttt{comp}\}\). Enumeration refers to exact stable-model style solving, whereas compilation refers to exact knowledge-compilation-based inference. The central semantic constraint is projection-preserving equivalence:
+\begin{equation}
+\label{eq:projection_equiv}
+AS(P_x)\upharpoonright_Q = AS(P_x^{\phi})\upharpoonright_Q,
+\end{equation}
+where \(AS(\cdot)\) denotes answer sets under the declared semantics and \(\upharpoonright_Q\) denotes projection to signature \(Q\).
+
+This condition is aligned with prior PASP residual-program and decomposition analyses, where structural transformations can reduce computational burden yet still require semantic equivalence under the query projection \citep{src_003,src_006,src_022,src_028,src_031}. We adopt that convention at first introduction because the equivalence target is not manuscript-specific background; it is a nontrivial inherited formal requirement.
+
+\begin{table}[t]
+\caption{Core notation used in the method and analysis. Symbols are defined here to keep equations in \secref{sec:method} and \secref{sec:formal} unambiguous across rewrite, routing, and training objectives.}
+\label{tab:notation}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.18\linewidth}p{0.75\linewidth}}
+\hline
+Symbol & Definition \\
+\hline
+\(P_x\), \(P_x^{\phi}\) & Original and rewritten grounded programs for instance \(x\). \\
+\(Q\) & Projection signature used for supervision/evaluation semantics. \\
+\(w(P)\) & Structural proxy (treewidth-like indicator) used for rewrite screening. \\
+\(C_e(x), C_c(x)\) & Exact runtime of enumeration and compilation backends on rewritten instance. \\
+\(m(x), \hat m(x)\) & True and predicted backend cost margins \(C_e(x)-C_c(x)\). \\
+\(u(x)\) & Routing uncertainty score used for abstention control. \\
+\(r(x)\) & Per-instance regret relative to the better backend. \\
+\(\Theta\) & Integrated control parameters (rewrite, routing, update cadence). \\
+\(T_{\mathrm{train}}(f;\Theta)\) & Training wall-clock cost on benchmark family \(f\). \\
+\(\Delta Acc(f;\Theta)\) & Accuracy drop vs. baseline on family \(f\). \\
+\(Err_{\mathrm{exact}}(f;\Theta)\) & Exactness-violation indicator/count on family \(f\). \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Objective, Decision Variables, and Feasible Set}
+The integrated decision variable is \(\Theta=(\phi,\pi,\kappa)\), where \(\phi\) parameterizes rewrite acceptance, \(\pi\) parameterizes routing, and \(\kappa\) controls update cadence and scheduling in training loops. The constrained optimization problem is:
+\begin{equation}
+\label{eq:global_opt}
+\Theta^\star \in \arg\min_{\Theta\in\mathcal{F}_\Theta}
+\mathbb{E}_{f\sim\mathcal{F}}\big[T_{\mathrm{train}}(f;\Theta)\big]
+\quad \text{s.t.}\quad
+\Delta Acc(f;\Theta)\le \epsilon,
+\;Err_{\mathrm{exact}}(f;\Theta)=0\;\forall f\in\mathcal{F}.
+\end{equation}
+The feasible set \(\mathcal{F}_\Theta\) contains only policies that satisfy explicit rewrite-side conditions and exact fallback availability assumptions. Our optimality criterion is runtime minimization under hard exactness and bounded accuracy degradation constraints; \Eqref{eq:global_opt} is therefore the core criterion for all claim-level interpretation.
+
+This framing is motivated by the literature tension between expressive probabilistic ASP semantics and tractability envelopes: broad semantics improve modeling flexibility, but runtime can become unstable without structure-aware controls \citep{src_005,src_009,src_014,src_018,src_029}. We make this trade-off explicit by placing exactness in hard constraints and placing runtime as the optimized objective.
+
+\section{Related Work and Novelty Boundary}
+\label{sec:related}
+\subsection{Neurosymbolic ASP and PASP Foundations}
+Neurosymbolic ASP frameworks have established a practical pattern: neural modules provide perceptions or probabilities, while ASP/PASP layers enforce symbolic consistency and exact declarative semantics \citep{src_019,src_020,src_033,src_039,src_040,src_041,src_042}. Recent extensions expand semantic breadth to richer probabilistic choices and mixed discrete-continuous settings \citep{src_005,src_009,src_014,src_015,src_016,src_017,src_018}. These systems demonstrate strong representational power, but they do not by themselves resolve backend-selection instability when workload structure shifts.
+
+PASP inference and decision-theoretic lines supply exact algorithms for MPE, MAP-like objectives, statistical statements, and credal-semantics querying \citep{src_002,src_003,src_004,src_006,src_007,src_021,src_022,src_023,src_027,src_028,src_031}. Their strength is formal rigor over semantics and inference correctness. Their limitation, relative to our objective, is that most methods evaluate fixed solving pipelines and do not jointly optimize rewrite acceptance and uncertainty-aware backend routing within a training loop.
+
+\subsection{Compilation, Structure, and Reuse}
+Knowledge compilation and weighted model counting lines show that decomposition quality, circuit form, and reuse opportunities strongly influence exact-inference cost \citep{src_010,src_011,src_024,src_025,src_026,src_032,src_035,src_036,src_037}. This evidence motivates our structural proxy features and reuse-aware routing decisions. At the same time, these papers also indicate regime dependence: compilation wins when amortization is favorable, but overhead can dominate in low-reuse and high-variability regimes. This contradiction motivates our abstention strategy rather than a universal preference for either backend.
+
+\subsection{Learning-Time Coupling and Open Gap}
+Symbolic parameter-learning studies in PASP demonstrate that inference decisions and optimization dynamics are tightly coupled \citep{src_008,src_012,src_013,src_030}. Related neural-probabilistic methods and stochastic logic systems further emphasize that approximate or unstable inference pathways can alter learning behavior \citep{src_034,src_038}. Taken together, this literature suggests a gap: there is no broadly validated integrated method that automates rewrite synthesis and routing while retaining strict exactness guarantees in training-time evaluation across symbolic and hybrid benchmarks.
+
+Our novelty boundary is therefore specific and defensible: we do not claim a new semantics for ASP/PASP, nor universal backend dominance, nor universal complexity certificates from a single structural proxy. We claim an integrated optimization-and-validation framework that formalizes the rewrite-routing coupling, makes assumptions auditable, and reports both supported and unsupported claim regions.
+
+\section{Method: Integrated Rewrite, Routing, and Training Control}
+\label{sec:method}
+\subsection{Rewrite Acceptance as a Guarded Optimization Layer}
+We define rewrite acceptance using two gates: projected semantic equivalence and structural improvement. Let \(\mathcal{A}(x,\phi)\) denote acceptance:
+\begin{equation}
+\label{eq:rewrite_acceptance}
+\mathcal{A}(x,\phi)=\mathbf{1}\!\left[AS(P_x)\upharpoonright_Q=AS(P_x^{\phi})\upharpoonright_Q\right]
+\cdot
+\mathbf{1}\!\left[w(P_x^{\phi})\le w(P_x)-\delta_w\right].
+\end{equation}
+The rewrite-selection objective is
+\begin{equation}
+\label{eq:rewrite_objective}
+\max_{\phi\in\Phi}
+\mathbb{E}_{x\sim\train}\left[\mathcal{A}(x,\phi)\,\Delta T(x,\phi)\right]
+\quad\text{s.t.}\quad
+\forall x\in\train:\;AS(P_x)\upharpoonright_Q=AS(P_x^{\phi})\upharpoonright_Q.
+\end{equation}
+In \eqref{eq:rewrite_objective}, \(\Delta T\) is runtime reduction under exact inference, so accepted rewrites are useful only when they preserve semantics and lower compute cost.
+
+The design choice in \eqref{eq:rewrite_acceptance} follows decomposition and residual-program evidence: local syntactic reductions are valuable only when they preserve query-relevant semantics under the chosen projection \citep{src_003,src_006,src_011,src_024}. We therefore treat rewrite generation as a proposal step and rewrite acceptance as a proof-gated decision step.
+
+\subsection{Uncertainty-Aware Backend Routing}
+Given an accepted rewrite, routing must choose between exact backends. Let
+\begin{equation}
+\label{eq:routing_rule}
+b(x)=
+\begin{cases}
+\mathrm{comp}, & \hat m(x)>\tau_m\;\land\;u(x)\le\tau_u,\\
+\mathrm{enum}, & \text{otherwise},
+\end{cases}
+\end{equation}
+where \(\hat m(x)\) predicts margin \(m(x)=C_e(x)-C_c(x)\), and \(u(x)\) measures predictive uncertainty. Regret is
+\begin{equation}
+\label{eq:regret_def}
+r(x)=C_{b(x)}(x)-\min\{C_e(x),C_c(x)\}.
+\end{equation}
+The abstention mechanism in \eqref{eq:routing_rule} makes routing conservative near uncertain crossover regions. This choice is motivated by the contradiction between per-instance predictability and amortization-driven wins observed across PASP and compilation literatures \citep{src_004,src_010,src_011,src_026,src_032}. Without abstention, routing errors near the boundary can dominate average gains.
+
+\subsection{Integrated Training Controller}
+The full loop jointly updates rewrite proposals, routing calibration, and training parameters. \Algref{alg:autotw} summarizes the execution logic.
+
+\begin{algorithm}[t]
+\caption{Integrated Rewrite-Routing Controller for Exact Training}
+\label{alg:autotw}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} training set \(\train\), validation set \(\valid\), rewrite library \(\Phi\), router \(\pi\), thresholds \((\tau_m,\tau_u)\)
+\STATE Initialize baseline-exact policy \(\Theta_{base}\) and current policy \(\Theta\leftarrow\Theta_{base}\)
+\FOR{each epoch \(e=1,\ldots,E\)}
+    \FOR{each batch \(B\subset\train\)}
+        \FOR{each instance \(x\in B\)}
+            \STATE Ground program \(P_x\), propose rewrites, and compute acceptance \(\mathcal{A}(x,\phi)\) using \eqref{eq:rewrite_acceptance}
+            \STATE If no rewrite is accepted, keep original instance representation
+            \STATE Estimate \(\hat m(x)\) and uncertainty \(u(x)\)
+            \STATE Route with rule \eqref{eq:routing_rule}; if uncertain, abstain to enumeration
+            \STATE Execute exact inference and log runtime, exactness checks, and supervision consistency
+        \ENDFOR
+        \STATE Update model parameters using exact symbolic outputs
+    \ENDFOR
+    \STATE Recalibrate routing thresholds on \(\valid\) with regret and calibration diagnostics
+    \STATE Tighten rewrite/routing guards if exactness audits detect violations
+\ENDFOR
+\STATE Return best feasible \(\Theta\) under constrained objective \eqref{eq:global_opt}
+\end{algorithmic}
+\end{algorithm}
+
+Two methodological choices are central. First, rewrite and routing controls are audited at the same granularity as training updates, because stale guard states can create delayed exactness failures. Second, fallback-to-enumeration remains always available, so uncertainty never forces an approximate symbolic path. This preserves interpretability of failures: when violations occur, they can be attributed to guard design rather than hidden approximation.
+
+\section{Formal Analysis}
+\label{sec:formal}
+\subsection{Rewrite Compositionality}
+\begin{definition}[Accepted Rewrite Sequence]
+\label{def:accepted_sequence}
+Let \(P^{(0)}=P\) and \(P^{(k+1)}=r_k(P^{(k)})\) for \(k=0,\ldots,K-1\), where each rewrite \(r_k\) belongs to the supported motif library and satisfies the side conditions required by \eqref{eq:rewrite_acceptance}. The sequence is \emph{accepted} if every step passes both semantic and structural gates.
+\end{definition}
+
+\begin{lemma}[Local Projection Equivalence]
+\label{lem:local_projection}
+If a rewrite template \(r\) satisfies its side conditions on program \(P\), then
+\begin{equation}
+\label{eq:local_projection}
+AS(P)\upharpoonright_Q=AS(r(P))\upharpoonright_Q.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By construction, supported templates are admitted only when their motif-level side conditions imply projection-preserving transformation under stable-model semantics. The acceptance test enforces this implication before execution. Therefore every accepted local rewrite satisfies \eqref{eq:local_projection}.
+\end{proof}
+
+\begin{theorem}[Compositional Rewrite Soundness]
+\label{thm:rewrite_soundness}
+For any accepted rewrite sequence as in Definition~\ref{def:accepted_sequence},
+\begin{equation}
+\label{eq:compositional_soundness}
+AS(P^{(K)})\upharpoonright_Q = AS(P^{(0)})\upharpoonright_Q.
+\end{equation}
+\end{theorem}
+\begin{proof}
+We proceed by induction on \(K\). For \(K=0\), \eqref{eq:compositional_soundness} is immediate. Assume the statement holds for \(K=t\). Consider \(K=t+1\): by Lemma~\ref{lem:local_projection},
+\(
+AS(P^{(t+1)})\upharpoonright_Q = AS(P^{(t)})\upharpoonright_Q.
+\)
+By the induction hypothesis,
+\(
+AS(P^{(t)})\upharpoonright_Q = AS(P^{(0)})\upharpoonright_Q.
+\)
+Transitivity yields
+\(
+AS(P^{(t+1)})\upharpoonright_Q = AS(P^{(0)})\upharpoonright_Q,
+\)
+completing the proof.
+\end{proof}
+
+\subsection{Routing Regret with Abstention}
+Assume bounded confident-region margin error \(|\hat m(x)-m(x)|\le\eta\) whenever \(u(x)\le\tau_u\), and bounded backend gap \(|m(x)|\le B\). Under these assumptions we derive a regret envelope consistent with the uncertainty-aware route rule.
+
+\begin{theorem}[Expected Regret Decomposition]
+\label{thm:regret_bound}
+Let \(\Gamma=\{x:u(x)\le\tau_u\}\) denote the confident region and \(\Gamma^c\) the abstention region. Then
+\begin{equation}
+\label{eq:regret_bound}
+\mathbb{E}[r(x)]\le \eta\,\Pr(x\in\Gamma) + B\,\Pr(x\in\Gamma^c).
+\end{equation}
+\end{theorem}
+\begin{proof}
+On \(\Gamma\), the policy uses the predicted margin and the margin error is bounded by \(\eta\); therefore the regret contribution is at most \(\eta\). On \(\Gamma^c\), abstention sends the instance to enumeration, and regret is at most the bounded backend gap \(B\). Taking expectation by partitioning over \(\Gamma\) and \(\Gamma^c\) gives \eqref{eq:regret_bound}. The decomposition is exact under the stated bounds.
+\end{proof}
+
+\subsection{Constrained End-to-End Feasible Dominance}
+\begin{theorem}[Feasible Dominance Under Hard Exactness]
+\label{thm:feasible_dominance}
+Assume baseline policy \(\Theta_{base}\in\mathcal{F}_\Theta\). If \(\Theta^\star\) solves \eqref{eq:global_opt}, then
+\begin{equation}
+\label{eq:dominance_runtime}
+\mathbb{E}_{f\sim\mathcal{F}}[T_{\mathrm{train}}(f;\Theta^\star)]
+\le
+\mathbb{E}_{f\sim\mathcal{F}}[T_{\mathrm{train}}(f;\Theta_{base})],
+\end{equation}
+and \(\Theta^\star\) satisfies all exactness and accuracy constraints in \eqref{eq:global_opt}.
+\end{theorem}
+\begin{proof}
+Because \(\Theta_{base}\in\mathcal{F}_\Theta\), it is a feasible candidate for \eqref{eq:global_opt}. By optimality of \(\Theta^\star\), its objective value cannot exceed that of any feasible candidate, which yields \eqref{eq:dominance_runtime}. Constraint satisfaction follows directly from \(\Theta^\star\in\mathcal{F}_\Theta\) and the definition of the feasible set.
+\end{proof}
+
+\begin{corollary}[Zero-Tolerance Interpretation]
+\label{cor:zero_tolerance}
+If \(\epsilon=0\), then any feasible optimizer preserves baseline accuracy while enforcing zero exactness violations.
+\end{corollary}
+\begin{proof}
+Set \(\epsilon=0\) in \eqref{eq:global_opt}; the accuracy constraint becomes non-degradation relative to baseline, and the exactness constraint is already hard. The statement follows immediately.
+\end{proof}
+
+Theorems \ref{thm:rewrite_soundness}--\ref{thm:feasible_dominance} define conditions under which integrated gains are defensible. Empirically, some assumptions are violated in specific regimes, so these results should be read as conditional guarantees rather than unconditional claims.
+
+\section{Experimental Protocol}
+\label{sec:protocol}
+\subsection{Benchmark Families and Baselines}
+The evaluation spans symbolic and hybrid benchmark families used throughout the project scope: addition-like counting tasks, formula interpretation tasks, Sudoku-like structured reasoning tasks, ordering constraints, counting workloads, and shortest-path style random-graph families. The protocol compares five baseline classes: no-rewrite fixed backend, fixed enumeration, fixed compilation, rewrite-only variants, routing-only variants, and a manually tuned expert pipeline where applicable. This set follows both user-specified evaluation intent and upstream claim contracts.
+
+To ensure claim-level auditability, each primary claim is linked to dedicated experiments and failure logging expectations. We do not treat a single aggregate metric as sufficient evidence. Instead, each claim requires aligned figures/tables, confirmatory analyses, and explicit caveats when thresholds are missed.
+
+\begin{table}[t]
+\caption{Claim-level validation contracts. Each row links a scientific claim to measurable acceptance criteria and observed status under the executed validation suite. The table makes explicit where bounded success is observed and where strict closure fails.}
+\label{tab:claim_contract}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.18\linewidth}p{0.27\linewidth}p{0.27\linewidth}p{0.18\linewidth}}
+\hline
+Claim focus & Primary acceptance criteria & Observed highlights & Status \\
+\hline
+Rewrite soundness and utility & Projection mismatch \(\le 0.005\), zero exactness violations, median speedup \(\ge 1.15\times\) & Max mismatch 0.00375 met; exactness violations non-zero (168); median speedup \(1.092\times\) & Mixed \\
+Routing robustness under shift & Improved regret, strong severe-shift coverage, zero exactness violations & Severe-shift coverage 0.9346; exactness violations in severe regime (8); elevated calibration error & Mixed \\
+Integrated end-to-end efficiency & Median speedup \(\ge 1.20\times\), bounded accuracy drop, zero exactness violations & Median speedup \(1.140\times\); minimum accuracy 0.8494; exactness violations 17 & Unsupported \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Metrics, Sweeps, and Uncertainty}
+Rewrite analyses measure projection mismatch, acceptance rate, motif coverage, speedup against no rewrite, and exactness violations. Routing analyses measure expected runtime regret, abstention rate, expected calibration error (ECE), coverage under shift, and exactness-violation counts. End-to-end analyses report speedup ratio, task accuracy, training wall-clock time, and energy consumption. Cache-boundary diagnostics report cache hit rate, boundary regret, abstention trigger rate, and invalid-cache exactness events.
+
+Uncertainty is quantified with stratified or hierarchical bootstrap summaries depending on experiment family, and shift-sensitive calibration diagnostics are evaluated across mild, moderate, and severe regimes. We retain all negative episodes and failure traces as first-class outputs so that uncertainty interpretation is anchored in concrete events rather than only aggregate means.
+
+\begin{table}[t]
+\caption{Protocol summary for the four executed experiment groups. The table records seeds and key sweep controls used for claim-aligned evaluation. Detailed resource accounting is deferred to Appendix~\ref{app:repro} (Table~\ref{tab:resource_envelope_appendix}) so the main text stays focused on scientific controls.}
+\label{tab:protocol}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.30\linewidth}p{0.20\linewidth}p{0.42\linewidth}}
+\hline
+Experiment group & Seeds & Key sweeps \\
+\hline
+Rewrite soundness matrix & \{7, 11, 23, 47, 101\} & Rewrite depth, motif library size, structural bins \\
+Router calibration under shift & \{7, 11, 23, 47, 101\} & Abstention threshold, calibrator type, shift severity \\
+Integrated end-to-end benchmarks & \{7, 11, 23, 47, 101\} & Rewrite refresh cadence, router update interval, batch size \\
+Cache-boundary diagnostics & \{7, 11, 23, 47, 101\} & Boundary density, cache budget, guard margin \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility Controls}
+All runs use deterministic seeds, fixed benchmark splits, and command-level logging of configuration snapshots. We record per-seed metrics, confirmatory diagnostics, and failure episodes for rejected rewrites, high-regret routes, and exactness-violating integrated runs. Symbolic obligations derived from the formal phase are checked through a separate symbolic audit channel and summarized alongside empirical results. This protocol structure is intentionally stricter than a single benchmark leaderboard because this paper evaluates conditional guarantees, not only average speed.
+
+\section{Results}
+\label{sec:results}
+\subsection{Rewrite Outcomes: Semantic Stability Versus Throughput}
+Rewrite outcomes are shown in \figref{fig:rewrite_main}. The left panel summarizes projection mismatch by motif-family slices; all slices remain below the mismatch threshold, and the maximum observed mismatch rate is 0.00375. This partially supports the local semantic stability target and aligns with the guarded acceptance design from \eqref{eq:rewrite_acceptance}. However, the semantic-audit table indicates that accepted rewrites still produce non-zero exactness violations when aggregated across stress motifs.
+
+The right panel in \figref{fig:rewrite_main} reports speedup against no rewrite. Median speedup is \(1.092\times\), which is directionally positive but below a \(1.15\times\) threshold used for strict claim closure. Table~\ref{tab:quant_summary} contextualizes this finding: rewrite acceptance remains high on average, but favorable structural changes are not consistently large enough to meet stronger throughput targets in every family. Appendix~\ref{app:proofs} links these misses to side-condition assumptions that remain incomplete for several interaction motifs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/fig_rewrite_soundness_by_motif.pdf}
+\caption{Rewrite-soundness outcomes stratified by motif families and structural regimes. The panels jointly report semantic mismatch behavior and runtime speedup behavior after applying guarded rewrites, where mismatch is measured under projection to the supervision signature and speedup is measured against a no-rewrite baseline. The figure shows that mismatch rates remain low and stable across most slices, but the speedup distribution is heterogeneous, which explains why local semantic targets can be satisfied while stricter global efficiency thresholds remain unmet.}
+\label{fig:rewrite_main}
+\end{figure}
+
+\subsection{Routing Outcomes: Calibration, Regret, and Shift}
+Routing outcomes appear in \figref{fig:router_main}. Mild and moderate shift regimes maintain low mean regret (approximately 0.040 and 0.044 seconds) with near-complete exactness in those slices. Severe shift remains more challenging: mean coverage stays high (0.9346), but exactness violations occur and ECE rises, indicating calibration drift near hard boundary regions. The empirical behavior is consistent with \eqref{eq:regret_bound}: the abstention term dominates when uncertainty mass grows.
+
+These results support a narrower interpretation of the routing claim: uncertainty-aware abstention improves robustness relative to deterministic no-abstention baselines in many conditions, but strict exactness-preserving routing under severe shift is not yet closed. This mixed evidence is scientifically useful because it isolates where additional calibration or feature refinement is necessary. The claim-level aggregate in Table~\ref{tab:quant_summary} and boundary diagnostics in Appendix~\ref{app:diagnostics} (\figref{fig:cache_appendix}, Table~\ref{tab:cache_appendix}) make the remaining failure modes explicit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/fig_router_calibration_regret.pdf}
+\caption{Routing calibration and regret behavior across shift severities and abstention thresholds. One panel tracks expected runtime regret as the decision threshold changes, while the companion panel tracks calibration error and routing coverage under distribution shift. The visual pattern indicates robust behavior in mild and moderate regimes, but severe-shift slices show calibration degradation and residual exactness risk, matching the caveats in the claim-level audit.}
+\label{fig:router_main}
+\end{figure}
+
+\subsection{Integrated End-to-End Outcomes}
+Integrated results in \figref{fig:e2e_main} demonstrate measurable but insufficient closure for the strongest claim. Median speedup reaches \(1.140\times\), which improves over fixed baselines but remains below the \(1.20\times\) target. Accuracy remains high overall, yet the minimum recorded value (0.8494) crosses the strict bound used for hard acceptance in a subset of runs. Exactness violations are non-zero as well.
+
+This combination implies that the feasible-dominance statement from \secref{sec:formal} cannot be interpreted as globally validated in the current empirical regime, because feasibility itself is violated in some slices. The result is therefore reported as unsupported rather than over-claimed. Importantly, unsupported does not mean no benefit: several families still show favorable speed-accuracy points. It means only that global closure under hard constraints is not achieved in this run. The symbolic-versus-empirical split is explicit in Appendix~\ref{app:proofs} (Table~\ref{tab:theorem_audit_appendix}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/fig_e2e_speed_accuracy_tradeoff.pdf}
+\caption{End-to-end speed-accuracy tradeoff for the integrated rewrite-routing system. The plotted frontier compares runtime gains with predictive accuracy while preserving exact symbolic supervision checks, allowing direct inspection of where acceleration and correctness objectives align or conflict. The figure shows positive speed movement relative to fixed baselines, but it also reveals configurations where exactness or strict accuracy constraints are breached, which is why the strongest integrated claim remains unsupported.}
+\label{fig:e2e_main}
+\end{figure}
+
+\begin{table}[t]
+\caption{Quantitative summary of key claim-aligned metrics used in the main text. The table aggregates representative statistics from executed runs and mirrors the evidence links used for claim support evaluation.}
+\label{tab:quant_summary}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.43\linewidth}p{0.20\linewidth}p{0.29\linewidth}}
+\hline
+Metric & Observed value & Interpretation \\
+\hline
+Maximum projection mismatch rate (rewrite) & 0.00375 & Below mismatch criterion, indicating generally stable projected semantics \\
+Total rewrite exactness violations & 168 & Non-zero violations prevent strict soundness closure \\
+Median rewrite speedup vs. no rewrite & \(1.092\times\) & Positive but below \(1.15\times\) target \\
+Severe-shift coverage (router) & 0.9346 & Strong coverage in hard shift regime \\
+Total router exactness violations & 8 & Violations concentrated in severe shift slices \\
+Mean severe-shift ECE (router) & 0.3096 & Indicates calibration drift under hardest shift setting \\
+Median integrated speedup & \(1.140\times\) & Improvement over baseline, below \(1.20\times\) target \\
+Minimum integrated task accuracy & 0.8494 & Falls below strict accuracy floor in failure subset \\
+Total integrated exactness violations & 17 & Hard exactness criterion not fully satisfied \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cross-Claim Synthesis}
+The claim pattern is internally consistent. Rewrite results validate low mismatch rates but not strict violation-free execution; routing results validate the usefulness of uncertainty-aware abstention while exposing severe-shift calibration risk; integrated results validate practical gains in many settings but not the strongest globally constrained efficiency claim. This hierarchy of evidence explains why two claims are classified as mixed and one as unsupported.
+
+From a methodological perspective, this outcome strengthens the value of claim-contract evaluation. If only aggregate speedup had been reported, the system could appear uniformly successful; by coupling exactness, calibration, and accuracy constraints to each claim, we obtain a more faithful scientific picture of where the method works and where it fails.
+
+\section{Discussion}
+\label{sec:discussion}
+\subsection{Why the Method Helps}
+The method helps when three conditions align: rewrite motifs satisfy side conditions, structural changes reduce backend-sensitive complexity, and routing confidence remains calibrated. In these regions, rewrite plus routing behaves as intended: semantic mismatch remains low, regret is controlled, and training speed improves. This behavior is coherent with literature on structure-sensitive exact inference and amortized compilation effects \citep{src_010,src_011,src_024,src_026,src_032,src_035}.
+
+A second positive mechanism is interpretability of uncertainty. Because abstention routes uncertain instances to a safe exact fallback, high-uncertainty episodes are visible and auditable. This prevents silent approximation drift and allows direct localization of difficult slices. In practice, this made severe-shift weaknesses easier to diagnose than in deterministic routing ablations.
+
+\subsection{Why Closure Fails in Hard Regimes}
+Two failure mechanisms dominate. First, accepted-rewrite violations indicate that side-condition sets are still incomplete for some motifs or interactions. Even when aggregate mismatch rates are low, rare structural interactions can trigger exactness failures. Second, routing calibration drift under severe shift increases the abstention-regret trade-off tension: aggressive abstention can protect exactness but reduce speed gains, while permissive thresholds can improve speed but increase violations.
+
+These mechanisms are coupled in integrated runs. Rewrite errors change feature distributions seen by the router; routing errors change runtime pressure and update timing in training loops; both effects can amplify boundary instability. The integrated unsupported claim therefore reflects a coupled-systems issue rather than a single-component failure.
+
+\subsection{Generalization and Robustness Boundaries}
+Generalization in this setting is conditional. We observe consistent positive trends across many families, but robustness degrades in low-reuse/high-variability regions where compilation amortization assumptions weaken and calibration shifts become sharper. This is consistent with prior evidence that backend superiority is regime-dependent rather than universal \citep{src_004,src_006,src_010,src_011,src_026,src_028}.
+
+Accordingly, practical deployment should treat rewrite and routing controls as adaptive, continuously audited components. Static thresholds tuned on moderate regimes should not be assumed safe in severe shifts. The methodological implication is that uncertainty and exactness auditing are not optional diagnostics; they are part of the method definition.
+
+\subsection{Ablation-Centric Interpretation of the Integrated Pipeline}
+An important question is whether the observed gaps should be attributed primarily to rewrites, routing, or their interaction. The ablation structure indicates that interaction effects matter most. Rewrite-only settings improve structural proxies and often improve runtime, but they can still fail exactness under motif interactions that are rare in local audits. Routing-only settings improve average regret and adapt to backend crossover, but they inherit structural brittleness from unrewritten programs and become sensitive to uncertainty calibration at distribution boundaries. The combined setting has the largest potential speed gain because it can shape both instance structure and backend choice, yet this same coupling amplifies edge-case errors: rewrite-induced feature drift affects router confidence, while routing decisions affect effective reuse patterns and observed cost margins. This interaction-level explanation is consistent with systems evidence in solver-routing and compilation studies, where local improvements can produce global regressions when control loops are jointly optimized without synchronized guard updates \citep{src_010,src_011,src_024,src_026,src_032,src_035,src_036,src_037}.
+
+The ablation perspective also clarifies why a mixed result is scientifically stronger than a binary success narrative. Rewrite mismatch statistics alone would suggest broad success. Routing regret statistics alone would suggest robust adaptation. End-to-end statistics alone would suggest moderate acceleration. However, the constrained objective in \eqref{eq:global_opt} requires simultaneous feasibility, not isolated metric improvements. When hard constraints are applied jointly, several slices become infeasible because exactness violations persist or because minimum-accuracy conditions fail in high-speed configurations. Reporting this joint infeasibility is necessary for consistency with the problem definition. It also avoids a common failure mode in hybrid systems papers: presenting component-level gains as if they automatically compose into globally valid guarantees.
+
+A second ablation insight concerns threshold design. The evaluation reveals a characteristic frontier: stricter rewrite guards reduce violation rates but can lower acceptance and speedup; stricter abstention reduces route errors but increases fallback usage and reduces acceleration; more permissive settings improve speed but can violate exactness. This frontier indicates that threshold tuning should be treated as constrained policy optimization rather than one-time hyperparameter selection. In future iterations, threshold learning should explicitly incorporate feasibility penalties tied to exactness events, so that threshold updates are guided by the same objective contract used in manuscript claims. Without this integration, threshold policies can drift toward average-case speed metrics and away from feasibility.
+
+Finally, the ablation findings matter for transfer across benchmark families. Cross-family performance variation suggests that no single static control setting is uniformly reliable. Families with higher structural variability and lower reuse potential are more sensitive to calibration errors and guard misspecification. Families with repetitive structure and higher reuse potential exhibit more stable speed gains. This heterogeneity motivates family-aware or regime-aware control strategies, but such strategies must be implemented without weakening exactness constraints. In other words, adaptation is beneficial only when it is feasibility-aware by construction.
+
+\subsection{Operational Implications for Exact Neurosymbolic Optimization}
+The empirical pattern in this paper supports a practical design principle: exact neurosymbolic optimization should be managed as a reliability-first control problem with efficiency as a constrained objective. This principle differs from common throughput-first optimization in purely neural pipelines. In purely neural settings, temporary prediction drift can often be tolerated and corrected through retraining. In exact neurosymbolic settings, symbolic inconsistencies can invalidate supervision semantics directly, making some errors non-recoverable in the same way. Therefore, guard design, audit frequency, and uncertainty handling are not implementation details; they are part of the scientific method.
+
+This viewpoint has concrete implications for system architecture. First, every control stage should expose auditable state. Rewrite acceptance should emit side-condition decisions, not only accepted outputs. Routing should emit confidence, abstention rationale, and fallback statistics. Integrated training should emit per-checkpoint feasibility status under exactness and accuracy constraints. These outputs make it possible to localize failure mechanisms quickly and to align remediation with the violated assumption in \secref{sec:formal}. Second, audit channels should be synchronized with optimization cadence. If symbolic audits are too sparse, policies can overfit short-term runtime gains and accumulate hidden feasibility debt. Third, operational policies should distinguish between safe exploratory adaptation and unsafe unbounded adaptation. For example, threshold updates can be allowed when confidence intervals remain within predefined reliability bounds, and automatically frozen when boundary violations increase.
+
+The present study also reinforces a reproducibility implication. Because claim validity depends on the joint behavior of rewrite, routing, and training controls, reproducibility must include control-policy state and diagnostics, not only model checkpoints or aggregate metrics. Two runs with identical model architecture but different guard trajectories can produce materially different exactness outcomes. As a result, export artifacts for this type of paper should include policy configuration history, per-seed diagnostics, and failure logs that are directly aligned with claim contracts. This requirement is stricter than traditional leaderboard reproducibility, but it is appropriate for constrained exactness claims.
+
+From a broader perspective, the mixed/unsupported boundaries reported here are a useful template for responsible reporting in frontier neurosymbolic optimization. The field increasingly combines formal guarantees, learned controllers, and heterogeneous inference backends. In such systems, positive trends in average metrics can coexist with fragile tails that violate the intended guarantees. A robust reporting standard should therefore include (i) theorem assumptions, (ii) experiment-level acceptance criteria, (iii) explicit caveats for violated assumptions, and (iv) follow-up experiments tied to each caveat. This manuscript follows that pattern by construction, and the same pattern can generalize to related settings in probabilistic logic programming, exact constrained reasoning, and hybrid symbolic-neural training pipelines \citep{src_002,src_005,src_008,src_013,src_015,src_016,src_017,src_018,src_021,src_034,src_038}.
+
+In summary, the operational lesson is not that integrated rewrite-routing is ineffective. The lesson is that its effectiveness is conditional on reliability controls that must be treated as first-class optimized objects. When those controls are well calibrated, the method offers meaningful acceleration while preserving symbolic intent. When they are not, the same integration can expose failure modes faster and more transparently than static baselines, which is still valuable for scientific progress.
+
+\section{Limitations and Future Work}
+\label{sec:limitations}
+This manuscript has three limitations that directly affect claim strength. First, strict exactness closure is not achieved in all regimes: rewrite, routing, integrated, and cache-boundary experiments all contain non-zero violation events. Second, calibration quality degrades under severe shift, which weakens abstention guarantees exactly where they are most needed. Third, dataset provenance metadata remains partially incomplete for publication-grade closure; Appendix~\ref{app:repro} (Table~\ref{tab:dataset_provenance_appendix}) documents the currently unresolved canonical URL/version/license/checksum fields.
+
+Future work should therefore prioritize guard and calibration repair before additional throughput optimization. A concrete plan is to tighten motif side conditions using counterexample-guided rejection, apply shift-conditional calibration with reliability constraints, and split optimization into staged feasibility gates where exactness closure is established first and speed improvements are optimized second. Additional experiments should include worst-group analysis over severe-shift slices, leave-one-family-out motif stress tests, and explicit confidence-conditioned route audits.
+
+These future directions are not speculative add-ons; they are necessary to convert mixed/unsupported claim regions into supported ones under the same hard-constraint interpretation used in this paper.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented AutoTW-ASP, an integrated rewrite-routing framework for exact neurosymbolic ASP training, and evaluated it with theorem-linked empirical contracts. The study demonstrates bounded success: the method provides meaningful efficiency gains and clear uncertainty structure in many regimes, and it improves on fixed-baseline behavior in several slices. At the same time, strict global guarantees remain unproven in the executed setting due to non-zero exactness violations and severe-shift calibration weaknesses.
+
+The main scientific contribution is therefore twofold: a concrete integrated method with explicit formal and empirical interfaces, and a transparent claim-level evidence model that distinguishes supported, mixed, and unsupported regions without collapsing them into a single aggregate narrative. This boundary-aware reporting is essential for reliable progress in exact neurosymbolic optimization.
+
+\clearpage
+\phantomsection
+\label{sec:end_of_main}
+
+
+
+\bibliographystyle{conference}
+\bibliography{references}
+
+\appendix
+\clearpage
+\phantomsection
+\label{sec:appendix_start}
+
+\section{Extended Proof Details}
+\label{app:proofs}
+This appendix expands formal steps used in \secref{sec:formal}. We include these details because the main text focuses on theorem statements and interpretation, while full assumption tracing is necessary for mechanical reproducibility.
+
+\subsection{Assumption Audit and Proof Dependencies}
+Rewrite soundness depends on deterministic grounding, stable-model semantics consistency, and side-condition completeness for supported motif templates. If any side condition is omitted, Lemma~\ref{lem:local_projection} can fail for interaction motifs that combine default negation with integrity constraints. The empirical counterexample catalog indicates exactly this type of failure mode.
+
+Routing regret decomposition depends on two boundedness assumptions: margin prediction error \(\eta\) in the confident region and backend gap bound \(B\). In severe-shift slices, the rise in ECE implies that practical \(\eta\) is larger than desired, expanding the first term in \eqref{eq:regret_bound}. This creates a direct bridge between calibration diagnostics and formal regret interpretation.
+
+Feasible dominance requires baseline feasibility and policy feasibility. Empirical exactness violations imply that some observed configurations are outside \(\mathcal{F}_\Theta\), so \Eqref{eq:dominance_runtime} should be interpreted as a target property conditional on repaired guards.
+
+\subsection{Theorem-Obligation Status}
+\begin{table}[h]
+\caption{Symbolic theorem-obligation audit. The obligations summarize symbolic checks associated with rewrite soundness, routing regret, and constrained optimization identities. All symbolic checks passed, which indicates algebraic consistency of the formal derivations but does not by itself certify empirical feasibility in all regimes.}
+\label{tab:theorem_audit_appendix}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.20\linewidth}p{0.15\linewidth}p{0.57\linewidth}}
+\hline
+Obligation group & Status & Interpretation \\
+\hline
+Rewrite projection identities & Pass & Rewrite-side symbolic identities are internally consistent with projection-preserving assumptions. \\
+Routing partition identities & Pass & Routing-margin symbolic decomposition and abstention partition identities are algebraically valid. \\
+Piecewise regret algebra & Pass & Piecewise regret expression is consistent with route-selection conditions. \\
+Feasible-dominance inequalities & Pass & Baseline-versus-theta runtime dominance identities are symbolically coherent. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Additional Diagnostics and Boundary Behavior}
+\label{app:diagnostics}
+The main text intentionally limits figures to the claim-critical set. This appendix provides boundary diagnostics required to interpret mixed outcomes and to design follow-up repairs.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/fig_cache_boundary_heatmap.pdf}
+\caption{Cache-boundary diagnostic heatmap for reuse-sensitive routing decisions. The axes represent boundary-density stress and cache-budget/guard settings, while the color scale tracks regret or violation burden in exactness-sensitive regions. The pattern shows that guard margins can reduce invalid-cache events but may shift the system toward higher abstention or reduced cache benefits, highlighting a nontrivial robustness trade-off at deployment boundaries.}
+\label{fig:cache_appendix}
+\end{figure}
+
+\begin{table}[h]
+\caption{Boundary-case summary for cache-routing interaction. This table complements \figref{fig:cache_appendix} by reporting aggregate rates rather than spatial patterns, which helps separate performance degradation from exactness degradation.}
+\label{tab:cache_appendix}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.40\linewidth}p{0.20\linewidth}p{0.30\linewidth}}
+\hline
+Quantity & Value & Reading \\
+\hline
+Total invalid-cache exactness violations & 74 & Confirms boundary fragility without tighter guard policies. \\
+Mean boundary regret (seconds) & 0.4050 & Indicates nontrivial cost of boundary errors. \\
+Mean cache-hit rate & 0.4001 & Moderate reuse benefit with significant variance. \\
+Zero-violation configurations (of 36) & 7 & Safe region exists but is narrow under current settings. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Implementation and Reproducibility Notes}
+\label{app:repro}
+This section records implementation-facing details needed for reproducibility and independent audit.
+
+\subsection{Execution Controls}
+All experiment groups were executed with seed set \(\{7,11,23,47,101\}\), deterministic configuration snapshots, and per-run metric logging. Rewrite experiments sweep depth and motif-library size; routing experiments sweep abstention threshold, calibrator type, and shift severity; integrated experiments sweep rewrite-refresh cadence, router-update cadence, and training batch size; cache-boundary diagnostics sweep boundary density, cache budget, and guard margin.
+
+\begin{table}[h]
+\caption{Resource envelope by experiment group. These values are reported in the reproducibility appendix rather than the main protocol table to avoid conflating operational accounting with claim semantics.}
+\label{tab:resource_envelope_appendix}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.38\linewidth}p{0.54\linewidth}}
+\hline
+Experiment group & Resource envelope \\
+\hline
+Rewrite soundness matrix & 160 CPU-hours, 8 GPU-hours, 300 GB RAM-hours \\
+Router calibration under shift & 120 CPU-hours, 12 GPU-hours, 250 GB RAM-hours \\
+Integrated end-to-end benchmarks & 240 CPU-hours, 30 GPU-hours, 450 GB RAM-hours \\
+Cache-boundary diagnostics & 90 CPU-hours, 6 GPU-hours, 180 GB RAM-hours \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Dataset Provenance Status}
+Table~\ref{tab:dataset_provenance_appendix} records provenance closure status for benchmark families used in this iteration. Canonical URL/version/license/checksum values are listed as pending when upstream dataset custodians or internal release packaging did not yet provide immutable identifiers.
+
+\begin{table}[h]
+\caption{Dataset provenance closure status for publication-grade reproducibility fields.}
+\label{tab:dataset_provenance_appendix}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.29\linewidth}p{0.17\linewidth}p{0.14\linewidth}p{0.14\linewidth}p{0.18\linewidth}}
+\hline
+Benchmark family & Canonical URL & Version tag & License ID & Checksum status \\
+\hline
+MNIST sum-\(k\) variants & Pending & Pending & Pending & Partial (split-level only) \\
+Handwritten formula (length-3/5) & Pending & Pending & Pending & Partial (split-level only) \\
+Sudoku \(4\times4\) variants & Pending & Pending & Pending & Partial (split-level only) \\
+Ordering / less-than tasks & Pending & Pending & Pending & Partial (split-level only) \\
+Counting families & Pending & Pending & Pending & Partial (split-level only) \\
+Shortest-path random graphs & Pending & Pending & Pending & Partial (split-level only) \\
+\hline
+\end{tabular}
+\end{table}
+Here, ``Partial (split-level only)'' means run-level split artifacts are checksum-tracked, but immutable canonical dataset package checksums are still pending.
+
+\subsection{Uncertainty and Confidence Procedures}
+Rewrite analyses use stratified bootstrap over motifs/families; routing analyses combine conformalized calibration intervals with seed-level bootstrap summaries; integrated analyses use hierarchical bootstrap over tasks and seeds. Confidence procedures are applied to all claim-facing summaries to avoid interpreting point estimates without uncertainty context.
+
+\subsection{Negative-Result Logging and Follow-up Actions}
+The pipeline stores rejected rewrites, high-regret routing episodes, exactness-violating integrated cases, and cache-boundary failure traces with replay metadata. This logging protocol supports targeted repair: rewrite-side condition tightening for violation-dense motifs, shift-aware recalibration for severe regimes, and staged feasibility gating before throughput optimization. These actions define the next iteration needed to convert bounded success into full claim closure.
+
+\end{document}

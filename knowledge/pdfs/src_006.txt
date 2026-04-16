@@ -1,0 +1,1216 @@
+TPLP : Page 1–16.
+
+© The Author(s), 2024. Published by Cambridge University Press 2024
+
+1
+
+arXiv:2408.07524v1 [cs.AI] 14 Aug 2024
+
+doi:10.1017/xxxxx
+
+Fast Inference for Probabilistic Answer Set
+Programs via the Residual Program
+DAMIANO AZZOLINI
+Department of Environmental and Prevention Sciences – University of Ferrara, Ferrara, Italy
+(e-mail: damiano.azzolini@unife.it)
+
+FABRIZIO RIGUZZI
+Department of Mathematics and Computer Science – University of Ferrara, Ferrara, Italy
+(e-mail: fabrizio.riguzzi@unife.it)
+
+submitted xx xx xxxx; revised xx xx xxxx; accepted xx xx xxxx
+
+Abstract
+When we want to compute the probability of a query from a Probabilistic Answer Set Program,
+some parts of a program may not influence the probability of a query, but they impact on the
+size of the grounding. Identifying and removing them is crucial to speed up the computation.
+Algorithms for SLG resolution offer the possibility of returning the residual program which
+can be used for computing answer sets for normal programs that do have a total well-founded
+model. The residual program does not contain the parts of the program that do not influence the
+probability. In this paper, we propose to exploit the residual program for performing inference.
+Empirical results on graph datasets show that the approach leads to significantly faster inference.
+The paper has been accepted at the ICLP2024 conference and under consideration in Theory
+and Practice of Logic Programming (TPLP).
+KEYWORDS: Probabilistic Answer Set Programming, Statistical Relational Artificial Intelligence, Inference, Tabling.
+
+1 Introduction
+Statistical Relational Artificial Intelligence (Raedt et al. 2016) is a subfield of Artificial
+Intelligence aiming at representing uncertain domains with interpretable languages. One
+of these languages is Probabilistic Answer Set Programming (PASP) under the credal
+semantics, i.e., Answer Set Programming (ASP, and we use the same acronym to denote
+answer set programs) extended with probabilistic facts. Inference in PASP often requires
+grounding the whole program, due to the model driven ASP solving approach. However,
+other formalisms based on query driven languages, such as PITA (Riguzzi and Swift
+2011) and ProbLog2 (Dries et al. 2015), only ground the relevant part of the program.
+For a specific class of ASP, namely normal programs without odd loops over negation, we
+propose to extract the relevant program using SLG resolution (Chen and Warren 1996),
+that offers the possibility of returning the residual program, which can then be used to
+compute the answer sets of the program. At a high level, the process is the following: first,
+we convert a PASP into a Prolog program that is interpreted under the Well-founded
+semantics. Then, we leverage SLG resolution via tabling to compute the residual program
+
+2
+
+Cambridge Author
+
+for a given query. Lastly, we convert the residual program into a PASP, often smaller
+than the original PASP, and call a solver to compute the probability of the query. In this
+way we reduce the size of the program that should be grounded, consistently speeding
+up the execution time, as demonstrated by different experiments on graph datasets.
+The paper is structured as follows: Section 2 provides some background knowledge,
+Section 3 introduces our solution to extract the residual program, which is tested in
+Section 4. Section 5 discusses related works and Section 6 concludes the paper.
+
+2 Background
+In this paper, we consider normal logic programs, i.e., programs composed of normal
+rules of the form r = h : − b1 , . . . , bm , not c1 , . . . , not cm , where h, bi for i = 1, . . . , m and
+cj for j = 1, . . . , n are atoms. Given a rule r, we call H(r) = h, B + (r) = {b1 , . . . , bm },
+B − (r) = {c1 , . . . , cn }, B(r) = {b1 , . . . , bm , not c1 , . . . , not cm } the head, positive body,
+negative body and body of r. A rule with an empty body is called fact. We indicate the
+Herbrand base of a program P with BP and its grounding with ground(P ). We use the
+standard notation name/arity to denote a predicate with name name and arity, i.e.,
+number of arguments, arity. The call graph of a program P is a directed graph with one
+node for each predicate in the program. There is an edge between a predicate p/n and a
+predicate q/m if p/n is the predicate of the head atom of a rule and q/m is the predicate
+of a literal in the body of that rule. The edge is labeled as positive (+) or negative (−)
+depending on whether the literal is positive or negative in the body of the considered
+rule. A program P includes Odd Loops Over Negation (OLON) if its call graph contains
+a cycle with an odd number of negations. Figure 1 shows examples of programs with and
+without OLON, together with their call graphs. The dependency graph of a program P
+is a directed graph with one node for each atom in the Herbrand base of the program.
+There is an edge between an atom a and an atom b if a is the head of a rule in the
+grounding of P and b is the atom of a literal in the body of that rule. A semantics is
+relevant (Dix 1995) if the truth value of an atom a depends only from the truth value
+of the atoms of the relevant sub-graph of the dependency graph, i.e., the sub-graph that
+contains the nodes that are reachable from a.
+2.1 Stable Model Semantics
+The Stable Model Semantics (SMS) (Gelfond and Lifschitz 1988) associates zero or more
+stable models to logic programs. An interpretation is a subset of BP . The reduct of
+a ground program P w.r.t. an interpretation I, P I , also known as Gelfond-Lifschitz
+reduct, is the set of rules in the grounding of P that have their body true in I, that
+is P I = {r ∈ ground(P ) | B + (r) ⊆ I, B − (r) ∩ I = ∅}. A stable model or answer set
+(AS) of a program P is an interpretation I such that I is a minimal model under set
+inclusion of P I . With AS(P ) we denote the set of answer sets of a program P . We also
+consider projected answer sets (Gebser et al. 2009) on a set of ground atoms V , defined
+as ASV (P ) = {A ∩ V | A ∈ AS(P )}. Answer Set Programming (ASP) (Brewka et al.
+2011) considers programs under the SMS.
+Example 1
+
+3
+
+Fast Inference for Probabilistic Answer Set Programs
+p :- q.
+q : - not r .
+r :- p.
+p/0
++
+
++
+
+q/0
+
+CG
+
+p :- q.
+q : - not r .
+r : - not p .
+
+p
+
+q
+
+p/0
+
+r
+(a) With OLON.
+
+p
+
+q
+DG
+
+−
+
+−
+
+r/0
+
+q/0
+
+CG
+
+DG
+−
+
++
+
+r
+
+r/0
+
+(b) Without OLON.
+
+Fig. 1: Programs, call graphs (CD), and dependency graphs (DG) with (Figure 1a) and
+without (Figure 1b) OLON. The dependency graph of both programs is the same. They
+only differ in the call graph: for the left program, the call graph contains an edge labeled
+with − (negative) while for the right program the same edge is labeled with + (positive).
+The following program is composed by (in order of appearance) three facts and four
+normal rules.
+e (a , b ) . e (a , c ) . e (b , d ) .
+edge (A , B ) : - e (A , B ) , not nedge (A , B ) .
+nedge (A , B ) : - e (A , B ) , not edge (A , B ) .
+path (A , B ) : - edge (A , B ) .
+path (A , B ) : - edge (A , C ) , edge (C , B ) .
+It has the following 8 answer sets (we only report the path/2 atoms, for brevity): {},
+{path(a, c)}, {path(a, b)}, {path(b, d)}, {path(a, c), path(b, d)}, {path(a, b), path(a, c)},
+{path(a, d), path(a, b), path(b, d)}, and {path(a, d), path(a, b), path(a, c), path(b, d)}.
+These answer sets are exactly the ones obtained by projecting the original answer sets
+on the path/2 atoms.
+ASP has been extended to consider various extensions of normal logic programs: disjunction, constraints, explicit negation, and aggregates. The SMS for normal programs
+is not relevant, as is shown by the following example.
+Example 2
+Consider the query q from the program {q : − a., a.}. This program has a single AS
+I = {q, a} so q is true in all AS (we say that q is skeptically true). However, if we add
+the constraint c : − not c, the program has no AS, so q is no more skeptically true, even
+if the dependency graph of q includes only the node q and a.
+In this paper, we restrict to normal programs without OLON. These programs always
+have at least one AS and the SMS in this case is relevant (Marple and Gupta 2014).
+2.2 Well-founded Semantics
+The Well-founded Semantics (WFS) (Van Gelder et al. 1991) assigns a three valued
+model to a program. A three valued interpretation I is a pair I = hIT ; IF i where both
+
+4
+
+Cambridge Author
+
+IT and IF are disjoint subsets of BP and represent the sets of true and false atoms,
+respectively. Given a three valued interpretation I = hIT ; IF i for a program P , an atom
+a is i) true in I if a ∈ IT and ii) false in I if a ∈ IF while an atom not a is i) true in
+I if a ∈ IF and ii) false in I if a ∈ IT . If a does not belong neither to IT nor IF it is
+undefined. Furthermore, we define the functions t(I), f (I), and u(I) returning the true,
+false, and undefined atoms, respectively. Lastly, we can define a partial order on three
+valued interpretations as hIT ; IF i ≤ hJT ; JF i if IT ⊆ JT and IF ⊆ JF .
+We recall here the iterated fixpoint definition of the WFS from Przymusinski (1989).
+Consider two sets of ground atoms, T and F , a normal logic program P , and a three
+valued interpretation I. We define the following two operators:
+• OT P
+I (T ) = {a | a is not true in I and there exist a clause h ← l1 , . . . , lm of P such
+that a = hθ for a grounding substitution θ of the clause and ∀i ∈ {1, . . . , m}, li θ is
+true in I or li θ ∈ T } and
+• OF P
+I (F ) = {a | a is not false in I and for every clause h ← l1 , . . . , lm and every
+grounding substitution θ of the clause of P such that a = hθ there exist an i ∈
+{1, . . . , m} such that li θ is false in I or li θ ∈ F }.
+In other words, OT P
+I (T ) is the set of atoms that can be derived from P knowing I
+and T while OF P
+(F
+) is the set of atoms that can be shown false in P knowing I and
+I
+F . Przymusinski (1989) proved that both operators are monotonic and so they have
+a least and greatest fixpoint (lfp and gfp, respectively). Furthermore, the iterated fixP
+point operator IFP P (I) = I ∪ hlfp(OT P
+I ), gfp(OF I )i has also been proved monotonic
+by Przymusinski (1989). The Well-Founded model (WFM) of a normal program P is the
+least fixpoint of IFP P , i.e., WFM (P ) = lfp(IFP P ). If u(WFM (P )) = {} (i.e., the set of
+undefined atoms of the WFM of P is empty), the WFM is two-valued and the program
+is called dynamically stratified. The WFS enjoys the property of relevance, and the SMS
+and WFS are related since, for a normal program P , the WFM of P is a subset of every
+stable model of P seen as a three-valued interpretation, as proven by Van Gelder et al.
+(1991).
+2.3 SLG Resolution and Tabling
+SLG resolution was proposed by Chen and Warren (1996) and was proven sound and
+complete for the WFS under certain conditions. Its implementation in the most common Prolog systems, such as XSB (Swift and Warren 2012) and SWI (Wielemaker et al.
+2012), is based on tabling. In the forest of tree model of SLG resolution (Swift 1999), a
+tree is generated for each sub-goal encountered during the derivation of a query. Nodes
+are of the form fail or
+AnswerT emplate : − GoalList|DelayList
+where AnswerT emplate is a (partial) instantiation of the sub-goal and GoalList and
+DelayList are lists of literals. DelayList contains a set of literals that have been delayed, which is needed to allow the evaluation of a query under the WFS (where the
+computation cannot follow a fixed order for literal selection) with a Prolog engine (where
+the computation follows a fixed order for selecting literals in a rule). An answer is a leaf
+
+Fast Inference for Probabilistic Answer Set Programs
+
+5
+
+with an empty GoalList. It is named unconditional if the set of delayed atoms is empty;
+conditional otherwise.
+The XSB and SWI implementations of SLG allow mixing it with SLDNF resolution.
+To obtain the SLG behavior on a predicate, the user should declare the predicate as
+tabled via the directive table/1, and use tnot instead of not or \+ to express negation.
+After the full evaluation of a query, a forest of trees is built where each leaf node is either
+fail or an answer. If there are conditional answers, we also get the residual program Pqr ,
+i.e., the program where the head of rules have the AnswerT emplate of answer nodes and
+the body contains the literals of the delay list. SLG resolution is sound and complete
+with respect to the WFS in the sense that atoms that are instantiations of unconditional
+answers have value true, those that are instantiations of sub-goals whose tree has only
+fail leaves are false, and those that are instantiations of conditional answers are undefined
+in the WFM of the program. Let us now show an example.
+Example 3
+The following program defines three tabled predicates.
+: - table edge /2.
+: - table nedge /2.
+: - table path /2.
+e (a , b ) . e (a , c ) . e (b , d ) .
+edge (A , B ) : - e (A , B ) , tnot ( nedge (A , B ) ) .
+nedge (A , B ) : - e (A , B ) , tnot ( edge (A , B ) ) .
+path (A , B ) : - edge (A , B ) .
+path (A , B ) : - edge (A , C ) , path (C , B ) .
+If we query path(a, d), we get the following residual program:
+path (a , d ) : - path (b , d ) , edge (a , b ) .
+path (b , d ) : - edge (b , d ) .
+edge (b , d ) : - tnot ( nedge (b , d ) ) .
+nedge (b , d ) : - tnot ( edge (b , d ) ) .
+edge (a , b ) : - tnot ( nedge (a , b ) ) .
+nedge (a , b ) : - tnot ( edge (a , b ) ) .
+
+2.4 Probabilistic Answer Set Programming
+The Credal Semantics (CS) (Cozman and Mauá 2020) allows the representation of uncertain domains with ASP extended with ProbLog probabilistic facts (De Raedt et al.
+2007) of the form pi :: ai where pi ∈ [0, 1] is a probability and ai is a ground atom.
+Such programs are called Probabilistic ASP (PASP, and we use the same acronym to
+denote Probabilistic Answer Set Programs). A world is obtained by adding to the ASP
+a subset of the atoms ai where pi :: ai is a probabilistic fact. Every PASP with n
+probabilistic facts has thus 2n worlds. The probability of a world w is computed as:
+Q
+Q
+P (w) = ai ∈w pi · ai 6∈w (1 − pi ). Each world is an ASP and it may have 0 or more
+answer sets but, for the CS to be defined, it is required that each world has at least one
+AS. If the ASP is normal without OLON, then the CS exists.
+
+6
+
+Cambridge Author
+
+In regular Probabilistic Logic Programming (PLP) (Riguzzi 2022), each world is assigned a WFM which is required to be two-valued, and the probability P (q) of a ground
+literal (called query) q is given by the sum of the probabilities of the worlds where q
+is true. In PASP, each world may have more than one AS, so the question is: how to
+distribute the probability mass of a world among its AS? The CS answers this question
+by not assuming a specific distribution but allowing all the possible ones, leading to the
+association of a probability interval to q. The upper bound P(q) and the lower bound
+P(q) are given by:
+X
+X
+P (wi ), P(q) =
+P (wi ).
+(1)
+P(q) =
+wi |∃m∈AS(wi ), m|=q
+
+wi |∀m∈AS(wi ), m|=q
+
+In other words, the upper probability is the sum of the probabilities of the worlds where
+the query is present in at least one answer set, while the lower probability is the sum of
+the probabilities of the worlds where the query is present in every answer set. In the case
+that every world has exactly one answer set, the lower and upper probability coincide,
+otherwise P(q) > P(q).
+To clarify, consider the following example.
+Example 4
+The following PASP defines 3 probabilistic facts.
+0.1:: e (a , b ) . 0.2:: e (a , c ) . 0.3:: e (b , d ) .
+edge (A , B ) : - e (A , B ) , not nedge (A , B ) .
+nedge (A , B ) : - e (A , B ) , not edge (A , B ) .
+path (A , B ) : - edge (A , B ) .
+path (A , B ) : - edge (A , C ) , path (C , B ) .
+It has 23 = 8 worlds, listed in Table 1. Consider the query path(a, d). Call w5 the world
+where e(a, b) and e(b, d) are present and e(a, c) absent. It has 4 answer sets but only one
+of them includes the query. Call w7 the world where all the probabilistic facts are true.
+It has 8 answer sets but only two include the query. Overall, the probability of the query
+is [0, P (w5 ) + P (w7 )] = [0, 0.03]. Note that in w5 and w7 the query is present only in
+some answer sets, so they contribute only to the upper probability.
+Several approaches exist to perform inference in PASP, such as projected answer
+set enumeration (Azzolini et al. 2022) or Second Level Algebraic Model Counting
+(2AMC) (Kiesel et al. 2022). Here we focus on the latter since it has been proved more
+effective (Azzolini and Riguzzi 2023). The components of a 2AMC problem are: a propositional theory T whose variables are divided into two disjoint sets, Xo and Xi , two
+commutative semirings Ri = (Di , ⊕i , ⊗i , n⊕i , n⊗i ) and Ro = (Do , ⊕o , ⊗o , n⊕o , n⊗o ), two
+weight functions, wi : lit(Xi ) → Di and wo : lit(Xo ) → Do , and a transformation function f : Di → Do , where lit(X) is the set of literals build on the variables from X. 2AMC
+is represented as:
+Oi
+Mi
+Oo
+Mo
+wi (b))
+(2)
+wo (a) ⊗o f (
+2AM C(T ) =
+Io ∈µ(Xo )
+
+a∈Io
+
+Ii ∈ϕ(Π|Io )
+
+b∈Ii
+
+where µ(Xo ) is the set of assignments to the variables in Xo and ϕ(T | Io ) is the set of
+assignments to the variables in T that satisfy Io . In other words, the 2AMC task requires
+solving an Algebraic Model Counting (AMC) (Kimmig et al. 2017) task on the variables
+
+Fast Inference for Probabilistic Answer Set Programs
+
+7
+
+Table 1: Worlds and probabilities for Example 4. The column #q/# A.S. contains the
+number of answer sets where the query path(a, d) is true and the total number of answer
+sets.
+
+id
+
+e(a, b)
+
+e(a, c)
+
+e(b, d)
+
+#q/# A.S.
+
+Probability
+
+w0
+w1
+w2
+w4
+w3
+w5
+w6
+w7
+
+0
+0
+0
+0
+1
+1
+1
+1
+
+0
+0
+1
+1
+0
+0
+1
+1
+
+0
+1
+0
+1
+0
+1
+0
+1
+
+0/0
+0/2
+0/2
+0/4
+0/2
+1/4
+0/4
+2/8
+
+(1 − 0.1) · (1 − 0.2) · (1 − 0.3) = 0.504
+(1 − 0.1) · (1 − 0.2) · 0.3 = 0.216
+(1 − 0.1) · 0.2 · (1 − 0.3) = 0.126
+(1 − 0.1) · 0.2 · 0.3 = 0.054
+0.1 · (1 − 0.2) · (1 − 0.3) = 0.056
+0.1 · (1 − 0.2) · 0.3 = 0.024
+0.1 · 0.2 · (1 − 0.3) = 0.014
+0.1 · 0.2 · 0.3 = 0.006
+
+Xi for each assignment of the variables Xo . The probability of a query q in a PASP P can
+be computed by translating P into a propositional theory T with exactly the same models
+as the AS of P and using (Azzolini and Riguzzi 2023) i) Ri = (N2 , +, ·, (0, 0), (1, 1)) with
+wi mapping not q to (0, 1) and all other literals to (1, 1); ii) as transformation function
+f (n1 , n2 ) computing (vlp , vup ) where vlp = 1 if n1 = n2 , 0 otherwise, and vup = 1 if
+n1 > 0, 0 otherwise, and, iii) Ro = ([0, 1]2 , +, ·, (0, 0), (1, 1)), with wo associating (p, p)
+and (1 − p, 1 − p) to a and not a, respectively, for every probabilistic fact p :: a and
+(1, 1) to all the remaining literals. Here Xo contains all the probabilistic atoms and
+Xi contains the remaining atoms from BP . aspmc (Eiter et al. 2021) is a tool that can
+solve 2AMC via knowledge compilation (Darwiche and Marquis 2002) targeting negation
+normal form (NNF) formulas. One measure to assess the size of a program, and so its
+complexity, is the treewidth (Bodlaender et al. 1993), which represents how distant is the
+considered formula graph from being a tree. The treewidth of a graph can be obtained
+via tree decomposition, a process that generates a tree starting from a graph, where
+nodes are assigned to bags, i.e., subsets of vertices. A graph may have more than one
+tree decomposition but its treewidth t is the minimum integer t such that there exists a
+tree decomposition whose bags have size at most t + 1.
+
+3 Extracting the Residual Program for PASP
+From Example 4, we can see that the probability of the query path(a, d) is not influenced by the probabilistic fact e(a, c). Let us call P (e(a, b)) = p0 , P (e(a, c)) = p1 ,
+and P (e(b, d)) = p2 , for brevity. The upper probability of path(a, d) is computed as
+P (w5 ) + P (w7 ) = p0 · (1 − p1 ) · p2 + p0 · p1 · p2 = (p0 · p2 ) · ((1 − p1 ) + p1 ) = p0 · p2 , so,
+the value of p1 is irrelevant, and the probabilistic fact e(a, c) can be removed from the
+program. However, during the grounding process, the probabilistic fact is still considered,
+increasing the size of the grounding. The same happens with rules that do not influence
+the probability of a query. While the programmer should take care of writing a compact
+program, encoding exactly the minimal information needed to answer a query, this is usually difficult to do. Consider again Example 4: here it is difficult to immediately spot that
+
+8
+
+Cambridge Author
+
+e(a, c) is irrelevant to the computation of the probability of path(a, d). To overcome this,
+the PLP systems PITA (Riguzzi and Swift 2011) and ProbLog2 (Dries et al. 2015) build
+a proof for a query containing only the rules that are actually involved in the probability
+computation. This is possible in PLP since it enjoys the property of relevance. However,
+the SMS for normal programs without OLON also enjoys the property of relevance, so
+we aim to do the same in PASP by exploiting the residual program.
+We first provide a definition and two results regarding the residual program.
+Definition 1
+Given a normal program P , the WF reduct of P , indicated with P WF , is obtained by
+removing from ground(P ) the rules with the body false in WFM (P ) and by removing
+from the body of the remaining rules the literals that are true in WFM (P ).
+Lemma 1
+Given a normal program P , AS(P ) = AS(P WF ).
+Proof
+Consider an A ∈ AS(P ). Then t(WFM (P )) ⊆ A and f (WFM (P )) ⊆ (BP \ A) (see
+Section 2.2). Consider a rule r ∈ P A (i.e., the reduct of P w.r.t. A). Then (P WF )A
+contains a rule r′ that differs from r because the body does not contain literals that are
+true in all answer sets and so also in A. Since r is satisfied in A, r′ is also satisfied in A.
+So A is a model of (P WF )A . Moreover, A is also a minimal model of (P WF )A , because
+otherwise there would be at least one atom a that could be removed from A leading to
+a set A′ that would still be a model for (P WF )A . However, since A was minimal for P A ,
+this means that there is a rule r = a : − body with body true in A. Since there would be
+a rule r′ = a : − body ′ in (P WF )A with body ′ still true, then a cannot be removed from
+A against the hypothesis. So A ∈ AS(P WF ).
+On the other hand, consider an A ∈ AS(P WF ) and a rule r ∈ (P WF )A . Then
+ground(P ) contains a rule r′ that differs from r because the body contains other literals that are true in all answer sets of P . Since r is satisfied in A, r′ is also satisfied in
+A. So A is a model of P A . Moreover, A is also minimal, because otherwise there would
+be at least one atom a that could be removed from A leading to a set A′ that would still
+be a model for P A . However, since A was minimal for (P WF )A , this means that there is
+a rule r = a : − body with body true in A. Since there would be a rule r′ = a : − body ′ in
+(P WF )A with body ′ still true, then a cannot be removed from A against the hypothesis.
+So A ∈ AS(P ).
+Theorem 1
+Given a normal program P without OLON together with its residual program Pqr for a
+query q, the answer sets projected onto the Herbrand base BPqr of Pqr coincide with the
+answer sets of Pqr , i.e.,
+ASBPqr (P ) = AS(Pqr ).
+Proof
+AS(P WF ) = AS(P ) by Lemma 1, so we prove that ASBPqr (P WF ) = AS(Pqr ). For the
+soundness of SLG resolution and the fact it analyses the whole relevant sub-graph, the
+
+Fast Inference for Probabilistic Answer Set Programs
+
+9
+
+truth of the body of each rule r ∈ Pqr is not influenced by the truth value of atoms
+outside BPqr . Therefore, an A ∈ AS(Pqr ) can be extended to an A′ ∈ AS(P WF ) such
+that A = A′ ∩ BPqr . Thus, A ∈ ASBPqr (P WF ). In the other direction, if A′ ∈ AS(P WF ),
+consider A = A′ ∩ BPqr . Since BPqr contains all the atoms in the relevant sub-graph, the
+truth of the body of each rule r ∈ Pqr is not influenced by the truth value of atoms outside
+BPqr and A must be an AS of Pqr .
+To consider PASP, we first translate a PASP into a normal program. We convert each
+probabilistic fact p :: a into a pair of rules:
+a : - tnot ( na ) .
+na : - tnot ( a ) .
+where na is a fresh atom not appearing elsewhere in the program. This pair of rules encode
+the possibility that a probabilistic fact may or may not be selected. Then, we replace
+the negation symbol applied to each atom b with tnot(b) and declare as tabled all the
+predicates appearing in the program. We extract the residual program and we replace
+the pair of rules mimicking probabilistic facts with the actual probabilistic fact they
+represent (i.e., the two rules listed in the previous box are replaced with p :: a). Then, we
+call a standard solver such as aspmc (Eiter et al. 2021; 2024) or PASTA (Azzolini et al.
+2022).
+Theorem 2
+Given a PASP P together with its residual program Pqr for a query q, let P (q) be the
+upper probability of q in P and P ′ (q) be the upper probability of q in Pqr . Then
+P (q) = P ′ (q).
+The same is true for the lower probability.
+Proof
+If the clauses generated for some probabilistic fact are absent from the residual program,
+they will not influence the probability. Let us prove it by induction on the number n of
+probabilistic facts whose clauses are absent. If n = 1 and the fact is p1 :: a1 , consider
+an AS A in ASBPqr (Pqr ), associated to a world w of Pqr . Then, there are going to be two
+subsets of AS(P ), A′ and A′′ , such that ∀I ∈ A′ ∪ A′′ : I ⊇ A, ∀I ∈ A′ : a1 ∈ I and
+∀I ∈ A′′ : na1 ∈ I. A′ is the set of AS of a world v ′ such that a1 ∈ v ′ and A′′ is the set
+of AS of a world v ′′ such that na1 ∈ v ′′ . However, if q ∈ A, then ∀I ∈ A′ ∪ A′′ : q ∈ I, so
+v ′ and v ′′ either both contribute to one of the probability bounds or neither does. The
+contribution, if present, would be given by P (w) · p1 + P (w) · (1 − p1 ) = P (w), so the fact
+p1 :: a1 does not influence the probability of q. Now suppose the theorem holds for n − 1
+probabilistic facts whose clauses are not present and consider the n-th fact pn :: an . Let
+us call P ∗ the program P without the fact pn :: an . Then (P ∗ )rq = Pqr and we can repeat
+the reasoning for n = 1.
+
+10
+
+Cambridge Author
+4 Experiments
+
+We ran the experiments on a computer running at 2.40 GHz with 32 GB of RAM with
+cutoff times of 100, 300, and 500 seconds1 .
+4.1 Datasets Description
+We considered two datasets with two variations each and with an increasing number of
+instances. The reachability (reach) dataset models a reachability problem in a probabilistic graph. All the instances have the rules (here we model negation with \+, since it
+is the symbol adopted in aspmc):
+edge (X , Y ) : - e (X , Y ) , \+ nedge (X , Y ) .
+nedge (X , Y ) : - e (X , Y ) , \+ edge (X , Y ) .
+path (X , Y ) : - edge (X , Y ) .
+path (X , Z ) : - edge (X , Y ) , path (Y , Z ) .
+where the e/2 facts are probabilistic with probability 0.1. We developed two variations for
+this dataset: reachBA and reachGrid. The difference between the two is in the generation
+of the e/2 facts: for the former, they are generated by following a Barabasi-Albert model
+with initial number of nodes equal to the size of the instance and 2 edges to attach
+from a new node to existing nodes (these two values are respectively the values of the
+n and m parameters of the method barabasi albert graph of the NetworkX Python
+library (Hagberg et al. 2008) we used to generate them). The query is path(0, n − 1). For
+the latter, the e/2 facts are such that they form a two-dimensional grid. In this case, the
+query is path(0, i), where i is a random node (different for every dataset).
+The smokers dataset contains a set of programs modeling a social network where some
+people smoke and others are influenced by this behavior. Each person is indexed with a
+number, starting from 0. The base program is:
+i n f l u e n c e s(X , Y ) : - e (X , Y ) , \+ n i n f l u e n c e s (X , Y ) .
+n i n f l u e n c e s(X , Y ) : - e (X , Y ) , \+ i n f l u e n c e s(X , Y ) .
+smokes ( X ) : - stress ( X ) .
+smokes ( X ) : - smokes ( Y ) , i n f l u e n c e s(Y , X ) .
+Each stress/1 atom is probabilistic with probability 0.1 and each influences/2 atom
+is probabilistic with associated probability 0.2. Also for this dataset we consider two
+variations, smokersBA and smokersGrid, that are generated with the same structure as
+for reachBA and reachGrid, respectively. For smokersBA the query is smokes(n − 1)
+where n is the number of person in the network, while for smokersGrid the query is
+smokes(i) where i is a random person (different for every dataset). For all the instances,
+the probability associated with probabilistic facts does not influence the time required
+to compute the probability of the query.
+
+11
+
+Fast Inference for Probabilistic Answer Set Programs
+
+Table 2: Values for the reachBA and smokersBA datasets in the format (aspmcr - aspmc)
+for the tests with 500 seconds of time limit. µ stands for (rounded) mean, tw. for
+treewidth, and vert. for vertices related to the dependency graph. The column # unsolved contains the number of unsolved instances for the specific size.
+
+reachBA aspmcr - aspmc
+size # unsolved µ # bags
+
+µ tw.
+
+µ # vert.
+
+5
+10
+15
+20
+25
+30
+35
+40
+45
+50
+55
+60
+65
+70
+75
+80
+85
+90
+95
+100
+
+5-6
+8 - 16
+11 - 26
+14 - 36
+13 - 46
+15 - 56
+13 - 67
+16 - 76
+21 - 86
+17 - 96
+16 - 106
+21 - 116
+15 - 127
+20 - 136
+22 - 146
+14 - 156
+24 - 167
+20 - 176
+20 - 186
+19 - 197
+
+30 - 48
+52 - 156
+66 - 263
+86 - 415
+79 - 550
+95 - 700
+81 - 859
+101 - 1056
+131 - 1233
+108 - 1426
+101 - 1539
+136 - 1808
+91 - 1978
+124 - 2198
+139 - 2311
+84 - 2383
+152 - 2932
+128 - 2944
+130 - 3058
+119 - 3385
+
+0-0
+0-0
+0 - 10
+1 - 10
+0 - 10
+0 - 10
+0 - 10
+1 - 10
+3 - 10
+2 - 10
+2 - 10
+3 - 10
+1 - 10
+5 - 10
+5 - 10
+0 - 10
+5 - 10
+1 - 10
+5 - 10
+3 - 10
+
+21 - 36
+37 - 121
+46 - 205
+46 - 331
+56 - 441
+48 - 564
+49 - 695
+54 - 861
+42 - 1006
+42 - 1163
+56 - 1253
+52 - 1480
+43 - 1629
+50 - 1811
+73 - 1906
+47 - 1952
+32 - 2429
+61 - 2431
+53 - 2519
+44 - 2795
+
+smokersBA aspmcr - aspmc
+# unsolved µ # bags
+0-0
+0 - 10
+2 - 10
+0 - 10
+4 - 10
+4 - 10
+3 - 10
+2 - 10
+5 - 10
+6 - 10
+5 - 10
+8 - 10
+6 - 10
+9 - 10
+8 - 10
+6 - 10
+3 - 10
+7 - 10
+8 - 10
+9 - 10
+
+29 - 38
+40 - 86
+38 - 113
+47 - 169
+55 - 257
+44 - 259
+62 - 336
+52 - 384
+69 - 390
+74 - 532
+61 - 587
+98 - 641
+66 - 696
+109 - 752
+58 - 807
+49 - 861
+60 - 915
+83 - 970
+91 - 1025
+97 - 1081
+
+µ tw.
+
+µ # vert.
+
+9 - 12
+13 - 27
+14 - 42
+17 - 57
+19 - 72
+21 - 87
+21 - 102
+20 - 117
+24 - 132
+25 - 147
+22 - 162
+30 - 177
+24 - 192
+33 - 207
+33 - 222
+28 - 237
+21 - 252
+29 - 267
+30 - 282
+34 - 297
+
+44 - 55
+65 - 135
+71 - 215
+84 - 295
+98 - 375
+104 - 455
+106 - 535
+101 - 614
+121 - 695
+124 - 774
+113 - 855
+154 - 935
+123 - 1014
+169 - 1095
+171 - 1175
+144 - 1254
+107 - 1332
+147 - 1414
+152 - 1493
+178 - 1575
+
+Table 3: Values for the reachGrid and smokersGrid datasets in the format (aspmcr aspmc) for the tests with 500 seconds of time limit. µ stands for (rounded) mean, tw.
+for treewidth, and vert. for vertices related to the dependency graph. The column #
+unsolved contains the number of unsolved instances for the specific size.
+
+reachGrid aspmcr - aspmc
+size # unsolved µ # bags
+
+µ tw.
+
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+4-5
+15 - 33
+5 - 13
+28 - 124
+10 - 27 62 - 326
+14 - 46 88 - 701
+28 - 68 178 - 1337
+36 - 98 231 - 2333
+38 - 127 242 - 3810
+46 - 162 292 - 5906
+43 - 208 273 - 8777
+
+0-0
+3-0
+1 - 10
+3 - 10
+6 - 10
+6 - 10
+6 - 10
+8 - 10
+5 - 10
+
+10 - 25
+20 - 98
+25 - 274
+31 - 592
+27 - 1160
+28 - 2007
+39 - 3305
+56 - 5150
+35 - 7679
+
+µ # vert.
+
+smokersGrid aspmcr - aspmc
+# unsolved µ # bags
+0-0
+1-0
+3 - 10
+0 - 10
+3 - 10
+5 - 10
+7 - 10
+6 - 10
+8 - 10
+
+11 - 27
+15 - 22
+17 - 24
+15 - 27
+21 - 34
+23 - 27
+24 - 608
+26 - 779
+263 - 972
+
+µ tw.
+
+µ # vert.
+
+4-9
+8 - 22
+17 - 41
+7 - 66
+26 - 98
+32 - 137
+49 - 186
+50 - 236
+113 - 293
+
+15 - 39
+37 - 105
+82 - 203
+30 - 333
+124 - 495
+158 - 689
+245 - 915
+250 - 1173
+562 - 1463
+
+12
+
+Cambridge Author
+
+Cumulative Time (s)
+
+800
+600
+
+Cumulative Time (s)
+
+aspmc 100s
+aspmc 300s
+aspmc 500s
+aspmcr 100s
+aspmcr 300s
+aspmcr 500s
+
+1,000
+
+400
+200
+
+aspmc 100s
+aspmc 300s
+aspmc 500s
+aspmcr 100s
+aspmcr 300s
+aspmcr 500s
+
+4,000
+
+2,000
+
+0
+
+0
+0
+
+10
+
+20
+
+30
+
+40
+
+50
+
+60
+
+0
+
+Number of Solved Instances
+
+20
+
+40
+
+60
+
+80
+
+100
+
+Number of Solved Instances
+
+(b) smokersBA.
+
+(a) smokersGrid
+
+Fig. 2: Cactus plot for aspmc and aspmcr with 100, 300, and 500 seconds of time on the
+smokersGrid and smokersBA datasets.
+6,000
+
+Cumulative Time (s)
+
+600
+
+Execution Time (s)
+
+aspmc 100s
+aspmc 300s
+aspmc 500s
+aspmcr 100s
+aspmcr 300s
+aspmcr 500s
+
+800
+
+400
+
+200
+
+aspmc 100s
+aspmc 300s
+aspmc 500s
+aspmcr 100s
+aspmcr 300s
+aspmcr 500s
+
+4,000
+
+2,000
+
+0
+
+0
+0
+
+10
+
+20
+
+30
+
+40
+
+50
+
+0
+
+50
+
+100
+
+150
+
+Number of Solved Instances
+
+Number of Solved Instances
+
+(a) reachGrid.
+
+(b) reachBA.
+
+Fig. 3: Cactus plot for aspmc and aspmcr with 100, 300, and 500 seconds of time limit
+on the reachGrid and reachBA datasets.
+4.2 Results
+In the following, aspmc denotes the results obtained by applying aspmc directly on the
+considered instance while aspmcr denotes the results obtained by first computing the
+residual program and then passing it to aspmc. For all the experiments the extraction
+of the residual program was done using the predicate call residual program/2 available
+in SWI. The extraction takes less than one second, so we decided to report only the
+total execution times, without indicating the two components for aspmcr . This is also
+the motivation behind the decision of testing only one Prolog system, namely SWI. We
+could have also used XSB but the results would not have been much different given
+the almost instantaneous extraction of the residual program. Given the probabilistic
+nature of the generation of Barabasi-Albert graphs and of the query for grid graphs, the
+results are averaged over 10 runs. For reachBA and smokersBA, the query is the same in
+every run but the structure of the graph changes in every run (i.e., each instance has a
+different graph structure). For reachGrid and smokersGrid, the grid graph is the same
+in each of the 10 runs but the query changes in each attempt. Figure 2 and 3 show the
+1 Implementation and datasets are available at: https://github.com/damianoazzolini/aspmc
+
+Fast Inference for Probabilistic Answer Set Programs
+
+13
+
+cactus plot for the four datasets. For smokersGrid (Figure 2a), bare aspmc cannot solve
+more than 20 instances while aspmcr can solve up to 60. Similar considerations hold for
+smokersBA (Figure 2b), where aspmcr can go to over 100 instances solved while aspmc
+stops at 10. For both datasets, the timeout seems to not influence too much the number
+of solvable instances, since most of the curves almost coincide. Analogous considerations
+apply for reachGrid (Figure 3a) and reachBA (Figure 3b). The improvement provided
+by the residual program extraction can be further assessed from Table 2 and Table 3,
+reporting the number of solved instances and the average number of bags, the average
+threewidth, and the average number of vertices obtained from the tree decomposition
+performed by aspmc, with and without residual program extraction. Note that the result
+of the treewidth decomposition is available even if the instance cannot be solved within
+the time limit (i.e., the averages are always over the 10 runs). For example, for size 80
+of the reachBA dataset, the number of bags goes from 1956 to 47, after the residual
+program extraction. Overall, the residual program extraction has a huge impact on the
+simplification of the program, both in terms of more compact representation and in terms
+of execution time.
+5 Related Works
+The residual program extraction is at the heart of PITA (Riguzzi and Swift 2011)
+and ProbLog2 (Dries et al. 2015), the first adopting Prolog SLG resolution to caching
+the part of the programs that has already been analyzed. There are other semantics
+to represent uncertainty with an answer set program such as LPMLN (Lee and Yang
+2017), P-log (Baral et al. 2009) or smProbLog (Totis et al. 2023). LPMLN allows defining weighted rules and assigns weights to answer sets while P-log adopts probabilistic
+facts but requires normalization for the computation of the probability. Furthermore,
+P-log has an interface built on top of XSB (Anh et al. 2008) leveraging its tabling
+mechanisms to speed up inference. The relation between the two has been studied in
+detail (Balai and Gelfond 2016; Lee and Yang 2017). Another possibility to associate
+weights to rules is via weak constraints, available in all ASP solvers, that however cannot
+be directly interpreted as probabilities. smProbLog is the semantics closest to the CS:
+both support probabilistic facts added on top of an ASP. The probability of a stable model
+in smProbLog is the probability of its corresponding world w divided by the number of
+answer sets of w. The CS has also been extended by Rocha and Gagliardi Cozman (2022)
+to also handle worlds without answer sets, but it requires three truth values (true, false,
+and undefined). The residual program extraction may help to speed up inference also in
+these alternative semantics: exploring this is an interesting future work. We consider the
+SLG resolution implemented in SWI Prolog. However, as already discussed in Section 2.3,
+it was initially proposed and implemented in the XSB system (Swift and Warren 2012).
+Our approach is general and can be built on top of any Prolog system that supports SLG
+resolution.
+The problem of grounding in ASP has also been addressed by the s(ASP) (Marple et al.
+2017) and s(CASP) Arias et al. (2018) systems, which are top-down goal-driven ASP
+interpreters (the latter also allowing constraints). The result of a query in these systems
+is a subset of the stable models of the whole program containing only the atoms needed
+to prove the query. Furthermore, the evaluation of a query does not need to ground
+
+14
+
+Cambridge Author
+
+the whole program. s(ASP) is based on several techniques combined together, such as
+coinductive SLD resolution to handle cycles through negation and constructive negation
+based on dual rules to identify why a particular query fails. DLV (Leone et al. 2006) also
+has also a query mode. However, none of these systems target probabilistic inference.
+Furthermore, our approach does not aim to replace the ASP solver, rather to reduce the
+size of the program that should be grounded. Another possibility to extract the residual
+program is by analyzing the dependency graph. However, to do so, it is often needed
+to ground the whole program. With our approach based on SLG resolution, only the
+relevant part of the program is grounded.
+6 Conclusions
+In this paper we proposed to speed up inference in PASP via extraction of the residual
+program. The residual program represents the part of the program that is needed to
+compute the probability of a query and it is often smaller than the original program. This
+allows a reasoner to ground a smaller portion of the program to compute the probability
+of a query, reducing the execution time. We extract the residual program by applying SLG
+resolution and tabling. Empirical results on graph datasets shows that i) the time spent
+to extract the residual program is negligible w.r.t. the inference time and ii) querying
+the residual program is much faster than querying the original program.
+Acknowledgements
+This work has been partially supported by Spoke 1 “FutureHPC & BigData” of the Italian
+Research Center on High-Performance Computing, Big Data and Quantum Computing
+(ICSC) funded by MUR Missione 4 - Next Generation EU (NGEU) and by Partenariato
+Esteso PE00000013 - “FAIR - Future Artificial Intelligence Research” - Spoke 8 “Pervasive AI”, funded by MUR through PNRR - M4C2 - Investimento 1.3 (Decreto Direttoriale
+MUR n. 341 of 15th March 2022) under the Next Generation EU (NGEU). Both authors
+are members of the Gruppo Nazionale Calcolo Scientifico – Istituto Nazionale di Alta
+Matematica (GNCS-INdAM).
+Competing Interests
+The authors declare none.
+References
+Anh, H. T., Kencana Ramli, C. D. P., and Damásio, C. V. (2008). An implementation of extended
+P-log using XASP. In Garcia de la Banda, M. and Pontelli, E., editors, Logic Programming,
+pages 739–743, Berlin, Heidelberg. Springer Berlin Heidelberg.
+Arias, J., Carro, M., Salazar, E., Marple, K., and Gupta, G. (2018). Constraint answer set
+programming without grounding. Theory and Practice of Logic Programming, 18(3-4):337–
+354.
+Azzolini, D., Bellodi, E., and Riguzzi, F. (2022). Statistical statements in probabilistic logic
+programming. In Gottlob, G., Inclezan, D., and Maratea, M., editors, Logic Programming and
+Nonmonotonic Reasoning, pages 43–55, Cham. Springer International Publishing.
+
+Fast Inference for Probabilistic Answer Set Programs
+
+15
+
+Azzolini, D. and Riguzzi, F. (2023). Inference in probabilistic answer set programming under
+the credal semantics. In Basili, R., Lembo, D., Limongelli, C., and Orlandini, A., editors,
+AIxIA 2023 - Advances in Artificial Intelligence, volume 14318 of Lecture Notes in Artificial
+Intelligence, pages 367–380, Heidelberg, Germany. Springer.
+Balai, E. and Gelfond, M. (2016). On the relationship between P-log and LPMLN . In Kambhampati, S., editor, Proceedings of the Twenty-Fifth International Joint Conference on Artificial
+Intelligence, IJCAI 2016, New York, NY, USA, 9-15 July 2016, pages 915–921. IJCAI/AAAI
+Press.
+Baral, C., Gelfond, M., and Rushton, N. (2009). Probabilistic reasoning with answer sets. Theory
+and Practice of Logic Programming, 9(1):57–144.
+Bodlaender, H. L. et al. (1993). A tourist guide through treewidth. Acta Cybernetica, 11(1-2):1–
+21.
+Brewka, G., Eiter, T., and Truszczyński, M. (2011). Answer set programming at a glance.
+Communications of the ACM, 54(12):92–103.
+Chen, W. and Warren, D. S. (1996). Tabled evaluation with delaying for general logic programs.
+Journal of the ACM, 43(1):20–74.
+Cozman, F. G. and Mauá, D. D. (2020). The joy of probabilistic answer set programming: Semantics, complexity, expressivity, inference. International Journal of Approximate Reasoning,
+125:218–239.
+Darwiche, A. and Marquis, P. (2002). A knowledge compilation map. Journal of Artificial Intelligence Research, 17:229–264.
+De Raedt, L., Kimmig, A., and Toivonen, H. (2007). ProbLog: A probabilistic Prolog and its
+application in link discovery. In Veloso, M. M., editor, 20th International Joint Conference on
+Artificial Intelligence (IJCAI 2007), volume 7, pages 2462–2467. AAAI Press.
+Dix, J. (1995). A classification theory of semantics of normal logic programs: I. strong properties.
+Fundamenta Informaticae, 22(3):227–255.
+Dries, A., Kimmig, A., Meert, W., Renkens, J., Van den Broeck, G., Vlasselaer, J., and De Raedt,
+L. (2015). ProbLog2: Probabilistic logic programming. In European Conference on Machine
+Learning and Principles and Practice of Knowledge Discovery in Databases (ECMLPKDD
+2015), volume 9286 of Lecture Notes in Computer Science, pages 312–315. Springer.
+Eiter, T., Hecher, M., and Kiesel, R. (2021). Treewidth-aware cycle breaking for algebraic answer
+set counting. In Bienvenu, M., Lakemeyer, G., and Erdem, E., editors, Proceedings of the
+18th International Conference on Principles of Knowledge Representation and Reasoning,
+KR 2021, pages 269–279.
+Eiter, T., Hecher, M., and Kiesel, R. (2024). aspmc: New frontiers of algebraic answer set
+counting. Artificial Intelligence, 330:104109.
+Gebser, M., Kaufmann, B., and Schaub, T. (2009). Solution enumeration for projected boolean
+search problems. In van Hoeve, W.-J. and Hooker, J. N., editors, Integration of AI and OR
+Techniques in Constraint Programming for Combinatorial Optimization Problems, pages 71–
+86, Berlin, Heidelberg. Springer Berlin Heidelberg.
+Gelfond, M. and Lifschitz, V. (1988). The stable model semantics for logic programming. In
+5th International Conference and Symposium on Logic Programming (ICLP/SLP 1988), volume 88, pages 1070–1080, USA. MIT Press.
+Hagberg, A. A., Schult, D. A., and Swart, P. J. (2008). Exploring network structure, dynamics, and function using NetworkX. In Varoquaux, G., Vaught, T., and Millman, J., editors,
+Proceedings of the 7th Python in Science Conference, pages 11–15, Pasadena, CA USA.
+Kiesel, R., Totis, P., and Kimmig, A. (2022). Efficient knowledge compilation beyond weighted
+model counting. Theory and Practice of Logic Programming, 22(4):505–522.
+Kimmig, A., Van den Broeck, G., and De Raedt, L. (2017). Algebraic model counting. Journal
+of Applied Logic, 22(C):46–62.
+
+16
+
+Cambridge Author
+
+Lee, J. and Yang, Z. (2017). LPMLN, weak constraints, and P-log. In Singh, S. and Markovitch,
+S., editors, Proceedings of the Thirty-First AAAI Conference on Artificial Intelligence, February 4-9, 2017, San Francisco, California, USA, pages 1170–1177. AAAI Press.
+Leone, N., Pfeifer, G., Faber, W., Eiter, T., Gottlob, G., Perri, S., and Scarcello, F. (2006). The
+DLV system for knowledge representation and reasoning. ACM Transactions on Computational Logic, 7(3):499–562.
+Marple, K. and Gupta, G. (2014). Dynamic consistency checking in goal-directed answer set
+programming. Theory and Practice of Logic Programming, 14(4-5):415–427.
+Marple, K., Salazar, E., and Gupta, G. (2017). Computing stable models of normal logic programs without grounding. CoRR, abs/1709.00501.
+Przymusinski, T. C. (1989). Every logic program has a natural stratification and an iterated least
+fixed point model. In Proceedings of the Eighth ACM SIGACT-SIGMOD-SIGART Symposium
+on Principles of Database Systems, PODS ’89, pages 11–21, New York, NY, USA. Association
+for Computing Machinery.
+Raedt, L. D., Kersting, K., Natarajan, S., and Poole, D. (2016). Statistical relational artificial
+intelligence: Logic, probability, and computation. Synthesis Lectures on Artificial Intelligence
+and Machine Learning, 10(2):1–189.
+Riguzzi, F. (2022). Foundations of Probabilistic Logic Programming Languages, Semantics, Inference and Learning, Second Edition. River Publishers, Gistrup, Denmark.
+Riguzzi, F. and Swift, T. (2011). The PITA system: Tabling and answer subsumption for reasoning under uncertainty. Theory and Practice of Logic Programming, 11(4-5):433–449.
+Rocha, V. H. N. and Gagliardi Cozman, F. (2022). A credal least undefined stable semantics for probabilistic logic programs and probabilistic argumentation. In Kern-Isberner, G.,
+Lakemeyer, G., and Meyer, T., editors, Proceedings of the 19th International Conference on
+Principles of Knowledge Representation and Reasoning, KR 2022, pages 309–319.
+Swift, T. (1999). A new formulation of tabled resolution with delay. In Barahona, P. and Alferes,
+J. J., editors, Progress in Artificial Intelligence, 9th Portuguese Conference on Artificial Intelligence, EPIA ’99, Évora, Portugal, September 21-24, 1999, Proceedings, volume 1695 of
+Lecture Notes in Computer Science, pages 163–177, Berlin. Springer.
+Swift, T. and Warren, D. S. (2012). XSB: Extending Prolog with tabled logic programming.
+Theory and Practice of Logic Programming, 12(1-2):157–187.
+Totis, P., De Raedt, L., and Kimmig, A. (2023). smProbLog: Stable model semantics in ProbLog
+for probabilistic argumentation. Theory and Practice of Logic Programming, pages 1–50.
+Van Gelder, A., Ross, K. A., and Schlipf, J. S. (1991). The well-founded semantics for general
+logic programs. Journal of the ACM, 38(3):620–650.
+Wielemaker, J., Schrijvers, T., Triska, M., and Lager, T. (2012). SWI-Prolog. Theory and Practice of Logic Programming, 12(1-2):67–96.
+
+

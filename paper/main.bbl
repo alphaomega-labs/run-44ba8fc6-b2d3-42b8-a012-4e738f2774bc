@@ -1,0 +1,297 @@
+\begin{thebibliography}{42}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Amarilli et~al.(2023)Amarilli, Bourhis, Capelli, and Monet]{src_024}
+Antoine Amarilli, Pierre Bourhis, Florent Capelli, and Mikael Monet.
+\newblock Ranked enumeration for mso on trees via knowledge compilation, 2023.
+\newblock URL \url{https://doi.org/10.4230/lipics.icdt.2024.25}.
+
+\bibitem[Azzolini(2023)]{src_030}
+Damiano Azzolini.
+\newblock A constrained optimization approach to set the parameters of
+  probabilistic answer set programs.
+\newblock Lecture Notes in Computer Science, 2023.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-49299-0\_1}.
+
+\bibitem[Azzolini \& Hecher(2025)Azzolini and Hecher]{src_003}
+Damiano Azzolini and Markus Hecher.
+\newblock Reasoning with restricted statistical statements in probabilistic
+  answer set programming: Complexity and algorithms.
+\newblock Proceedings of the TwentySecond International Conference on
+  Principles of Knowledge Representation and Reasoning, 2025.
+\newblock URL \url{https://doi.org/10.24963/kr.2025/6}.
+
+\bibitem[Azzolini \& Riguzzi(2023{\natexlab{a}})Azzolini and Riguzzi]{src_022}
+Damiano Azzolini and Fabrizio Riguzzi.
+\newblock Inference in probabilistic answer set programming under the credal
+  semantics.
+\newblock Lecture Notes in Computer Science, 2023{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-47546-7\_25}.
+
+\bibitem[Azzolini \& Riguzzi(2023{\natexlab{b}})Azzolini and Riguzzi]{src_031}
+Damiano Azzolini and Fabrizio Riguzzi.
+\newblock Lifted inference for statistical statements in probabilistic answer
+  set programming.
+\newblock International Journal of Approximate Reasoning, 2023{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.1016/j.ijar.2023.109040}.
+
+\bibitem[Azzolini \& Riguzzi(2024{\natexlab{a}})Azzolini and Riguzzi]{src_006}
+Damiano Azzolini and Fabrizio Riguzzi.
+\newblock Fast inference for probabilistic answer set programs via the residual
+  program, 2024{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2408.07524}.
+
+\bibitem[Azzolini \& Riguzzi(2024{\natexlab{b}})Azzolini and Riguzzi]{src_009}
+Damiano Azzolini and Fabrizio Riguzzi.
+\newblock Probabilistic answer set programming with discrete and continuous
+  random variables, 2024{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2409.20274}.
+
+\bibitem[Azzolini \& Riguzzi(2024{\natexlab{c}})Azzolini and Riguzzi]{src_014}
+Damiano Azzolini and Fabrizio Riguzzi.
+\newblock Probabilistic answer set programming with discrete and continuous
+  random variables.
+\newblock Theory and Practice of Logic Programming, 2024{\natexlab{c}}.
+\newblock URL \url{https://doi.org/10.1017/s1471068424000437}.
+
+\bibitem[Azzolini et~al.(2023{\natexlab{a}})Azzolini, Bellodi, and
+  Riguzzi]{src_027}
+Damiano Azzolini, Elena Bellodi, and Fabrizio Riguzzi.
+\newblock Map inference in probabilistic answer set programs.
+\newblock Lecture Notes in Computer Science, 2023{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-27181-6\_29}.
+
+\bibitem[Azzolini et~al.(2023{\natexlab{b}})Azzolini, Bellodi, and
+  Riguzzi]{src_028}
+Damiano Azzolini, Elena Bellodi, and Fabrizio Riguzzi.
+\newblock Approximate inference in probabilistic answer set programming for
+  statistical probabilities.
+\newblock Lecture Notes in Computer Science, 2023{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-27181-6\_3}.
+
+\bibitem[Azzolini et~al.(2024{\natexlab{a}})Azzolini, Bellodi, Kiesel, and
+  Riguzzi]{src_007}
+Damiano Azzolini, Elena Bellodi, Rafael Kiesel, and Fabrizio Riguzzi.
+\newblock Solving decision theory problems with probabilistic answer set
+  programming, 2024{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2408.11371}.
+
+\bibitem[Azzolini et~al.(2024{\natexlab{b}})Azzolini, Bellodi, and
+  Riguzzi]{src_012}
+Damiano Azzolini, Elena Bellodi, and Fabrizio Riguzzi.
+\newblock Learning the parameters of probabilistic answer set programs.
+\newblock Lecture Notes in Computer Science, 2024{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-55630-2\_1}.
+
+\bibitem[Azzolini et~al.(2024{\natexlab{c}})Azzolini, Gentili, and
+  Riguzzi]{src_008}
+Damiano Azzolini, Elisabetta Gentili, and Fabrizio Riguzzi.
+\newblock Symbolic parameter learning in probabilistic answer set programming,
+  2024{\natexlab{c}}.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2408.08732}.
+
+\bibitem[Azzolini et~al.(2024{\natexlab{d}})Azzolini, Gentili, and
+  Riguzzi]{src_013}
+Damiano Azzolini, Elisabetta Gentili, and Fabrizio Riguzzi.
+\newblock Symbolic parameter learning in probabilistic answer set programming.
+\newblock Theory and Practice of Logic Programming, 2024{\natexlab{d}}.
+\newblock URL \url{https://doi.org/10.1017/s1471068424000334}.
+
+\bibitem[Azzolini et~al.(2025{\natexlab{a}})Azzolini, Bellodi, Kiesel, and
+  Riguzzi]{src_002}
+Damiano Azzolini, Elena Bellodi, Rafael Kiesel, and Fabrizio Riguzzi.
+\newblock Solving decision theory problems with probabilistic answer set
+  programming.
+\newblock Theory and Practice of Logic Programming, 2025{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.1017/s1471068424000474}.
+
+\bibitem[Azzolini et~al.(2025{\natexlab{b}})Azzolini, Mazzotta, Ricca, and
+  Riguzzi]{src_004}
+Damiano Azzolini, Giuseppe Mazzotta, Francesco Ricca, and Fabrizio Riguzzi.
+\newblock Most probable explanation in probabilistic answer set programming.
+\newblock Proceedings of the Thirty-Fourth International Joint Conference on
+  Artificial Intelligence, 2025{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.24963/ijcai.2025/1006}.
+
+\bibitem[Borroto et~al.(2025)Borroto, Ielo, Mazzotta, and Ricca]{src_001}
+Manuel Borroto, Antonio Ielo, Giuseppe Mazzotta, and Francesco Ricca.
+\newblock Answer set programming and neurosymbolic ai: Applications and future
+  perspectives (invited talk).
+\newblock Communications in Computer and Information Science, 2025.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-89366-7\_1}.
+
+\bibitem[Derkinderen et~al.(2023)Derkinderen, Martires, Kolb, and
+  Morettin]{src_026}
+Vincent Derkinderen, Pedro Zuidberg~Dos Martires, Samuel Kolb, and Paolo
+  Morettin.
+\newblock Top-down knowledge compilation for counting modulo theories, 2023.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2306.04541}.
+
+\bibitem[Dubray et~al.(2023)Dubray, Schaus, and Nijssen]{src_032}
+Alexandre Dubray, Pierre Schaus, and Siegfried Nijssen.
+\newblock Anytime weighted model counting with approximation guarantees for
+  probabilistic inference, 2023.
+\newblock URL \url{https://doi.org/10.4230/lipics.cp.2023.15}.
+
+\bibitem[Ganian et~al.(2022)Ganian, Pokryvka, Schidler, Simonov, and
+  Szeider]{src_036}
+Robert Ganian, Filip Pokryvka, Andre Schidler, Kirill Simonov, and Stefan
+  Szeider.
+\newblock Weighted model counting with twin-width, 2022.
+\newblock URL \url{https://doi.org/10.4230/lipics.sat.2022.15}.
+
+\bibitem[Geh et~al.(2023)Geh, Goncalves, Silveira, Maua, and Cozman]{src_018}
+Renato~Lui Geh, Jonas Goncalves, Igor~Cataneo Silveira, Denis~Deratani Maua,
+  and Fabio~Gagliardi Cozman.
+\newblock dpasp: A comprehensive differentiable probabilistic answer set
+  programming environment for neurosymbolic learning and reasoning, 2023.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2308.02944}.
+
+\bibitem[Geh et~al.(2024)Geh, Goncalves, Silveira, Maua, and Cozman]{src_005}
+Renato~Lui Geh, Jonas Goncalves, Igor~C. Silveira, Denis~Deratani Maua, and
+  Fabio~Gagliardi Cozman.
+\newblock dpasp: A probabilistic logic programming environment for
+  neurosymbolic learning and reasoning.
+\newblock Proceedings of the TwentyFirst International Conference on Principles
+  of Knowledge Representation and Reasoning, 2024.
+\newblock URL \url{https://doi.org/10.24963/kr.2024/69}.
+
+\bibitem[Kiesel et~al.(2022)Kiesel, Totis, and Kimmig]{src_035}
+Rafael Kiesel, Pietro Totis, and Angelika Kimmig.
+\newblock Efficient knowledge compilation beyond weighted model counting.
+\newblock Theory and Practice of Logic Programming, 2022.
+\newblock URL \url{https://doi.org/10.1017/s147106842200014x}.
+
+\bibitem[Kiesel et~al.(2023{\natexlab{a}})Kiesel, Ruckschlo, and
+  Weitkamper]{src_021}
+Rafael Kiesel, Kilian Ruckschlo, and Felix Weitkamper.
+\newblock "what if?" in probabilistic logic programming.
+\newblock Theory and Practice of Logic Programming, 2023{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.1017/s1471068423000133}.
+
+\bibitem[Kiesel et~al.(2023{\natexlab{b}})Kiesel, Ruckschlo, and
+  Weitkamper]{src_023}
+Rafael Kiesel, Kilian Ruckschlo, and Felix Weitkamper.
+\newblock "what if?" in probabilistic logic programming, 2023{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2305.15318}.
+
+\bibitem[maintainers(2026{\natexlab{a}})]{src_039}
+Repository maintainers.
+\newblock Neurasp codebase.
+\newblock GitHub, 2026{\natexlab{a}}.
+\newblock URL \url{https://github.com/azreasoners/NeurASP}.
+
+\bibitem[maintainers(2026{\natexlab{b}})]{src_040}
+Repository maintainers.
+\newblock Deepproblog codebase.
+\newblock GitHub, 2026{\natexlab{b}}.
+\newblock URL \url{https://github.com/ML-KULeuven/deepproblog}.
+
+\bibitem[maintainers(2026{\natexlab{c}})]{src_041}
+Repository maintainers.
+\newblock clingo solver.
+\newblock GitHub, 2026{\natexlab{c}}.
+\newblock URL \url{https://github.com/potassco/clingo}.
+
+\bibitem[maintainers(2026{\natexlab{d}})]{src_042}
+Repository maintainers.
+\newblock Aspmc codebase.
+\newblock GitHub, 2026{\natexlab{d}}.
+\newblock URL \url{https://github.com/raki123/aspmc}.
+
+\bibitem[Malhotra \& Serafini(2022)Malhotra and Serafini]{src_037}
+Sagar Malhotra and Luciano Serafini.
+\newblock Weighted model counting in fo2 with cardinality constraints and
+  counting quantifiers: A closed form formula.
+\newblock Proceedings of the AAAI Conference on Artificial Intelligence, 2022.
+\newblock URL \url{https://doi.org/10.1609/aaai.v36i5.20525}.
+
+\bibitem[Manhaeve et~al.(2021)Manhaeve, Marra, and Raedt]{src_038}
+Robin Manhaeve, Giuseppe Marra, and Luc~De Raedt.
+\newblock Approximate inference for neural probabilistic logic programming.
+\newblock Proceedings of the Eighteenth International Conference on Principles
+  of Knowledge Representation and Reasoning, 2021.
+\newblock URL \url{https://doi.org/10.24963/kr.2021/45}.
+
+\bibitem[Mohle(2023)]{src_025}
+Sibylle Mohle.
+\newblock An abstract cnf-to-d-dnnf compiler based on chronological cdcl.
+\newblock Lecture Notes in Computer Science, 2023.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-43369-6\_11}.
+
+\bibitem[Riguzzi(2023)]{src_029}
+Fabrizio Riguzzi.
+\newblock Probabilistic answer set programming.
+\newblock Foundations of Probabilistic Logic Programming, 2023.
+\newblock URL \url{https://doi.org/10.1201/9781003427421-6}.
+
+\bibitem[Shakarian et~al.(2023)Shakarian, Baral, Simari, Xi, and
+  Pokala]{src_020}
+Paulo Shakarian, Chitta Baral, Gerardo~I. Simari, Bowen Xi, and Lahari Pokala.
+\newblock Neurasp.
+\newblock SpringerBriefs in Computer Science, 2023.
+\newblock URL \url{https://doi.org/10.1007/978-3-031-39179-8\_7}.
+
+\bibitem[Skryagin et~al.(2022)Skryagin, Stammer, Ochs, Dhami, and
+  Kersting]{src_033}
+Arseny Skryagin, Wolfgang Stammer, Daniel Ochs, Devendra~Singh Dhami, and
+  Kristian Kersting.
+\newblock Neural-probabilistic answer set programming.
+\newblock Proceedings of the Nineteenth International Conference on Principles
+  of Knowledge Representation and Reasoning, 2022.
+\newblock URL \url{https://doi.org/10.24963/kr.2022/48}.
+
+\bibitem[Skryagin et~al.(2023{\natexlab{a}})Skryagin, Ochs, Dhami, and
+  Kersting]{src_015}
+Arseny Skryagin, Daniel Ochs, Devendra~Singh Dhami, and Kristian Kersting.
+\newblock Scalable neural-probabilistic answer set programming.
+\newblock Journal of Artificial Intelligence Research, 2023{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.1613/jair.1.15027}.
+
+\bibitem[Skryagin et~al.(2023{\natexlab{b}})Skryagin, Ochs, Dhami, and
+  Kersting]{src_017}
+Arseny Skryagin, Daniel Ochs, Devendra~Singh Dhami, and Kristian Kersting.
+\newblock Scalable neural-probabilistic answer set programming,
+  2023{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2306.08397}.
+
+\bibitem[Smet et~al.(2023)Smet, Martires, Manhaeve, Marra, Kimmig, and
+  Raedt]{src_016}
+Lennert~De Smet, Pedro Zuidberg~Dos Martires, Robin Manhaeve, Giuseppe Marra,
+  Angelika Kimmig, and Luc~De Raedt.
+\newblock Neural probabilistic logic programming in discrete-continuous
+  domains, 2023.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2303.04660}.
+
+\bibitem[Sundermann et~al.(2024{\natexlab{a}})Sundermann, Loth, and
+  Thum]{src_011}
+Chico Sundermann, Jacob Loth, and Thomas Thum.
+\newblock Efficient slicing of feature models via projected d-dnnf compilation.
+\newblock Proceedings of the 39th IEEE/ACM International Conference on
+  Automated Software Engineering, 2024{\natexlab{a}}.
+\newblock URL \url{https://doi.org/10.1145/3691620.3695594}.
+
+\bibitem[Sundermann et~al.(2024{\natexlab{b}})Sundermann, Raab, He, Thum, and
+  Schaefer]{src_010}
+Chico Sundermann, Heiko Raab, Tobias He, Thomas Thum, and Ina Schaefer.
+\newblock Reusing d-dnnfs for efficient feature-model counting.
+\newblock ACM Transactions on Software Engineering and Methodology,
+  2024{\natexlab{b}}.
+\newblock URL \url{https://doi.org/10.1145/3680465}.
+
+\bibitem[Winters et~al.(2022)Winters, Marra, Manhaeve, and Raedt]{src_034}
+Thomas Winters, Giuseppe Marra, Robin Manhaeve, and Luc~De Raedt.
+\newblock Deepstochlog: Neural stochastic logic programming.
+\newblock Proceedings of the AAAI Conference on Artificial Intelligence, 2022.
+\newblock URL \url{https://doi.org/10.1609/aaai.v36i9.21248}.
+
+\bibitem[Yang et~al.(2023)Yang, Ishay, and Lee]{src_019}
+Zhun Yang, Adam Ishay, and Joohyung Lee.
+\newblock Neurasp: Embracing neural networks into answer set programming, 2023.
+\newblock URL \url{https://doi.org/10.48550/arxiv.2307.07700}.
+
+\end{thebibliography}

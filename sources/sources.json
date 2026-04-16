@@ -1,0 +1,1987 @@
+[
+  {
+    "assumptions": [],
+    "authors": [
+      "Manuel Borroto",
+      "Antonio Ielo",
+      "Giuseppe Mazzotta",
+      "Francesco Ricca"
+    ],
+    "bibtex": "",
+    "citation": "Answer Set Programming and Neurosymbolic AI: Applications and Future Perspectives (Invited Talk) (2025). https://doi.org/10.1007/978-3-031-89366-7_1",
+    "claims": [
+      "This source addresses answer set programming and\u00a0neurosymbolic ai: applications and\u00a0future perspectives (invited talk) for logic-based or neurosymbolic reasoning workloads."
+    ],
+    "conclusions": [],
+    "contributions": [],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "This source addresses answer set programming and\u00a0neurosymbolic ai: applications and\u00a0future perspectives (invited talk) for logic-based or neurosymbolic reasoning workloads.",
+        "provenance_snippet": "This source addresses answer set programming and\u00a0neurosymbolic ai: applications and\u00a0future perspectives (invited talk) for logic-based or neurosymbolic reasoning workloads.",
+        "source_ref": "Answer Set Programming and Neurosymbolic AI: Applications and Future Perspectives (Invited Talk) (2025). https://doi.org/10.1007/978-3-031-89366-7_1"
+      }
+    ],
+    "future_work": [],
+    "id": "src_001",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "This source addresses answer set programming and\u00a0neurosymbolic ai: applications and\u00a0future perspectives (invited talk) for logic-based or neurosymbolic reasoning workloads.",
+    "title": "Answer Set Programming and\u00a0Neurosymbolic AI: Applications and\u00a0Future Perspectives (Invited Talk)",
+    "url": "https://doi.org/10.1007/978-3-031-89366-7_1",
+    "venue": "Communications in Computer and Information Science",
+    "year": 2025
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini",
+      "Elena Bellodi",
+      "Rafael Kiesel",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Solving Decision Theory Problems with Probabilistic Answer Set Programming (2025). https://doi.org/10.1017/s1471068424000474",
+    "claims": [
+      "To solve the task, we propose an algorithm based on three layers of Algebraic Model Counting, that we test on several synthetic datasets against an algorithm that adopts answer set enumeration.",
+      "Empirical results show that our algorithm can manage non-trivial instances of programs in a reasonable amount of time."
+    ],
+    "conclusions": [
+      "Empirical results show that our algorithm can manage non-trivial instances of programs in a reasonable amount of time."
+    ],
+    "contributions": [
+      "In this paper, we introduce the possibility to encode decision theory problems with Probabilistic Answer Set Programming under the credal semantics via decision atoms and utility attributes.",
+      "To solve the task, we propose an algorithm based on three layers of Algebraic Model Counting, that we test on several synthetic datasets against an algorithm that adopts answer set enumeration."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "To solve the task, we propose an algorithm based on three layers of Algebraic Model Counting, that we test on several synthetic datasets against an algorithm that adopts answer set enumeration.",
+        "provenance_snippet": "Abstract Solving a decision theory problem usually involves finding the actions, among a set of possible ones, which optimize the expected reward, while possibly accounting for the uncertainty of the environment.",
+        "source_ref": "Solving Decision Theory Problems with Probabilistic Answer Set Programming (2025). https://doi.org/10.1017/s1471068424000474"
+      }
+    ],
+    "future_work": [],
+    "id": "src_002",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Abstract Solving a decision theory problem usually involves finding the actions, among a set of possible ones, which optimize the expected reward, while possibly accounting for the uncertainty of the environment.",
+    "title": "Solving Decision Theory Problems with Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.1017/s1471068424000474",
+    "venue": "Theory and Practice of Logic Programming",
+    "year": 2025
+  },
+  {
+    "assumptions": [
+      "2008), we assume that tree decompositions (T, \u03c7) are nice,",
+      "ai \u0338\u2208 J for a probabilistic fact pi :: ai . If ai is not a probabilistic fact, \u03d5(ai , J) is assumed to return 1. Line 8 joins",
+      "From now on, given the efficient translation to locally provable programs, we assume P is locally provable (see Definition 3). We start with a simple dynamic programming"
+    ],
+    "authors": [
+      "Damiano Azzolini",
+      "Markus Hecher"
+    ],
+    "bibtex": "",
+    "citation": "Reasoning with Restricted Statistical Statements in Probabilistic Answer Set Programming: Complexity and Algorithms (2025). https://doi.org/10.24963/kr.2025/6",
+    "claims": [
+      "Although the computational complexity of different tasks in PASP is well known, the complexity of restricted programs composed only of statistical statements and probabilistic facts has not been studied.",
+      "As a first contribution, we address this problem, confirming that even in seemingly restricted cases the complexity is high.",
+      "one can efficiently answer queries along treewidth decompositions. We obtain precise upper bounds and we show that"
+    ],
+    "conclusions": [
+      "As a first contribution, we address this problem, confirming that even in seemingly restricted cases the complexity is high."
+    ],
+    "contributions": [
+      "Recently, these statements were given a meaning in the context of Probabilistic Answer Set Programming (PASP), allowing one to encode properties like \"x% of elements of a domain have the feature y\".",
+      "Although the computational complexity of different tasks in PASP is well known, the complexity of restricted programs composed only of statistical statements and probabilistic facts has not been studied.",
+      "2022) from non-tight programs. For simplicity, we present"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Although the computational complexity of different tasks in PASP is well known, the complexity of restricted programs composed only of statistical statements and probabilistic facts has not been studied.",
+        "provenance_snippet": "Statistical statements are an expressive tool for representing statistical information of a domain of interest.",
+        "source_ref": "Reasoning with Restricted Statistical Statements in Probabilistic Answer Set Programming: Complexity and Algorithms (2025). https://doi.org/10.24963/kr.2025/6"
+      }
+    ],
+    "future_work": [
+      "with some directions for future works.",
+      "Conclusion and Future Work",
+      "parameterized complexity study for probabilistic logic programming. As future work, we plan to extend the investigation to different semantics and different metrics and develop"
+    ],
+    "id": "src_003",
+    "key_equations": [
+      "Tree Decompositions. Given a graph G = (V, E), where V",
+      "decomposition (TD) of G is a pair T = (T, \u03c7) where T is a",
+      "the following properties: i) V = t\u2208T \u03c7(t); ii) for all pairs",
+      "in the body of rules of the form #count{V : T } = C where"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Statistical statements are an expressive tool for representing statistical information of a domain of interest.",
+    "title": "Reasoning with Restricted Statistical Statements in Probabilistic Answer Set Programming: Complexity and Algorithms",
+    "url": "https://doi.org/10.24963/kr.2025/6",
+    "venue": "Proceedings of the TwentySecond International Conference on Principles of Knowledge Representation and Reasoning",
+    "year": 2025
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini",
+      "Giuseppe Mazzotta",
+      "Francesco Ricca",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Most Probable Explanation in Probabilistic Answer Set Programming (2025). https://doi.org/10.24963/ijcai.2025/1006",
+    "claims": [
+      "In this paper, we present three novel approaches for solving the MPE task in PASP that are based on: i) Algebraic Model Counting, ii) Answer Set Programming (ASP), and iii) ASP with quantifiers (ASP(Q)).",
+      "These approaches are implemented and evaluated against existing solvers across different datasets and configurations."
+    ],
+    "conclusions": [
+      "These approaches are implemented and evaluated against existing solvers across different datasets and configurations."
+    ],
+    "contributions": [
+      "In the context of Probabilistic Answer Set Programming (PASP), solving MPE is still an open research problem.",
+      "In this paper, we present three novel approaches for solving the MPE task in PASP that are based on: i) Algebraic Model Counting, ii) Answer Set Programming (ASP), and iii) ASP with quantifiers (ASP(Q))."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "In this paper, we present three novel approaches for solving the MPE task in PASP that are based on: i) Algebraic Model Counting, ii) Answer Set Programming (ASP), and iii) ASP with quantifiers (ASP(Q)).",
+        "provenance_snippet": "Most Probable Explanation (MPE) is a fundamental problem in statistical relational artificial intelligence.",
+        "source_ref": "Most Probable Explanation in Probabilistic Answer Set Programming (2025). https://doi.org/10.24963/ijcai.2025/1006"
+      }
+    ],
+    "future_work": [],
+    "id": "src_004",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Most Probable Explanation (MPE) is a fundamental problem in statistical relational artificial intelligence.",
+    "title": "Most Probable Explanation in Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.24963/ijcai.2025/1006",
+    "venue": "Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence",
+    "year": 2025
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Renato Lui Geh",
+      "Jonas Gon\u00e7alves",
+      "Igor C. Silveira",
+      "Denis Deratani Mau\u00e1",
+      "F\u00e1bio Gagliardi Cozman"
+    ],
+    "bibtex": "",
+    "citation": "dPASP: A Probabilistic Logic Programming Environment For Neurosymbolic Learning and Reasoning (2024). https://doi.org/10.24963/kr.2024/69",
+    "claims": [
+      "To support all such features, we discuss several semantics for probabilistic logic programs that allow one to express nondeterminism, non-monotonic reasoning, contradiction, and (vague) probabilistic knowledge.",
+      "We also discuss how gradient-based learning can be performed with neural predicates and probabilistic choices under selected semantics."
+    ],
+    "conclusions": [
+      "We also discuss how gradient-based learning can be performed with neural predicates and probabilistic choices under selected semantics."
+    ],
+    "contributions": [
+      "This expressive combination facilitates the construction of models that combine low-level perception (images, texts, etc) and common-sense reasoning, thus providing an excellent tool for neurosymbolic reasoning.",
+      "To support all such features, we discuss several semantics for probabilistic logic programs that allow one to express nondeterminism, non-monotonic reasoning, contradiction, and (vague) probabilistic knowledge."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "To support all such features, we discuss several semantics for probabilistic logic programs that allow one to express nondeterminism, non-monotonic reasoning, contradiction, and (vague) probabilistic knowledge.",
+        "provenance_snippet": "We present dPASP, a novel declarative probabilistic logic programming framework that allows for the specification of discrete probabilistic models by neural predicates, relational logic constraints, and interval-valued probabilistic choices.",
+        "source_ref": "dPASP: A Probabilistic Logic Programming Environment For Neurosymbolic Learning and Reasoning (2024). https://doi.org/10.24963/kr.2024/69"
+      }
+    ],
+    "future_work": [],
+    "id": "src_005",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "We present dPASP, a novel declarative probabilistic logic programming framework that allows for the specification of discrete probabilistic models by neural predicates, relational logic constraints, and interval-valued probabilistic choices.",
+    "title": "dPASP: A Probabilistic Logic Programming Environment For Neurosymbolic Learning and Reasoning",
+    "url": "https://doi.org/10.24963/kr.2024/69",
+    "venue": "Proceedings of the TwentyFirst International Conference on Principles of Knowledge Representation and Reasoning",
+    "year": 2024
+  },
+  {
+    "assumptions": [
+      "by not assuming a specific distribution but allowing all the possible ones, leading to the"
+    ],
+    "authors": [
+      "Damiano Azzolini",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Fast Inference for Probabilistic Answer Set Programs via the Residual Program (2024). https://doi.org/10.48550/arxiv.2408.07524",
+    "claims": [
+      "Algorithms for SLG resolution offer the possibility of returning the residual program which can be used for computing answer sets for normal programs that do have a total well-founded model.",
+      "The residual program does not contain the parts of the program that do not influence the probability.",
+      "AS(P WF ) = AS(P ) by Lemma 1, so we prove that ASBPqr (P WF ) = AS(Pqr ). For the"
+    ],
+    "conclusions": [
+      "The residual program does not contain the parts of the program that do not influence the probability."
+    ],
+    "contributions": [
+      "Identifying and removing them is crucial to speed up the computation.",
+      "Algorithms for SLG resolution offer the possibility of returning the residual program which can be used for computing answer sets for normal programs that do have a total well-founded model.",
+      "probability. In this paper, we propose to exploit the residual program for performing inference.",
+      "In this paper we proposed to speed up inference in PASP via extraction of the residual"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Algorithms for SLG resolution offer the possibility of returning the residual program which can be used for computing answer sets for normal programs that do have a total well-founded model.",
+        "provenance_snippet": "When we want to compute the probability of a query from a Probabilistic Answer Set Program, some parts of a program may not influence the probability of a query, but they impact on the size of the grounding.",
+        "source_ref": "Fast Inference for Probabilistic Answer Set Programs via the Residual Program (2024). https://doi.org/10.48550/arxiv.2408.07524"
+      }
+    ],
+    "future_work": [
+      "these alternative semantics: exploring this is an interesting future work. We consider the"
+    ],
+    "id": "src_006",
+    "key_equations": [
+      "rules of the form r = h : \u2212 b1 , . . . , bm , not c1 , . . . , not cm , where h, bi for i = 1, . . . , m and",
+      "cj for j = 1, . . . , n are atoms. Given a rule r, we call H(r) = h, B + (r) = {b1 , . . . , bm },",
+      "B \u2212 (r) = {c1 , . . . , cn }, B(r) = {b1 , . . . , bm , not c1 , . . . , not cm } the head, positive body,",
+      "is P I = {r \u2208 ground(P ) | B + (r) \u2286 I, B \u2212 (r) \u2229 I = \u2205}. A stable model or answer set"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "When we want to compute the probability of a query from a Probabilistic Answer Set Program, some parts of a program may not influence the probability of a query, but they impact on the size of the grounding.",
+    "title": "Fast Inference for Probabilistic Answer Set Programs via the Residual Program",
+    "url": "https://doi.org/10.48550/arxiv.2408.07524",
+    "venue": "",
+    "year": 2024
+  },
+  {
+    "assumptions": [
+      "path of the credal semantics and we refrain from assuming a certain distribution for",
+      "two the decision atoms yielding these values. Note that we assume that decision atoms",
+      "We assume that programs have already been translated into equivalent 3AMC instances, where the propositional theory is a propositional formula in conjunctive normal"
+    ],
+    "authors": [
+      "Damiano Azzolini",
+      "Elena Bellodi",
+      "Rafael Kiesel",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Solving Decision Theory Problems with Probabilistic Answer Set Programming (2024). https://doi.org/10.48550/arxiv.2408.11371",
+    "claims": [
+      "To solve the task we propose an algorithm based on three layers of Algebraic Model Counting, that we test on several synthetic datasets against an algorithm that adopts answer set enumeration.",
+      "Empirical results show that our algorithm can manage non trivial instances of programs in a reasonable amount of time."
+    ],
+    "conclusions": [
+      "Empirical results show that our algorithm can manage non trivial instances of programs in a reasonable amount of time."
+    ],
+    "contributions": [
+      "In this paper, we introduce the possibility to encode decision theory problems with Probabilistic Answer Set Programming under the credal semantics via decision atoms and utility attributes.",
+      "To solve the task we propose an algorithm based on three layers of Algebraic Model Counting, that we test on several synthetic datasets against an algorithm that adopts answer set enumeration.",
+      "attributes. To solve the task we propose an algorithm based on three layers of Algebraic Model",
+      "sets enumeration. This can be adopted only on small domains, so we consider it as a baseline. We propose a second algorithm, based on three layers of Algebraic Model Counting"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "To solve the task we propose an algorithm based on three layers of Algebraic Model Counting, that we test on several synthetic datasets against an algorithm that adopts answer set enumeration.",
+        "provenance_snippet": "Solving a decision theory problem usually involves finding the actions, among a set of possible ones, which optimize the expected reward, possibly accounting for the uncertainty of the environment.",
+        "source_ref": "Solving Decision Theory Problems with Probabilistic Answer Set Programming (2024). https://doi.org/10.48550/arxiv.2408.11371"
+      }
+    ],
+    "future_work": [
+      "9 Conclusions and Future Works",
+      "time. A possible future work consists of proposing a formalization of the decision theory"
+    ],
+    "id": "src_007",
+    "key_equations": [
+      "literals F . An example of aggregate atom is #count{A : p(A)} = 2, that is true if the",
+      "are given by the set ASB (P) = {A \u2229 B | A \u2208 AS(P)}.",
+      "The program has 5 answer sets: AS(P) = {{}, {a, qr}, {b, qr}, {b, qr, a}, {b, nqr}}. If we",
+      "wi |\u2200m\u2208AS(wi ), m|=q"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Solving a decision theory problem usually involves finding the actions, among a set of possible ones, which optimize the expected reward, possibly accounting for the uncertainty of the environment.",
+    "title": "Solving Decision Theory Problems with Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.48550/arxiv.2408.11371",
+    "venue": "",
+    "year": 2024
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini",
+      "Elisabetta Gentili",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Symbolic Parameter Learning in Probabilistic Answer Set Programming (2024). https://doi.org/10.48550/arxiv.2408.08732",
+    "claims": [
+      "The first solves the task using an off-the-shelf constrained optimization solver while the second is based on an implementation of the Expectation Maximization algorithm.",
+      "Empirical results show that our proposals often outperform existing approaches based on projected answer set enumeration in terms of quality of the solution and in terms of execution time."
+    ],
+    "conclusions": [
+      "Empirical results show that our proposals often outperform existing approaches based on projected answer set enumeration in terms of quality of the solution and in terms of execution time."
+    ],
+    "contributions": [
+      "In this paper, we propose two algorithms to solve such a task within the formalism of Probabilistic Answer Set Programming, both based on the extraction of symbolic equations representing the probabilities of the interpretations.",
+      "The first solves the task using an off-the-shelf constrained optimization solver while the second is based on an implementation of the Expectation Maximization algorithm.",
+      "interpretations are maximized. In this paper, we propose two algorithms to solve such a task",
+      "In this paper, we propose two algorithms to learn the parameters of probabilistic"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "The first solves the task using an off-the-shelf constrained optimization solver while the second is based on an implementation of the Expectation Maximization algorithm.",
+        "provenance_snippet": "Parameter learning is a crucial task in the field of Statistical Relational Artificial Intelligence: given a probabilistic logic program and a set of observations in the form of interpretations, the goal is to learn the probabilities of the facts in the program such that the probabilities of the interpretations are maximized.",
+        "source_ref": "Symbolic Parameter Learning in Probabilistic Answer Set Programming (2024). https://doi.org/10.48550/arxiv.2408.08732"
+      }
+    ],
+    "future_work": [
+      "future work.",
+      "but often requires an excessive amount of memory. As a future work we plan to consider"
+    ],
+    "id": "src_008",
+    "key_equations": [
+      "a world w whose probability is P (w) = a\u2208w p \u00b7 a\u0338\u2208w (1 \u2212 p), where with a \u2208 w we",
+      "P (q) = [P(q), P(q)] = [",
+      "wi \u2208W |\u2200m\u2208AS(wi ), m|=q",
+      "wi \u2208W |\u2203m\u2208AS(wi ), m|=q"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Parameter learning is a crucial task in the field of Statistical Relational Artificial Intelligence: given a probabilistic logic program and a set of observations in the form of interpretations, the goal is to learn the probabilities of the facts in the program such that the probabilities of the interpretations are maximized.",
+    "title": "Symbolic Parameter Learning in Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.48550/arxiv.2408.08732",
+    "venue": "",
+    "year": 2024
+  },
+  {
+    "assumptions": [
+      "answer set program\u201d, we assume that the program follows the credal semantics. Similarly to the DS, the CS defines a probability distribution over worlds. However, every",
+      "usual, we assume that all the probabilistic facts are independent and that they cannot",
+      "obtained by assuming X takes value x and y is the same. In other words, inside an"
+    ],
+    "authors": [
+      "Damiano Azzolini",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Probabilistic Answer Set Programming with Discrete and Continuous Random Variables (2024). https://doi.org/10.48550/arxiv.2409.20274",
+    "claims": [
+      "However, several real-world scenarios require a combination of both discrete and continuous random variables.",
+      "In this paper, we extend the PASP framework to support continuous random variables and propose Hybrid Probabilistic Answer Set Programming (HPASP).",
+      "show how to generate the discretized program and then we prove the correctness of the",
+      "same. We show that the probability of obtaining a program w in the hybrid sampling"
+    ],
+    "conclusions": [
+      "In this paper, we extend the PASP framework to support continuous random variables and propose Hybrid Probabilistic Answer Set Programming (HPASP)."
+    ],
+    "contributions": [
+      "The probabilistic facts are discrete with Bernoulli distributions.",
+      "However, several real-world scenarios require a combination of both discrete and continuous random variables.",
+      "In this paper we propose Hybrid Probabilistic Answer Set Programming, an extension"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "However, several real-world scenarios require a combination of both discrete and continuous random variables.",
+        "provenance_snippet": "Probabilistic Answer Set Programming under the credal semantics (PASP) extends Answer Set Programming with probabilistic facts that represent uncertain information.",
+        "source_ref": "Probabilistic Answer Set Programming with Discrete and Continuous Random Variables (2024). https://doi.org/10.48550/arxiv.2409.20274"
+      }
+    ],
+    "future_work": [
+      "we plan to extend our framework to also consider comparisons involving more than one"
+    ],
+    "id": "src_009",
+    "key_equations": [
+      "v(A) : \u2212 #count{X : b(X)} = A. Here, variable A is unified with the integer resulting",
+      "with |AS(P )| its cardinality. If AS(P ) = \u2205 we say that P is unsatisfiable. If we consider",
+      "2009)): ASB (P ) = {A \u2229 B | A \u2208 AS(P )}.",
+      "a world w is defined as P (w) = fi \u2208w \u03a0i \u00b7 fi 6\u2208w (1 \u2212 \u03a0i )."
+    ],
+    "limitations": [
+      "the answer sets very expensive and sampling it with only 8 GB of memory is not feasible."
+    ],
+    "source_type": "paper",
+    "summary": "Probabilistic Answer Set Programming under the credal semantics (PASP) extends Answer Set Programming with probabilistic facts that represent uncertain information.",
+    "title": "Probabilistic Answer Set Programming with Discrete and Continuous Random Variables",
+    "url": "https://doi.org/10.48550/arxiv.2409.20274",
+    "venue": "",
+    "year": 2024
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Chico Sundermann",
+      "Heiko Raab",
+      "Tobias He\u00df",
+      "Thomas Th\u00fcm",
+      "Ina Schaefer"
+    ],
+    "bibtex": "",
+    "citation": "Reusing d-DNNFs for Efficient Feature-Model Counting (2024). https://doi.org/10.1145/3680465",
+    "claims": [
+      "Thus, a multitude of automated analyses have been proposed.",
+      "Many of those rely on computing the number of valid configurations, which typically depends on solving a # SAT problem, a computationally expensive operation."
+    ],
+    "conclusions": [
+      "Many of those rely on computing the number of valid configurations, which typically depends on solving a # SAT problem, a computationally expensive operation."
+    ],
+    "contributions": [
+      "In industry, feature models are often complex due to numerous features and constraints.",
+      "Thus, a multitude of automated analyses have been proposed."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Thus, a multitude of automated analyses have been proposed.",
+        "provenance_snippet": "Feature models are commonly used to specify valid configurations of a product line.",
+        "source_ref": "Reusing d-DNNFs for Efficient Feature-Model Counting (2024). https://doi.org/10.1145/3680465"
+      }
+    ],
+    "future_work": [],
+    "id": "src_010",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Feature models are commonly used to specify valid configurations of a product line.",
+    "title": "Reusing d-DNNFs for Efficient Feature-Model Counting",
+    "url": "https://doi.org/10.1145/3680465",
+    "venue": "ACM Transactions on Software Engineering and Methodology",
+    "year": 2024
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Chico Sundermann",
+      "Jacob Loth",
+      "Thomas Th\u00fcm"
+    ],
+    "bibtex": "",
+    "citation": "Efficient Slicing of Feature Models via Projected d-DNNF Compilation (2024). https://doi.org/10.1145/3691620.3695594",
+    "claims": [
+      "However, managing such components in isolation is not trivial due, for instance, interdependencies between features.",
+      "Feature models are a common formalism to specify such dependencies."
+    ],
+    "conclusions": [
+      "Feature models are a common formalism to specify such dependencies."
+    ],
+    "contributions": [
+      "For instance, tests or analyses targeting interactions of the software of a cyber-physical system may be only applicable for software components.",
+      "However, managing such components in isolation is not trivial due, for instance, interdependencies between features."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "However, managing such components in isolation is not trivial due, for instance, interdependencies between features.",
+        "provenance_snippet": "Configurable systems often contain components from different fields or disciplines that are relevant for distinct stakeholders.",
+        "source_ref": "Efficient Slicing of Feature Models via Projected d-DNNF Compilation (2024). https://doi.org/10.1145/3691620.3695594"
+      }
+    ],
+    "future_work": [],
+    "id": "src_011",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Configurable systems often contain components from different fields or disciplines that are relevant for distinct stakeholders.",
+    "title": "Efficient Slicing of Feature Models via Projected d-DNNF Compilation",
+    "url": "https://doi.org/10.1145/3691620.3695594",
+    "venue": "Proceedings of the 39th IEEE/ACM International Conference on Automated Software Engineering",
+    "year": 2024
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini",
+      "Elena Bellodi",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Learning the Parameters of Probabilistic Answer Set Programs (2024). https://doi.org/10.1007/978-3-031-55630-2_1",
+    "claims": [
+      "This source addresses learning the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads."
+    ],
+    "conclusions": [],
+    "contributions": [],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "This source addresses learning the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads.",
+        "provenance_snippet": "This source addresses learning the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads.",
+        "source_ref": "Learning the Parameters of Probabilistic Answer Set Programs (2024). https://doi.org/10.1007/978-3-031-55630-2_1"
+      }
+    ],
+    "future_work": [],
+    "id": "src_012",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "This source addresses learning the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads.",
+    "title": "Learning the\u00a0Parameters of\u00a0Probabilistic Answer Set Programs",
+    "url": "https://doi.org/10.1007/978-3-031-55630-2_1",
+    "venue": "Lecture Notes in Computer Science",
+    "year": 2024
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini",
+      "Elisabetta Gentili",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Symbolic Parameter Learning in Probabilistic Answer Set Programming (2024). https://doi.org/10.1017/s1471068424000334",
+    "claims": [
+      "The first solves the task using an off-the-shelf constrained optimization solver while the second is based on an implementation of the Expectation Maximization algorithm.",
+      "Empirical results show that our proposals often outperform existing approaches based on projected answer set enumeration in terms of quality of the solution and in terms of execution time."
+    ],
+    "conclusions": [
+      "Empirical results show that our proposals often outperform existing approaches based on projected answer set enumeration in terms of quality of the solution and in terms of execution time."
+    ],
+    "contributions": [
+      "In this paper, we propose two algorithms to solve such a task within the formalism of Probabilistic Answer Set Programming, both based on the extraction of symbolic equations representing the probabilities of the interpretations.",
+      "The first solves the task using an off-the-shelf constrained optimization solver while the second is based on an implementation of the Expectation Maximization algorithm.",
+      "interpretations are maximized. In this paper, we propose two algorithms to solve such a task",
+      "In this paper, we propose two algorithms to learn the parameters of probabilistic"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "The first solves the task using an off-the-shelf constrained optimization solver while the second is based on an implementation of the Expectation Maximization algorithm.",
+        "provenance_snippet": "Abstract Parameter learning is a crucial task in the field of Statistical Relational Artificial Intelligence: given a probabilistic logic program and a set of observations in the form of interpretations, the goal is to learn the probabilities of the facts in the program such that the probabilities of the interpretations are maximized.",
+        "source_ref": "Symbolic Parameter Learning in Probabilistic Answer Set Programming (2024). https://doi.org/10.1017/s1471068424000334"
+      }
+    ],
+    "future_work": [
+      "future work.",
+      "PASTA but often requires an excessive amount of memory. As a future work we plan"
+    ],
+    "id": "src_013",
+    "key_equations": [
+      "w whose probability is P (w) = a\u2208w p \u00b7 a\u0004\u2208w (1 \u2212 p), where with a \u2208 w we indicate that",
+      "P (q) = [P (q), P (q)] = [",
+      "wi \u2208W |\u2200m\u2208AS(wi ), m|=q",
+      "wi \u2208W |\u2203m\u2208AS(wi ), m|=q"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Abstract Parameter learning is a crucial task in the field of Statistical Relational Artificial Intelligence: given a probabilistic logic program and a set of observations in the form of interpretations, the goal is to learn the probabilities of the facts in the program such that the probabilities of the interpretations are maximized.",
+    "title": "Symbolic Parameter Learning in Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.1017/s1471068424000334",
+    "venue": "Theory and Practice of Logic Programming",
+    "year": 2024
+  },
+  {
+    "assumptions": [
+      "In the following, when we write \u201cprobabilistic answer set program,\u201d we assume that the",
+      "usual, we assume that all the probabilistic facts are independent and that they cannot",
+      "obtained by assuming X takes value x and y is the same. In other words, inside an"
+    ],
+    "authors": [
+      "Damiano Azzolini",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Probabilistic Answer Set Programming with Discrete and Continuous Random Variables (2024). https://doi.org/10.1017/s1471068424000437",
+    "claims": [
+      "However, several real-world scenarios require a combination of both discrete and continuous random variables.",
+      "In this paper, we extend the PASP framework to support continuous random variables and propose Hybrid Probabilistic Answer Set Programming.",
+      "show how to generate the discretized program, and then we prove the correctness of the",
+      "same. We show that the probability of obtaining a program w in the hybrid sampling"
+    ],
+    "conclusions": [
+      "In this paper, we extend the PASP framework to support continuous random variables and propose Hybrid Probabilistic Answer Set Programming."
+    ],
+    "contributions": [
+      "The probabilistic facts are discrete with Bernoulli distributions.",
+      "However, several real-world scenarios require a combination of both discrete and continuous random variables.",
+      "In this paper, we propose H PASP, an extension of PASP under the CS that allows both"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "However, several real-world scenarios require a combination of both discrete and continuous random variables.",
+        "provenance_snippet": "Abstract Probabilistic Answer Set Programming under the credal semantics extends Answer Set Programming with probabilistic facts that represent uncertain information.",
+        "source_ref": "Probabilistic Answer Set Programming with Discrete and Continuous Random Variables (2024). https://doi.org/10.1017/s1471068424000437"
+      }
+    ],
+    "future_work": [
+      "number of rules and probabilistic facts. In the future, we plan to extend our framework to"
+    ],
+    "id": "src_014",
+    "key_equations": [
+      "An example of a rule r0 containing an aggregate is v(A) :\u2212 #count{X : b(X)} = A. Here,",
+      "with |AS(P )| its cardinality. If AS(P ) = \u2205 we say that P is unsatis\ufb01able. If we consider",
+      "2009)): ASB (P ) = {A \u2229 B | A \u2208 AS(P )}.",
+      "a world w is de\ufb01ned as P (w) = fi \u2208w \u03a0i \u00b7 fi \u0004\u2208w (1 \u2212 \u03a0i )."
+    ],
+    "limitations": [
+      "more than 30,000 rules, which make the generation of the answer sets very expensive and"
+    ],
+    "source_type": "paper",
+    "summary": "Abstract Probabilistic Answer Set Programming under the credal semantics extends Answer Set Programming with probabilistic facts that represent uncertain information.",
+    "title": "Probabilistic Answer Set Programming with Discrete and Continuous Random Variables",
+    "url": "https://doi.org/10.1017/s1471068424000437",
+    "venue": "Theory and Practice of Logic Programming",
+    "year": 2024
+  },
+  {
+    "assumptions": [
+      "Next, let us assume that we have a query Q for which we want to compute the probability; keep in mind that NPPs introduce random choices. Since all the potential solutions",
+      "Proof. W.l.o.g, we assume the program \u03a0(\u03b8) to entail a single NPP, and it can be called",
+      "compute a query\u2019s success probability. Since we assume the underlying solver to be given,"
+    ],
+    "authors": [
+      "Arseny Skryagin",
+      "Daniel Ochs",
+      "Devendra Singh Dhami",
+      "Kristian Kersting"
+    ],
+    "bibtex": "",
+    "citation": "Scalable Neural-Probabilistic Answer Set Programming (2023). https://doi.org/10.1613/jair.1.15027",
+    "claims": [
+      "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+      "In our work, we propose an easy integration of tractable probabilistic inference within a DPPL.",
+      "predicate. To scale well, we show how to prune the stochastically insignificant parts of the",
+      "Now, let us define the semantics of SLASH. To this end, we show how to integrate"
+    ],
+    "conclusions": [
+      "In our work, we propose an easy integration of tractable probabilistic inference within a DPPL."
+    ],
+    "contributions": [
+      "Deep Probabilistic Programming Languages (DPPLs) have been developed for probabilistic logic programming to be carried out via the probability estimations of deep neural networks (DNNs).",
+      "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+      "not offer the power of true joint probability estimation. In our work, we propose an easy",
+      "In the ablation study experiments, we present the average over five runs with different"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+        "provenance_snippet": "The goal of combining the robustness of neural networks and the expressiveness of symbolic methods has rekindled the interest in Neuro-Symbolic AI.",
+        "source_ref": "Scalable Neural-Probabilistic Answer Set Programming (2023). https://doi.org/10.1613/jair.1.15027"
+      }
+    ],
+    "future_work": [
+      "from natural language to programmatic queries. We leave this for future work.",
+      "bottleneck again, and we leave it for future work. The results of these experiments can be",
+      "in future work. First, VQAR shows bigger parts of a program are optional to answer the"
+    ],
+    "id": "src_015",
+    "key_equations": [
+      "a rule of the form c = v with c \u2208 {h(x)} and v \u2208 {v1 , . . . , vn }. Furthermore, we denote",
+      "with \u03a0npp a set of NPPs of the form stated in (Eq. (1)) and rnpp the set of all rules c = v",
+      "rname = {c = Goat, c = Rocks, . . . , c = Clouds} for the example depicted in Fig. 2. Rules",
+      "1{h(x) = v1 ; . . . ; h(x) = vn }1."
+    ],
+    "limitations": [
+      "Hence, we make the following contributions in this work, addressing limitations in expressing the full range of probabilistic inference types and scalability of DPPLs. First, we",
+      "this limitation, we introduce Neural-Probabilisitic Predicates (NPPs).",
+      "One limitation is that matching objects to slots has n! possible assignments. To overcome"
+    ],
+    "source_type": "paper",
+    "summary": "The goal of combining the robustness of neural networks and the expressiveness of symbolic methods has rekindled the interest in Neuro-Symbolic AI.",
+    "title": "Scalable Neural-Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.1613/jair.1.15027",
+    "venue": "Journal of Artificial Intelligence Research",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Lennert De Smet",
+      "Pedro Zuidberg Dos Martires",
+      "Robin Manhaeve",
+      "Giuseppe Marra",
+      "Angelika Kimmig",
+      "Luc De Raedt"
+    ],
+    "bibtex": "",
+    "citation": "Neural Probabilistic Logic Programming in Discrete-Continuous Domains (2023). https://doi.org/10.48550/arxiv.2303.04660",
+    "claims": [
+      "Probabilistic NeSy focuses on integrating neural networks with both logic and probability theory, which additionally allows learning under uncertainty.",
+      "A major limitation of current probabilistic NeSy systems, such as DeepProbLog, is their restriction to finite probability distributions, i.e., discrete random variables."
+    ],
+    "conclusions": [
+      "A major limitation of current probabilistic NeSy systems, such as DeepProbLog, is their restriction to finite probability distributions, i.e., discrete random variables."
+    ],
+    "contributions": [
+      "It has been shown to aid learning in the limited data regime and to facilitate inference on out-of-distribution data.",
+      "Probabilistic NeSy focuses on integrating neural networks with both logic and probability theory, which additionally allows learning under uncertainty."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Probabilistic NeSy focuses on integrating neural networks with both logic and probability theory, which additionally allows learning under uncertainty.",
+        "provenance_snippet": "Neural-symbolic AI (NeSy) allows neural networks to exploit symbolic background knowledge in the form of logic.",
+        "source_ref": "Neural Probabilistic Logic Programming in Discrete-Continuous Domains (2023). https://doi.org/10.48550/arxiv.2303.04660"
+      }
+    ],
+    "future_work": [],
+    "id": "src_016",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Neural-symbolic AI (NeSy) allows neural networks to exploit symbolic background knowledge in the form of logic.",
+    "title": "Neural Probabilistic Logic Programming in Discrete-Continuous Domains",
+    "url": "https://doi.org/10.48550/arxiv.2303.04660",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "Next, let us assume that we have a query Q at hand for which we want to compute",
+      "Proof. W.l.o.g, we assume the program \u03a0(\u03b8) to entail a single NPP, and it can be called",
+      "utilize a single MLP trained via Hungarian loss, i.e., they assume shared parameters for"
+    ],
+    "authors": [
+      "Arseny Skryagin",
+      "Daniel Ochs",
+      "Devendra Singh Dhami",
+      "Kristian Kersting"
+    ],
+    "bibtex": "",
+    "citation": "Scalable Neural-Probabilistic Answer Set Programming (2023). https://doi.org/10.48550/arxiv.2306.08397",
+    "claims": [
+      "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+      "In our work, we propose an easy integration of tractable probabilistic inference within a DPPL.",
+      "Now, let us define the semantics of SLASH. To this end, we show how to integrate",
+      "Previously, we showed that the main advantage of SLASH lies in the efficient integration"
+    ],
+    "conclusions": [
+      "In our work, we propose an easy integration of tractable probabilistic inference within a DPPL."
+    ],
+    "contributions": [
+      "Deep Probabilistic Programming Languages (DPPLs) have been developed for probabilistic logic programming to be carried out via the probability estimations of deep neural networks.",
+      "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+      "of true joint probability estimation. In our work, we propose an easy integration of tractable",
+      "Hence, we make the following contributions in this work. First, we propose a novel"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+        "provenance_snippet": "The goal of combining the robustness of neural networks and the expressiveness of symbolic methods has rekindled the interest in Neuro-Symbolic AI.",
+        "source_ref": "Scalable Neural-Probabilistic Answer Set Programming (2023). https://doi.org/10.48550/arxiv.2306.08397"
+      }
+    ],
+    "future_work": [
+      "from natural language to programmatic queries. We leave this for future work.",
+      "many consequences, we found the following shortcomings to be resolved in future work."
+    ],
+    "id": "src_017",
+    "key_equations": [
+      "A NPP abbreviates a rule of the form c = v with c \u2208 {h(x)} and v \u2208 {v1 , . . . , vn }.",
+      "the set of all rules c = v of one NPP, which denotes the possible outcomes, obtained from",
+      "a NPP in \u03a0npp, e.g., rname = {c = Goat, c = Rocks, . . . , c = Clouds} for the example",
+      "1{h(x) = v1 ; . . . ; h(x) = vn }1"
+    ],
+    "limitations": [
+      "certain limitations concerning inference capabilities. To resolve this issue, we introduce",
+      "One limitation is that matching objects to slots has n! possible assignments. To overcome this problem, we adopt a similar strategy to external functions in CLINGO. We use",
+      "step towards unraveling the solving bottleneck to lift the symbolic overhead. Nonetheless,"
+    ],
+    "source_type": "paper",
+    "summary": "The goal of combining the robustness of neural networks and the expressiveness of symbolic methods has rekindled the interest in Neuro-Symbolic AI.",
+    "title": "Scalable Neural-Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.48550/arxiv.2306.08397",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "We review some background knowledge on logic and probabilistic logic programming. We assume the reader has some",
+      "neural facts, rules and annotated disjunctions), as we assume"
+    ],
+    "authors": [
+      "Renato Lui Geh",
+      "Jonas Gon\u00e7alves",
+      "Igor Cataneo Silveira",
+      "Denis Deratani Mau\u00e1",
+      "F\u00e1bio Gagliardi Cozman"
+    ],
+    "bibtex": "",
+    "citation": "dPASP: A Comprehensive Differentiable Probabilistic Answer Set Programming Environment For Neurosymbolic Learning and Reasoning (2023). https://doi.org/10.48550/arxiv.2308.02944",
+    "claims": [
+      "To support all such features, we discuss the several semantics for probabilistic logic programs that can express nondeterministic, contradictory, incomplete and/or statistical knowledge.",
+      "We also discuss how gradient-based learning can be performed with neural predicates and probabilistic choices under selected semantics."
+    ],
+    "conclusions": [
+      "We also discuss how gradient-based learning can be performed with neural predicates and probabilistic choices under selected semantics."
+    ],
+    "contributions": [
+      "The framework allows for the specification of discrete probabilistic models with neural predicates, logic constraints and interval-valued probabilistic choices, thus supporting models that combine low-level perception (images, texts, etc), common-sense reasoning, and (vague) statistical knowledge.",
+      "To support all such features, we discuss the several semantics for probabilistic logic programs that can express nondeterministic, contradictory, incomplete and/or statistical knowledge.",
+      "We present dPASP, a novel declarative probabilistic logic programming framework for differentiable neuro-symbolic reasoning. The framework allows for the specification of discrete probabilistic models with neural predicates, logic constraints and interval-valued probabilistic choices,",
+      "In this section, we present two preliminary experiments"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "To support all such features, we discuss the several semantics for probabilistic logic programs that can express nondeterministic, contradictory, incomplete and/or statistical knowledge.",
+        "provenance_snippet": "We present dPASP, a novel declarative probabilistic logic programming framework for differentiable neuro-symbolic reasoning.",
+        "source_ref": "dPASP: A Comprehensive Differentiable Probabilistic Answer Set Programming Environment For Neurosymbolic Learning and Reasoning (2023). https://doi.org/10.48550/arxiv.2308.02944"
+      }
+    ],
+    "future_work": [],
+    "id": "src_018",
+    "key_equations": [
+      "I(head(r)) \u2265 I(body(r)). I is a model of a program if",
+      "it satisfies all of its rules. We define a partial order \u2264 (reflexive, antisymmetric and transitive) of interpretations as:",
+      "I0 \u2264 I1 if and only if I0 (A) \u2264 I1 (A) for all A. A model I",
+      "is minimal if there is no model I \u2032 \u2264 I such that I \u0338= I \u2032 . If"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "We present dPASP, a novel declarative probabilistic logic programming framework for differentiable neuro-symbolic reasoning.",
+    "title": "dPASP: A Comprehensive Differentiable Probabilistic Answer Set Programming Environment For Neurosymbolic Learning and Reasoning",
+    "url": "https://doi.org/10.48550/arxiv.2308.02944",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "We assume that neural network M allows an arbitrary tensor",
+      "We assume that the camera is at the same height as the objects.",
+      "models associated with \u03a0. Assume a NeurASP program"
+    ],
+    "authors": [
+      "Zhun Yang",
+      "Adam Ishay",
+      "Joohyung Lee"
+    ],
+    "bibtex": "",
+    "citation": "NeurASP: Embracing Neural Networks into Answer Set Programming (2023). https://doi.org/10.48550/arxiv.2307.07700",
+    "claims": [
+      "We demonstrate how NeurASP can make use of a pre-trained neural network in symbolic computation and how it can improve the neural network's perception result by applying symbolic reasoning in answer set programming.",
+      "Also, NeurASP can be used to train a neural network better by training with ASP rules so that a neural network not only learns from implicit correlations from the data but also from the explicit complex semantic constraints expressed by the rules.",
+      "computation. We demonstrate how NeurASP can",
+      "We demonstrate how NeurASP can be useful for some"
+    ],
+    "conclusions": [
+      "Also, NeurASP can be used to train a neural network better by training with ASP rules so that a neural network not only learns from implicit correlations from the data but also from the explicit complex semantic constraints expressed by the rules."
+    ],
+    "contributions": [
+      "By treating the neural network output as the probability distribution over atomic facts in answer set programs, NeurASP provides a simple and effective way to integrate sub-symbolic and symbolic computation.",
+      "We demonstrate how NeurASP can make use of a pre-trained neural network in symbolic computation and how it can improve the neural network's perception result by applying symbolic reasoning in answer set programming.",
+      "We present NeurASP, a simple extension of answer set programs by embracing neural networks.",
+      "In this paper, we present a simple extension of answer set"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "We demonstrate how NeurASP can make use of a pre-trained neural network in symbolic computation and how it can improve the neural network's perception result by applying symbolic reasoning in answer set programming.",
+        "provenance_snippet": "We present NeurASP, a simple extension of answer set programs by embracing neural networks.",
+        "source_ref": "NeurASP: Embracing Neural Networks into Answer Set Programming (2023). https://doi.org/10.48550/arxiv.2307.07700"
+      }
+    ],
+    "future_work": [
+      "models. The future work includes how to make learning"
+    ],
+    "id": "src_019",
+    "key_equations": [
+      "neural atoms. Let \u03c3 nn be the set of all atoms mi (t) = vj that",
+      "the form c = v, where c \u2208 {m1 (t), . . . , me (t)} and v \u2208",
+      "which introduces propositional atoms digit1 (d) = 0,",
+      "digit1 (d) = 1, . . . , digit1 (d) = 9."
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "We present NeurASP, a simple extension of answer set programs by embracing neural networks.",
+    "title": "NeurASP: Embracing Neural Networks into Answer Set Programming",
+    "url": "https://doi.org/10.48550/arxiv.2307.07700",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Paulo Shakarian",
+      "Chitta Baral",
+      "Gerardo I. Simari",
+      "Bowen Xi",
+      "Lahari Pokala"
+    ],
+    "bibtex": "",
+    "citation": "NeurASP (2023). https://doi.org/10.1007/978-3-031-39179-8_7",
+    "claims": [
+      "This source addresses neurasp for logic-based or neurosymbolic reasoning workloads."
+    ],
+    "conclusions": [],
+    "contributions": [],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "This source addresses neurasp for logic-based or neurosymbolic reasoning workloads.",
+        "provenance_snippet": "This source addresses neurasp for logic-based or neurosymbolic reasoning workloads.",
+        "source_ref": "NeurASP (2023). https://doi.org/10.1007/978-3-031-39179-8_7"
+      }
+    ],
+    "future_work": [],
+    "id": "src_020",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "This source addresses neurasp for logic-based or neurosymbolic reasoning workloads.",
+    "title": "NeurASP",
+    "url": "https://doi.org/10.1007/978-3-031-39179-8_7",
+    "venue": "SpringerBriefs in Computer Science",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Rafael Kiesel",
+      "Kilian R\u00fcckschlo\u00df",
+      "Felix Weitk\u00e4mper"
+    ],
+    "bibtex": "",
+    "citation": "\u201cWhat if?\u201d in Probabilistic Logic Programming (2023). https://doi.org/10.1017/s1471068423000133",
+    "claims": [
+      "Intuitively, a ProbLog program defines a distribution by solving a system of equations in terms of mutually independent predefined Boolean random variables.",
+      "In the theory of causality, Judea Pearl proposes a counterfactual reasoning for such systems of equations."
+    ],
+    "conclusions": [
+      "In the theory of causality, Judea Pearl proposes a counterfactual reasoning for such systems of equations."
+    ],
+    "contributions": [
+      "In this contribution, we extend this ProbLog language by the ability to answer \u201cWhat if\u201d queries.",
+      "Intuitively, a ProbLog program defines a distribution by solving a system of equations in terms of mutually independent predefined Boolean random variables."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Intuitively, a ProbLog program defines a distribution by solving a system of equations in terms of mutually independent predefined Boolean random variables.",
+        "provenance_snippet": "Abstract A ProbLog program is a logic program with facts that only hold with a specified probability.",
+        "source_ref": "\u201cWhat if?\u201d in Probabilistic Logic Programming (2023). https://doi.org/10.1017/s1471068423000133"
+      }
+    ],
+    "future_work": [],
+    "id": "src_021",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Abstract A ProbLog program is a logic program with facts that only hold with a specified probability.",
+    "title": "\u201cWhat if?\u201d in Probabilistic Logic Programming",
+    "url": "https://doi.org/10.1017/s1471068423000133",
+    "venue": "Theory and Practice of Logic Programming",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Inference in Probabilistic Answer Set Programming Under the Credal Semantics (2023). https://doi.org/10.1007/978-3-031-47546-7_25",
+    "claims": [
+      "A solver with the same name allows to perform inference in PASTA programs and, in general, in PASP.",
+      "In this paper, we investigate inference in PASP, propose a new inference algorithm called aspcs based on Second Level Algebraic Model Counting (2AMC), and implement it into the aspmc solver.",
+      "next section we show how we adapted this formulation to perform inference in"
+    ],
+    "conclusions": [
+      "In this paper, we investigate inference in PASP, propose a new inference algorithm called aspcs based on Second Level Algebraic Model Counting (2AMC), and implement it into the aspmc solver."
+    ],
+    "contributions": [
+      "The PASTA language leverages PASP to express statistical statements.",
+      "A solver with the same name allows to perform inference in PASTA programs and, in general, in PASP.",
+      "while fup for the upper probability. We propose as outer semiring Rout =",
+      "In this paper, we proposed aspcs, an algorithm based on aspmc to perform"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "A solver with the same name allows to perform inference in PASTA programs and, in general, in PASP.",
+        "provenance_snippet": "Abstract Probabilistic Answer Set Programming under the credal semantics (PASP) describes an uncertain domain through an answer set program extended with probabilistic facts.",
+        "source_ref": "Inference in Probabilistic Answer Set Programming Under the Credal Semantics (2023). https://doi.org/10.1007/978-3-031-47546-7_25"
+      }
+    ],
+    "future_work": [],
+    "id": "src_022",
+    "key_equations": [
+      "P (q) = [P (q), P (q)] where:",
+      "wi |\u2200m\u2208AS(wi ), m|=q",
+      "wi |\u2203m\u2208AS(wi ), m|=q",
+      "cs ( C ): - # count { X : buy ( spaghetti , X )} = C0 ,"
+    ],
+    "limitations": [
+      "once. We call this algorithm aspcs. A limitation is that aspmc currently does"
+    ],
+    "source_type": "paper",
+    "summary": "Abstract Probabilistic Answer Set Programming under the credal semantics (PASP) describes an uncertain domain through an answer set program extended with probabilistic facts.",
+    "title": "Inference in\u00a0Probabilistic Answer Set Programming Under the\u00a0Credal Semantics",
+    "url": "https://doi.org/10.1007/978-3-031-47546-7_25",
+    "venue": "Lecture Notes in Computer Science",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Rafael Kiesel",
+      "Kilian R\u00fcckschlo\u00df",
+      "Felix Weitk\u00e4mper"
+    ],
+    "bibtex": "",
+    "citation": "\"What if?\" in Probabilistic Logic Programming (2023). https://doi.org/10.48550/arxiv.2305.15318",
+    "claims": [
+      "Intuitively, a ProbLog program defines a distribution by solving a system of equations in terms of mutually independent predefined Boolean random variables.",
+      "In the theory of causality, Judea Pearl proposes a counterfactual reasoning for such systems of equations."
+    ],
+    "conclusions": [
+      "In the theory of causality, Judea Pearl proposes a counterfactual reasoning for such systems of equations."
+    ],
+    "contributions": [
+      "In this contribution we extend this ProbLog language by the ability to answer \"What if\" queries.",
+      "Intuitively, a ProbLog program defines a distribution by solving a system of equations in terms of mutually independent predefined Boolean random variables."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Intuitively, a ProbLog program defines a distribution by solving a system of equations in terms of mutually independent predefined Boolean random variables.",
+        "provenance_snippet": "A ProbLog program is a logic program with facts that only hold with a specified probability.",
+        "source_ref": "\"What if?\" in Probabilistic Logic Programming (2023). https://doi.org/10.48550/arxiv.2305.15318"
+      }
+    ],
+    "future_work": [],
+    "id": "src_023",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "A ProbLog program is a logic program with facts that only hold with a specified probability.",
+    "title": "\"What if?\" in Probabilistic Logic Programming",
+    "url": "https://doi.org/10.48550/arxiv.2305.15318",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "Assuming that the number of variables is constant, we show that we can enumerate the satisfying",
+      "the number of assignments produced so far. If we further assume that the circuit is deterministic",
+      "variables are assumed to be first-order, considering the answers of Q on a tree T given as input"
+    ],
+    "authors": [
+      "Antoine Amarilli",
+      "Pierre Bourhis",
+      "Florent Capelli",
+      "Mika\u00ebl Monet"
+    ],
+    "bibtex": "",
+    "citation": "Ranked Enumeration for MSO on Trees via Knowledge Compilation (2023). https://doi.org/10.4230/lipics.icdt.2024.25",
+    "claims": [
+      "Assuming that the number of variables is constant, we show that we can enumerate the satisfying assignments in ranked order for so-called multivalued circuits that are smooth, decomposable, and in negation normal form (smooth multivalued DNNF).",
+      "There is no preprocessing and the enumeration delay is linear in the size of the circuit times the number of values, plus a logarithmic term in the number of assignments produced so far.",
+      "knowledge compilation, where assignments are ranked in a specific order. In particular, we show",
+      "Assuming that the number of variables is constant, we show that we can enumerate the satisfying"
+    ],
+    "conclusions": [
+      "There is no preprocessing and the enumeration delay is linear in the size of the circuit times the number of values, plus a logarithmic term in the number of assignments produced so far."
+    ],
+    "contributions": [
+      "In particular, we show how this problem can be used to efficiently perform ranked enumeration of the answers to MSO queries over trees, with the order being given by a ranking function satisfying a subset-monotonicity property.",
+      "Assuming that the number of variables is constant, we show that we can enumerate the satisfying assignments in ranked order for so-called multivalued circuits that are smooth, decomposable, and in negation normal form (smooth multivalued DNNF).",
+      "we move on in this section to our main technical contribution. Specifically, we present an",
+      "use Brodal queues to quickly \u201cjump\u201d over \u228e-gates. Second, in Section 4.2, we present a"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Assuming that the number of variables is constant, we show that we can enumerate the satisfying assignments in ranked order for so-called multivalued circuits that are smooth, decomposable, and in negation normal form (smooth multivalued DNNF).",
+        "provenance_snippet": "We study the problem of enumerating the satisfying assignments for circuit classes from knowledge compilation, where assignments are ranked in a specific order.",
+        "source_ref": "Ranked Enumeration for MSO on Trees via Knowledge Compilation (2023). https://doi.org/10.4230/lipics.icdt.2024.25"
+      }
+    ],
+    "future_work": [
+      "We leave several questions open for future work. For instance, our efficient algorithms"
+    ],
+    "id": "src_024",
+    "key_equations": [
+      "\u03c4 (x) = \u03c3(x) for every x \u2208 Y \u2229 Z. In this case, we denote by \u03c4 \u25b7\u25c1 \u03c3 the assignment of DY \u222aZ",
+      "defined following the natural join, i.e., for y \u2208 Y \\ Z we set (\u03c4 \u25b7\u25c1 \u03c3)(y) := \u03c4 (y), for z \u2208 Z \\ Y",
+      "we set (\u03c4 \u25b7\u25c1 \u03c3)(z) := \u03c3(z), and for x \u2208 Z \u2229 Y , we set (\u03c4 \u25b7\u25c1 \u03c3)(x) to the common value",
+      "\u03c4 (x) = \u03c3(x). Two assignments \u03c4 \u2208 DY and \u03c3 \u2208 DZ are disjoint if Y \u2229 Z = \u2205: then they are"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "We study the problem of enumerating the satisfying assignments for circuit classes from knowledge compilation, where assignments are ranked in a specific order.",
+    "title": "Ranked Enumeration for MSO on Trees via Knowledge Compilation",
+    "url": "https://doi.org/10.4230/lipics.icdt.2024.25",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "Now assume unit propagation has been carried out until completion, no con\ufb02ict has occurred and there are still unassigned variables (line 8). If F |I can be",
+      "in N as follows. Suppose a component C is assigned level \u201cd\u201d and assume its formula is decomposed into two subformulae. The corresponding subcomponents",
+      "assume that prior to the application of a rule the invariants in De\ufb01nition 1"
+    ],
+    "authors": [
+      "Sibylle M\u00f6hle"
+    ],
+    "bibtex": "",
+    "citation": "An Abstract CNF-to-d-DNNF Compiler Based on Chronological CDCL (2023). https://doi.org/10.1007/978-3-031-43369-6_11",
+    "claims": [
+      "Its properties, such as soundness and termination, carry over to implementations which can be modeled by it.",
+      "We provide a correctness proof and a detailed example.",
+      "Fig. 1. For the sake of readability, we show only the formula on which a rule is",
+      "after the execution of any rule. Then we prove that for any closed component it"
+    ],
+    "conclusions": [
+      "We provide a correctness proof and a detailed example."
+    ],
+    "contributions": [
+      "It combines component-based reasoning with a model enumeration approach based on conflict-driven clause learning (CDCL) with chronological backtracking.",
+      "Its properties, such as soundness and termination, carry over to implementations which can be modeled by it.",
+      "Abstract. We present Abstract CNF2dDNNF, a calculus describing",
+      "Our Contributions. We present Abstract CNF2dDNNF, ACD for short,"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Its properties, such as soundness and termination, carry over to implementations which can be modeled by it.",
+        "provenance_snippet": "Abstract We present Abstract CNF2dDNNF , a calculus describing an approach for compiling a formula in conjunctive normal form (CNF) into deterministic negation normal form (d-DNNF).",
+        "source_ref": "An Abstract CNF-to-d-DNNF Compiler Based on Chronological CDCL (2023). https://doi.org/10.1007/978-3-031-43369-6_11"
+      }
+    ],
+    "future_work": [
+      "Future Research Directions. We plan to implement a proof of concept of"
+    ],
+    "id": "src_025",
+    "key_equations": [
+      "computation signi\ufb01cantly. Consider F = (a \u2228 b) \u2227 (c \u2228 d) de\ufb01ned over the set of",
+      "variables V = {a, b, c, d}. Its search space consists of 24 = 16 variable assignments. The formula F can be partitioned into F1 = (a\u2228b) and F2 = (c\u2228d) de\ufb01ned",
+      "over the sets of variables V1 = {a, b} and V2 = {c, d}, respectively, and such that",
+      "F = F1 \u2227 F2 . Due to V1 \u2229 V2 = \u2205, d-DNNF representations of F1 and F2 can"
+    ],
+    "limitations": [
+      "consistency, validity, clausal entailment, and implicants, can not be executed e\ufb03ciently on them [9]. Tackling these and other computationally expensive problems is the aim of the knowledge compilation paradigm [13]. The idea is to",
+      "7. Bollig, B., Buttkus, M.: On limitations of structured (deterministic) DNNFs. Theory Comput. Syst. 64(5), 799\u2013825 (2020)"
+    ],
+    "source_type": "paper",
+    "summary": "Abstract We present Abstract CNF2dDNNF , a calculus describing an approach for compiling a formula in conjunctive normal form (CNF) into deterministic negation normal form (d-DNNF).",
+    "title": "An Abstract CNF-to-d-DNNF Compiler Based on\u00a0Chronological CDCL",
+    "url": "https://doi.org/10.1007/978-3-031-43369-6_11",
+    "venue": "Lecture Notes in Computer Science",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Vincent Derkinderen",
+      "Pedro Zuidberg Dos Martires",
+      "Samuel Kolb",
+      "Paolo Morettin"
+    ],
+    "bibtex": "",
+    "citation": "Top-Down Knowledge Compilation for Counting Modulo Theories (2023). https://doi.org/10.48550/arxiv.2306.04541",
+    "claims": [
+      "Top-down knowledge compilation is a state-of-the-art technique for solving #SAT problems that leverages the traces of exhaustive DPLL search to obtain d-DNNF representations.",
+      "While knowledge compilation is well studied for propositional approaches, knowledge compilation for the (quantifier free) counting modulo theory setting (#SMT) has been studied to a much lesser degree."
+    ],
+    "conclusions": [
+      "While knowledge compilation is well studied for propositional approaches, knowledge compilation for the (quantifier free) counting modulo theory setting (#SMT) has been studied to a much lesser degree."
+    ],
+    "contributions": [
+      "Translating an arbitrary formula into a representation that allows inference tasks, such as counting, to be performed efficiently, is called knowledge compilation.",
+      "Top-down knowledge compilation is a state-of-the-art technique for solving #SAT problems that leverages the traces of exhaustive DPLL search to obtain d-DNNF representations.",
+      "In line with top-down compilation for the propositional setting, we propose to compile modulo"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Top-down knowledge compilation is a state-of-the-art technique for solving #SAT problems that leverages the traces of exhaustive DPLL search to obtain d-DNNF representations.",
+        "provenance_snippet": "Propositional model counting (#SAT) can be solved efficiently when the input formula is in deterministic decomposable negation normal form (d-DNNF).",
+        "source_ref": "Top-Down Knowledge Compilation for Counting Modulo Theories (2023). https://doi.org/10.48550/arxiv.2306.04541"
+      }
+    ],
+    "future_work": [
+      "Conclusion & Future Work",
+      "from SAT to #SAT. In future work, we aim to develop a tool based on these ideas, and plan to"
+    ],
+    "id": "src_026",
+    "key_equations": [
+      "the background theory T are satisfied. For instance, in the example above, (x \u2264 1) entails",
+      "assigns (x \u2265 1) to true, the theory solver would additionally propagate (x \u2264 0) to be false. We",
+      "F = (x \u2264 0) \u2228 (x \u2265 1), both literals could be assigned to true, forming a T -unsatisfiable",
+      "Figure 1: Different representations of (B1 \u2228B2 )\u2227(\u00acB1 \u2228A), with abbreviations B1 = (x < y\u22121),"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Propositional model counting (#SAT) can be solved efficiently when the input formula is in deterministic decomposable negation normal form (d-DNNF).",
+    "title": "Top-Down Knowledge Compilation for Counting Modulo Theories",
+    "url": "https://doi.org/10.48550/arxiv.2306.04541",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "We assume that the reader is familiar with the basic concepts of Logic Programming [18]. Here we consider the Answer Set Programming (ASP) syntax [9]",
+      "The Distribution Semantics assumes that all the probabilistic facts are independent and that every world is a logic program with a two-valued well-founded"
+    ],
+    "authors": [
+      "Damiano Azzolini",
+      "Elena Bellodi",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "MAP Inference in Probabilistic Answer Set Programs (2023). https://doi.org/10.1007/978-3-031-27181-6_29",
+    "claims": [
+      "This task is called Maximum a Posteriori (MAP).",
+      "When the set of query variables is the complement of the observed variables, the task goes under the name of Most Probable Explanation (MPE)."
+    ],
+    "conclusions": [
+      "When the set of query variables is the complement of the observed variables, the task goes under the name of Most Probable Explanation (MPE)."
+    ],
+    "contributions": [
+      "In some cases, the goal is to find the most likely assignment to a subset of random variables, named query variables, while some other variables are observed.",
+      "This task is called Maximum a Posteriori (MAP).",
+      "In this paper, we propose an algorithm to perform both cautious MAP/MPE",
+      "We propose another possible encoding for the brave MPE task. For each"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "This task is called Maximum a Posteriori (MAP).",
+        "provenance_snippet": "Abstract Reasoning with uncertain data is a central task in artificial intelligence.",
+        "source_ref": "MAP Inference in Probabilistic Answer Set Programs (2023). https://doi.org/10.1007/978-3-031-27181-6_29"
+      }
+    ],
+    "future_work": [
+      "the paper with some \ufb01nal remarks and possible future works.",
+      "In the future, we plan to test other ASP solvers such as WASP [1,2], adopt"
+    ],
+    "id": "src_027",
+    "key_equations": [
+      "example of aggregate atom is 0 <= #sum{A : p(A)} <= 2.",
+      "ASB (P) = {A \u2229 B | A \u2208 AS(P)}.",
+      "wi |\u2203m\u2208AS(wi ), m|=q",
+      "wi ||AS(wi )|>0 \u2227 m\u2208AS(wi ), m|=q"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Abstract Reasoning with uncertain data is a central task in artificial intelligence.",
+    "title": "MAP Inference in\u00a0Probabilistic Answer Set Programs",
+    "url": "https://doi.org/10.1007/978-3-031-27181-6_29",
+    "venue": "Lecture Notes in Computer Science",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "We assume that the reader is familiar with the basic concepts of Logic Programming. For a complete treatment of the \ufb01eld, see [18].",
+      "Note again that, during sampling, we assume that every world has at least one"
+    ],
+    "authors": [
+      "Damiano Azzolini",
+      "Elena Bellodi",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Approximate Inference in Probabilistic Answer Set Programming for Statistical Probabilities (2023). https://doi.org/10.1007/978-3-031-27181-6_3",
+    "claims": [
+      "The recently proposed language PASTA (Probabilistic Answer set programming for STAtistical probabilities) extends Probabilistic Logic Programs under the Distribution Semantics and allows the definition of this type of statements.",
+      "To perform exact inference, PASTA programs are converted into probabilistic answer set programs under the Credal Semantics."
+    ],
+    "conclusions": [
+      "To perform exact inference, PASTA programs are converted into probabilistic answer set programs under the Credal Semantics."
+    ],
+    "contributions": [
+      "These are of the form \u201cx% of the elements share the same property\u201d.",
+      "The recently proposed language PASTA (Probabilistic Answer set programming for STAtistical probabilities) extends Probabilistic Logic Programs under the Distribution Semantics and allows the definition of this type of statements.",
+      "than a few random variables are involved. Here, we propose several algorithms to perform both conditional and unconditional approximate inference in PASTA programs and test them on di\ufb00erent benchmarks. The",
+      "In this paper, we propose four algorithms to perform approximate inference in"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "The recently proposed language PASTA (Probabilistic Answer set programming for STAtistical probabilities) extends Probabilistic Logic Programs under the Distribution Semantics and allows the definition of this type of statements.",
+        "provenance_snippet": "Abstract \u201cType 1\u201d statements were introduced by Halpern in 1990 with the goal to represent statistical information about a domain of interest.",
+        "source_ref": "Approximate Inference in Probabilistic Answer Set Programming for Statistical Probabilities (2023). https://doi.org/10.1007/978-3-031-27181-6_3"
+      }
+    ],
+    "future_work": [
+      "future work, we plan to better investigate the convergence of the algorithms and"
+    ],
+    "id": "src_028",
+    "key_equations": [
+      "guards, \u03c91 and \u03c92 are arithmetic comparison operators (such as >, \u2265, <, and",
+      "wi |\u2203m\u2208AS(wi ), m|=q",
+      "wi ||AS(wi )|>0 \u2227 \u2200m\u2208AS(wi ), m|=q",
+      ": - # count { X : rusty ( X ) , iron ( X ) } = RI ,"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Abstract \u201cType 1\u201d statements were introduced by Halpern in 1990 with the goal to represent statistical information about a domain of interest.",
+    "title": "Approximate Inference in Probabilistic Answer Set Programming for Statistical Probabilities",
+    "url": "https://doi.org/10.1007/978-3-031-27181-6_3",
+    "venue": "Lecture Notes in Computer Science",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Probabilistic Answer Set Programming (2023). https://doi.org/10.1201/9781003427421-6",
+    "claims": [
+      "This source addresses probabilistic answer set programming for logic-based or neurosymbolic reasoning workloads."
+    ],
+    "conclusions": [],
+    "contributions": [],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "This source addresses probabilistic answer set programming for logic-based or neurosymbolic reasoning workloads.",
+        "provenance_snippet": "This source addresses probabilistic answer set programming for logic-based or neurosymbolic reasoning workloads.",
+        "source_ref": "Probabilistic Answer Set Programming (2023). https://doi.org/10.1201/9781003427421-6"
+      }
+    ],
+    "future_work": [],
+    "id": "src_029",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "This source addresses probabilistic answer set programming for logic-based or neurosymbolic reasoning workloads.",
+    "title": "Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.1201/9781003427421-6",
+    "venue": "Foundations of Probabilistic Logic Programming",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini"
+    ],
+    "bibtex": "",
+    "citation": "A Constrained Optimization Approach to Set the Parameters of Probabilistic Answer Set Programs (2023). https://doi.org/10.1007/978-3-031-49299-0_1",
+    "claims": [
+      "This source addresses a constrained optimization approach to\u00a0set the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads."
+    ],
+    "conclusions": [],
+    "contributions": [],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "This source addresses a constrained optimization approach to\u00a0set the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads.",
+        "provenance_snippet": "This source addresses a constrained optimization approach to\u00a0set the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads.",
+        "source_ref": "A Constrained Optimization Approach to Set the Parameters of Probabilistic Answer Set Programs (2023). https://doi.org/10.1007/978-3-031-49299-0_1"
+      }
+    ],
+    "future_work": [],
+    "id": "src_030",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "This source addresses a constrained optimization approach to\u00a0set the\u00a0parameters of\u00a0probabilistic answer set programs for logic-based or neurosymbolic reasoning workloads.",
+    "title": "A Constrained Optimization Approach to\u00a0Set the\u00a0Parameters of\u00a0Probabilistic Answer Set Programs",
+    "url": "https://doi.org/10.1007/978-3-031-49299-0_1",
+    "venue": "Lecture Notes in Computer Science",
+    "year": 2023
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Damiano Azzolini",
+      "Fabrizio Riguzzi"
+    ],
+    "bibtex": "",
+    "citation": "Lifted inference for statistical statements in probabilistic answer set programming (2023). https://doi.org/10.1016/j.ijar.2023.109040",
+    "claims": [
+      "Recently, Type 1 statements were given an interpretation in terms of probabilistic answer set programs under the credal semantics in the PASTA framework.",
+      "The algorithm proposed for inference requires the enumeration of all the answer sets of a given program, and so it is impractical for domains of not trivial size."
+    ],
+    "conclusions": [
+      "The algorithm proposed for inference requires the enumeration of all the answer sets of a given program, and so it is impractical for domains of not trivial size."
+    ],
+    "contributions": [
+      "An example of Type 1 statement is \u201c30% of the elements of a domain share the same property\u201d while an example of Type 2 statement is \u201cthe element x has the property y with probability p\u201d.",
+      "Recently, Type 1 statements were given an interpretation in terms of probabilistic answer set programs under the credal semantics in the PASTA framework."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Recently, Type 1 statements were given an interpretation in terms of probabilistic answer set programs under the credal semantics in the PASTA framework.",
+        "provenance_snippet": "In 1990, Halpern proposed the distinction between Type 1 and Type 2 statements: the former express statistical information about a domain of interest while the latter define a degree of belief.",
+        "source_ref": "Lifted inference for statistical statements in probabilistic answer set programming (2023). https://doi.org/10.1016/j.ijar.2023.109040"
+      }
+    ],
+    "future_work": [],
+    "id": "src_031",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "In 1990, Halpern proposed the distinction between Type 1 and Type 2 statements: the former express statistical information about a domain of interest while the latter define a degree of belief.",
+    "title": "Lifted inference for statistical statements in probabilistic answer set programming",
+    "url": "https://doi.org/10.1016/j.ijar.2023.109040",
+    "venue": "International Journal of Approximate Reasoning",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "and unprojected problems are the same. In the rest of this work, we thus assume that the",
+      "solvers cannot assume that w(p) + w(\u00acp) = 1.",
+      "Secondly, we add the notion of distributions over the probabilistic variables. We assume"
+    ],
+    "authors": [
+      "Dubray, Alexandre",
+      "Schaus, Pierre",
+      "Nijssen, Siegfried"
+    ],
+    "bibtex": "",
+    "citation": "Anytime Weighted Model Counting with Approximation Guarantees for Probabilistic Inference (2023). https://doi.org/10.4230/lipics.cp.2023.15",
+    "claims": [
+      "In this work, we propose a new simplified modeling language based on PWMC in which probabilistic inference tasks are modeled using a conjunction of Horn clauses and a particular weighting scheme for the variables.",
+      "We show that the major problems of inference for Bayesian Networks, network reachability and probabilistic logic programming can be modeled in this language.",
+      "weighting scheme for the variables. We show that the major problems of inference for Bayesian",
+      "PWMC in more detail. We show that the aforementioned probabilistic inference tasks"
+    ],
+    "conclusions": [
+      "We show that the major problems of inference for Bayesian Networks, network reachability and probabilistic logic programming can be modeled in this language."
+    ],
+    "contributions": [
+      "Recently, the use of projected weighted model counting (PWMC) has been proposed as an approach to formulate and answer probabilistic queries.",
+      "In this work, we propose a new simplified modeling language based on PWMC in which probabilistic inference tasks are modeled using a conjunction of Horn clauses and a particular weighting scheme for the variables.",
+      "probabilistic queries. In this work, we propose a new simplified modeling language based on PWMC",
+      "Subsequently, we propose a new, relatively simple solver that is specifically optimized to solve the"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "In this work, we propose a new simplified modeling language based on PWMC in which probabilistic inference tasks are modeled using a conjunction of Horn clauses and a particular weighting scheme for the variables.",
+        "provenance_snippet": "Weighted model counting, that is, counting the weighted number of satisfying assignments of a propositional formula, is an important tool in probabilistic reasoning.",
+        "source_ref": "Anytime Weighted Model Counting with Approximation Guarantees for Probabilistic Inference (2023). https://doi.org/10.4230/lipics.cp.2023.15"
+      }
+    ],
+    "future_work": [
+      "optimizations can also be developed for our solver in future work."
+    ],
+    "id": "src_032",
+    "key_equations": [
+      "F = (a \u2228 b) \u2227 (b \u2228 c \u2228 d), then a model counter will sum over the 11 models of F . On the",
+      "projected models (as setting b = \u22a4 always makes F true).",
+      "that greatly reduce the number of constrained clauses in the input formula (like b = \u22a4 in the",
+      "priority variables and D = V \\ P the non-priority variables. In traditional projected weighted"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Weighted model counting, that is, counting the weighted number of satisfying assignments of a propositional formula, is an important tool in probabilistic reasoning.",
+    "title": "Anytime Weighted Model Counting with Approximation Guarantees for Probabilistic Inference",
+    "url": "https://doi.org/10.4230/lipics.cp.2023.15",
+    "venue": "",
+    "year": 2023
+  },
+  {
+    "assumptions": [
+      "assume data to be i.i.d., ground truth xi to be the all-ones",
+      "their predicted probability value P (XQ ,C) (xQi ), assuming",
+      "on the NPP and task. Furthermore, we assume that for the"
+    ],
+    "authors": [
+      "Arseny Skryagin",
+      "Wolfgang Stammer",
+      "Daniel Ochs",
+      "Devendra Singh Dhami",
+      "Kristian Kersting"
+    ],
+    "bibtex": "",
+    "citation": "Neural-Probabilistic Answer Set Programming (2022). https://doi.org/10.24963/kr.2022/48",
+    "claims": [
+      "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+      "In our work, we propose an easy integration of tractable probabilistic inference within a DPPL.",
+      "Our results indicate the advantage of true probabilistic density estimation via appropriate NPPs. Finally, we show that",
+      "DPPL has tackled. With our results, we show that SLASH"
+    ],
+    "conclusions": [
+      "In our work, we propose an easy integration of tractable probabilistic inference within a DPPL."
+    ],
+    "contributions": [
+      "One specifically interesting branch of research is deep probabilistic programming languages (DPPLs) which carry out probabilistic logical programming via the probability estimations of deep neural networks.",
+      "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+      "First, we propose a novel form of predicates for DPPLs,",
+      "we propose an easy integration of tractable probabilistic inference within a DPPL. To this end we introduce SLASH,"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "However, recent SOTA DPPL approaches allow only for limited conditional probabilistic queries and do not offer the power of true joint probability estimation.",
+        "provenance_snippet": "The goal of combining the robustness of neural networks and the expressivity of symbolic methods has rekindled the interest in Neuro-Symbolic AI.",
+        "source_ref": "Neural-Probabilistic Answer Set Programming (2022). https://doi.org/10.24963/kr.2022/48"
+      }
+    ],
+    "future_work": [
+      "Conclusion and Future Work",
+      "Interesting avenues for future work include benchmarking SLASH on additional data types and tasks. One should"
+    ],
+    "id": "src_033",
+    "key_equations": [
+      "{assign_one_slot_to_one_object(X, O): slot(X)}=1 :- obj(O).",
+      "A NPP abbreviates a rule of the form c = v with c \u2208",
+      "rnpp the set of all rules c = v of one NPP, which denotes",
+      "rcolor attr = {c = Red, c = Blue, c = Green, ...} for the"
+    ],
+    "limitations": [
+      "this approach has certain limitations concerning inference"
+    ],
+    "source_type": "paper",
+    "summary": "The goal of combining the robustness of neural networks and the expressivity of symbolic methods has rekindled the interest in Neuro-Symbolic AI.",
+    "title": "Neural-Probabilistic Answer Set Programming",
+    "url": "https://doi.org/10.24963/kr.2022/48",
+    "venue": "Proceedings of the Nineteenth International Conference on Principles of Knowledge Representation and Reasoning",
+    "year": 2022
+  },
+  {
+    "assumptions": [
+      "assume that when such a query is called there is at most one answer"
+    ],
+    "authors": [
+      "Thomas Winters",
+      "Giuseppe Marra",
+      "Robin Manhaeve",
+      "Luc De Raedt"
+    ],
+    "bibtex": "",
+    "citation": "DeepStochLog: Neural Stochastic Logic Programming (2022). https://doi.org/10.1609/aaai.v36i9.21248",
+    "claims": [
+      "We propose DeepStochLog, an alternative neural-symbolic framework based on stochastic definite clause grammars, a kind of stochastic logic program.",
+      "More specifically, we introduce neural grammar rules into stochastic definite clause grammars to create a framework that can be trained end-to-end.",
+      "a framework that can be trained end-to-end. We show that",
+      "Example 4 (Empty productions). We show a variant of the"
+    ],
+    "conclusions": [
+      "More specifically, we introduce neural grammar rules into stochastic definite clause grammars to create a framework that can be trained end-to-end."
+    ],
+    "contributions": [
+      "Like graphical models, these probabilistic logic programs define a probability distribution over possible worlds, for which inference is computationally hard.",
+      "We propose DeepStochLog, an alternative neural-symbolic framework based on stochastic definite clause grammars, a kind of stochastic logic program.",
+      "for which inference is computationally hard. We propose DeepStochLog, an alternative neural-symbolic framework based"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "We propose DeepStochLog, an alternative neural-symbolic framework based on stochastic definite clause grammars, a kind of stochastic logic program.",
+        "provenance_snippet": "Recent advances in neural-symbolic learning, such as DeepProbLog, extend probabilistic logic programs with neural predicates.",
+        "source_ref": "DeepStochLog: Neural Stochastic Logic Programming (2022). https://doi.org/10.1609/aaai.v36i9.21248"
+      }
+    ],
+    "future_work": [],
+    "id": "src_034",
+    "key_equations": [
+      "atoms as well. Substitutions {V1 = t1 , ..., Vn = tk } are sets",
+      "and an atom u if and only if s\u03b8 = u\u03b8. For more information,",
+      "d(G) = T and also say that derives(G\u03b8, T ) is true, with",
+      "P (derives(G\u03b8, T )) = di (G\u03b8)=T P (di (G\u03b8)), i.e. the sum"
+    ],
+    "limitations": [
+      "normalization constant, but this is computationally expensive.",
+      "There are several limitations of DeepStochLog that we"
+    ],
+    "source_type": "paper",
+    "summary": "Recent advances in neural-symbolic learning, such as DeepProbLog, extend probabilistic logic programs with neural predicates.",
+    "title": "DeepStochLog: Neural Stochastic Logic Programming",
+    "url": "https://doi.org/10.1609/aaai.v36i9.21248",
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "year": 2022
+  },
+  {
+    "assumptions": [
+      "Let A = (T , XI , XO , \u03b1I , \u03b1O , SI , SO , t) be a 2AMC instance, where T is an XO -\ufb01rst sdDNNF. Then, we can compute 2AMC(A) in polynomial time in the size of T assuming",
+      "in polynomial time, assuming constant time semiring operations, under the following"
+    ],
+    "authors": [
+      "Rafael Kiesel",
+      "Pietro Totis",
+      "Angelika Kimmig"
+    ],
+    "bibtex": "",
+    "citation": "Efficient Knowledge Compilation Beyond Weighted Model Counting (2022). https://doi.org/10.1017/s147106842200014x",
+    "claims": [
+      "As 2AMC is to (algebraic) model counting what forall-exists-SAT is to propositional satisfiability, it is notoriously hard to solve.",
+      "First level techniques based on Knowledge Compilation (KC) have been adapted for specific 2AMC instances by imposing variable order constraints on the resulting circuit.",
+      "the circuit size and thus decrease the e\ufb03ciency of such approaches. We show that we can exploit",
+      "Before we further illustrate this formalism with tasks from the literature, we prove that"
+    ],
+    "conclusions": [
+      "First level techniques based on Knowledge Compilation (KC) have been adapted for specific 2AMC instances by imposing variable order constraints on the resulting circuit."
+    ],
+    "contributions": [
+      "We introduce Second Level Algebraic Model Counting (2AMC) as a generic framework for these kinds of problems.",
+      "As 2AMC is to (algebraic) model counting what forall-exists-SAT is to propositional satisfiability, it is notoriously hard to solve.",
+      "\u2022 We implement our contributions in the algebraic answer set counter aspmc (Eiter",
+      "\u2022 We evaluate our contributions on a range of benchmarks, demonstrating that drastically smaller circuits can be possible, and that our general tools are competitive"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "As 2AMC is to (algebraic) model counting what forall-exists-SAT is to propositional satisfiability, it is notoriously hard to solve.",
+        "provenance_snippet": "Abstract Quantitative extensions of logic programming often require the solution of so called second level inference tasks, that is, problems that involve a third operation, such as maximization or normalization, on top of addition and multiplication, and thus go beyond the well-known weighted or algebraic model counting setting of probabilistic logic programming under the distribution semantics.",
+        "source_ref": "Efficient Knowledge Compilation Beyond Weighted Model Counting (2022). https://doi.org/10.1017/s147106842200014x"
+      }
+    ],
+    "future_work": [],
+    "id": "src_035",
+    "key_equations": [
+      "conditioning T on y. We use |= for the usual entailment relation of propositional logic.",
+      "A monoid M = (M, \u2297, e\u2297 ) consists of an associative binary operation \u2297 with neutral element e\u2297 that operates on elements of M . A commutative semiring S = (S, \u2295, \u2297, e\u2295 , e\u2297 )",
+      "distributes over \u2295 and e\u2295 annihilates S, that is \u2200s \u2208 S : s\u2297e\u2295 = e\u2295 = e\u2295 \u2297s.",
+      "\u2022 P = ([0, 1], +, \u00b7, 0, 1), the probability semiring,"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Abstract Quantitative extensions of logic programming often require the solution of so called second level inference tasks, that is, problems that involve a third operation, such as maximization or normalization, on top of addition and multiplication, and thus go beyond the well-known weighted or algebraic model counting setting of probabilistic logic programming under the distribution semantics.",
+    "title": "Efficient Knowledge Compilation Beyond Weighted Model Counting",
+    "url": "https://doi.org/10.1017/s147106842200014x",
+    "venue": "Theory and Practice of Logic Programming",
+    "year": 2022
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Robert Ganian",
+      "Filip Pokr\u00fdvka",
+      "Andr\u00e9 Schidler",
+      "Kirill Simonov",
+      "Stefan Szeider"
+    ],
+    "bibtex": "",
+    "citation": "Weighted Model Counting with Twin-Width (2022). https://doi.org/10.4230/lipics.sat.2022.15",
+    "claims": [
+      "In this paper, we investigate the use of twin-width for solving the propositional satisfiability problem (SAT) and propositional model counting.",
+      "We particularly focus on Bounded-ones Weighted Model Counting (BWMC), which takes as input a CNF formula $F$ along with a bound $k$ and asks for the weighted sum of all models with at most $k$ positive literals."
+    ],
+    "conclusions": [
+      "We particularly focus on Bounded-ones Weighted Model Counting (BWMC), which takes as input a CNF formula $F$ along with a bound $k$ and asks for the weighted sum of all models with at most $k$ positive literals."
+    ],
+    "contributions": [
+      "(FOCS 2020) introduced the graph invariant twin-width and showed that many NP-hard problems are tractable for graphs of bounded twin-width, generalizing similar results for other width measures, including treewidth and clique-width.",
+      "In this paper, we investigate the use of twin-width for solving the propositional satisfiability problem (SAT) and propositional model counting."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "In this paper, we investigate the use of twin-width for solving the propositional satisfiability problem (SAT) and propositional model counting.",
+        "provenance_snippet": "Analyzes WMC tractability via twin-width structural parameters.",
+        "source_ref": "Weighted Model Counting with Twin-Width (2022). https://doi.org/10.4230/lipics.sat.2022.15"
+      }
+    ],
+    "future_work": [],
+    "id": "src_036",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Analyzes WMC tractability via twin-width structural parameters.",
+    "title": "Weighted Model Counting with Twin-Width",
+    "url": "https://doi.org/10.4230/lipics.sat.2022.15",
+    "venue": "",
+    "year": 2022
+  },
+  {
+    "assumptions": [
+      "Due to Lemma 1, we can assume that in any grounding",
+      "2u possible partial lifted interpretations \u03c4x which could assign truth values to these atoms. We assume that each such",
+      "R(x, x) are the atoms assigned by \u03c4x . Assuming the order"
+    ],
+    "authors": [
+      "Sagar Malhotra",
+      "Luciano Serafini"
+    ],
+    "bibtex": "",
+    "citation": "Weighted Model Counting in FO2 with Cardinality Constraints and Counting Quantifiers: A Closed Form Formula (2022). https://doi.org/10.1609/aaai.v36i5.20525",
+    "claims": [
+      "We introduce the concept of lifted interpretations as a tool for formulating closed forms for WFOMC.",
+      "Using lifted interpretations, we reconstruct the closed-form formula for polynomial-time FOMC in the universally quantified fragment of FO2, earlier proposed by Beame et al.",
+      "quantifiers (a.k.a. C2 ) without losing domain-liftability. Finally, we show that the obtained closed-form motivates a natural definition of a family of weight functions strictly larger",
+      "a class of distributions called count distributions. We show"
+    ],
+    "conclusions": [
+      "Using lifted interpretations, we reconstruct the closed-form formula for polynomial-time FOMC in the universally quantified fragment of FO2, earlier proposed by Beame et al."
+    ],
+    "contributions": [
+      "First-Order Logic theories that admit polynomial-time WFOMC w.r.t domain cardinality are called domain liftable.",
+      "We introduce the concept of lifted interpretations as a tool for formulating closed forms for WFOMC.",
+      "WFOMC, we propose an approach that provides a closedform for WFOMC with cardinality constraints and counting quantifiers from which the PTIME data complexity is"
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "We introduce the concept of lifted interpretations as a tool for formulating closed forms for WFOMC.",
+        "provenance_snippet": "Weighted First-Order Model Counting (WFOMC) computes the weighted sum of the models of a first-order logic theory on a given finite domain.",
+        "source_ref": "Weighted Model Counting in FO2 with Cardinality Constraints and Counting Quantifiers: A Closed Form Formula (2022). https://doi.org/10.1609/aaai.v36i5.20525"
+      }
+    ],
+    "future_work": [],
+    "id": "src_037",
+    "key_equations": [
+      "of elements for which a certain predicate holds. Counting quantifiers admit expressions of the form \u2203\u2265m x\u03a6(x)",
+      "\u2200x1 . . . \u2200xm .\u03a6(x1 , . . . , xm ), where X = {x1 , . . . , xm } is a",
+      "for \u03a6(x1 , . . . , xm ), where x = (x1 , . . . , xm ). Notice that",
+      "of domain constants. For every \u03c3 = (\u03c31 , . . . , \u03c3m ), m-tuple"
+    ],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "Weighted First-Order Model Counting (WFOMC) computes the weighted sum of the models of a first-order logic theory on a given finite domain.",
+    "title": "Weighted Model Counting in FO2 with Cardinality Constraints and Counting Quantifiers: A Closed Form Formula",
+    "url": "https://doi.org/10.1609/aaai.v36i5.20525",
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "year": 2022
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Robin Manhaeve",
+      "Giuseppe Marra",
+      "Luc De Raedt"
+    ],
+    "bibtex": "",
+    "citation": "Approximate Inference for Neural Probabilistic Logic Programming (2021). https://doi.org/10.24963/kr.2021/45",
+    "claims": [
+      "Inference in probabilistic neural symbolic methods is hard, since it combines logical theorem proving with probabilistic inference and neural network evaluation.",
+      "In this work, we make the inference more efficient by extending an approximate inference algorithm from the field of statistical-relational AI."
+    ],
+    "conclusions": [
+      "In this work, we make the inference more efficient by extending an approximate inference algorithm from the field of statistical-relational AI."
+    ],
+    "contributions": [
+      "It is realized by providing an interface between the probabilistic logic and the neural networks.",
+      "Inference in probabilistic neural symbolic methods is hard, since it combines logical theorem proving with probabilistic inference and neural network evaluation."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Inference in probabilistic neural symbolic methods is hard, since it combines logical theorem proving with probabilistic inference and neural network evaluation.",
+        "provenance_snippet": "DeepProbLog is a neural-symbolic framework that integrates probabilistic logic programming and neural networks.",
+        "source_ref": "Approximate Inference for Neural Probabilistic Logic Programming (2021). https://doi.org/10.24963/kr.2021/45"
+      }
+    ],
+    "future_work": [],
+    "id": "src_038",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "paper",
+    "summary": "DeepProbLog is a neural-symbolic framework that integrates probabilistic logic programming and neural networks.",
+    "title": "Approximate Inference for Neural Probabilistic Logic Programming",
+    "url": "https://doi.org/10.24963/kr.2021/45",
+    "venue": "Proceedings of the Eighteenth International Conference on Principles of Knowledge Representation and Reasoning",
+    "year": 2021
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Repository maintainers"
+    ],
+    "bibtex": "",
+    "citation": "Repository maintainers (2026). NeurASP codebase. GitHub. https://github.com/azreasoners/NeurASP",
+    "claims": [
+      "NeurASP implementation and training scripts for ASP-neural integration."
+    ],
+    "conclusions": [],
+    "contributions": [
+      "NeurASP implementation and training scripts for ASP-neural integration."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "NeurASP implementation and training scripts for ASP-neural integration.",
+        "provenance_snippet": "NeurASP implementation and training scripts for ASP-neural integration.",
+        "source_ref": "Repository maintainers (2026). NeurASP codebase. GitHub. https://github.com/azreasoners/NeurASP"
+      }
+    ],
+    "future_work": [],
+    "id": "src_039",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "code",
+    "summary": "NeurASP implementation and training scripts for ASP-neural integration.",
+    "title": "NeurASP codebase",
+    "url": "https://github.com/azreasoners/NeurASP",
+    "venue": "GitHub",
+    "year": 2026
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Repository maintainers"
+    ],
+    "bibtex": "",
+    "citation": "Repository maintainers (2026). DeepProbLog codebase. GitHub. https://github.com/ML-KULeuven/deepproblog",
+    "claims": [
+      "Reference implementation for neural probabilistic logic programming baselines."
+    ],
+    "conclusions": [],
+    "contributions": [
+      "Reference implementation for neural probabilistic logic programming baselines."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Reference implementation for neural probabilistic logic programming baselines.",
+        "provenance_snippet": "Reference implementation for neural probabilistic logic programming baselines.",
+        "source_ref": "Repository maintainers (2026). DeepProbLog codebase. GitHub. https://github.com/ML-KULeuven/deepproblog"
+      }
+    ],
+    "future_work": [],
+    "id": "src_040",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "code",
+    "summary": "Reference implementation for neural probabilistic logic programming baselines.",
+    "title": "DeepProbLog codebase",
+    "url": "https://github.com/ML-KULeuven/deepproblog",
+    "venue": "GitHub",
+    "year": 2026
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Repository maintainers"
+    ],
+    "bibtex": "",
+    "citation": "Repository maintainers (2026). clingo solver. GitHub. https://github.com/potassco/clingo",
+    "claims": [
+      "Core ASP solver needed for stable-model enumeration baselines."
+    ],
+    "conclusions": [],
+    "contributions": [
+      "Core ASP solver needed for stable-model enumeration baselines."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Core ASP solver needed for stable-model enumeration baselines.",
+        "provenance_snippet": "Primary ASP solver implementation for exact stable-model enumeration backend.",
+        "source_ref": "Repository maintainers (2026). clingo solver. GitHub. https://github.com/potassco/clingo"
+      }
+    ],
+    "future_work": [],
+    "id": "src_041",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "code",
+    "summary": "Primary ASP solver implementation for exact stable-model enumeration backend.",
+    "title": "clingo solver",
+    "url": "https://github.com/potassco/clingo",
+    "venue": "GitHub",
+    "year": 2026
+  },
+  {
+    "assumptions": [],
+    "authors": [
+      "Repository maintainers"
+    ],
+    "bibtex": "",
+    "citation": "Repository maintainers (2026). ASPMC codebase. GitHub. https://github.com/raki123/aspmc",
+    "claims": [
+      "Algebraic model counting and compilation backend for exact inference experiments."
+    ],
+    "conclusions": [],
+    "contributions": [
+      "Algebraic model counting and compilation backend for exact inference experiments."
+    ],
+    "evidence": [],
+    "evidence_atoms": [
+      {
+        "atom_type": "claim",
+        "confidence": "medium",
+        "content": "Algebraic model counting and compilation backend for exact inference experiments.",
+        "provenance_snippet": "Algebraic model counting and compilation backend for exact inference experiments.",
+        "source_ref": "Repository maintainers (2026). ASPMC codebase. GitHub. https://github.com/raki123/aspmc"
+      }
+    ],
+    "future_work": [],
+    "id": "src_042",
+    "key_equations": [],
+    "limitations": [],
+    "source_type": "code",
+    "summary": "Algebraic model counting and compilation backend for exact inference experiments.",
+    "title": "ASPMC codebase",
+    "url": "https://github.com/raki123/aspmc",
+    "venue": "GitHub",
+    "year": 2026
+  }
+]

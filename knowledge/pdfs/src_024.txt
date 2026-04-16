@@ -1,0 +1,1441 @@
+Ranked Enumeration for MSO on Trees via
+Knowledge Compilation
+Antoine Amarilli # Ñ
+LTCI, Télécom Paris, Institut polytechnique de Paris, France
+
+Pierre Bourhis #
+Univ. Lille, CNRS, Inria, Centrale Lille, UMR 9189 CRIStAL, F-59000 Lille, France
+
+Florent Capelli # Ñ
+Univ. Artois, CNRS, UMR 8188, Centre de Recherche en Informatique de Lens (CRIL), F-62300
+Lens, France
+
+Mikaël Monet # Ñ
+
+arXiv:2310.00731v2 [cs.DB] 22 Jan 2024
+
+Université de Lille, CNRS, Inria, UMR 9189 - CRIStAL, F-59000 Lille, France
+
+Abstract
+We study the problem of enumerating the satisfying assignments for certain circuit classes from
+knowledge compilation, where assignments are ranked in a specific order. In particular, we show
+how this problem can be used to efficiently perform ranked enumeration of the answers to MSO
+queries over trees, with the order being given by a ranking function satisfying a subset-monotonicity
+property.
+Assuming that the number of variables is constant, we show that we can enumerate the satisfying
+assignments in ranked order for so-called multivalued circuits that are smooth, decomposable, and in
+negation normal form (smooth multivalued DNNF). There is no preprocessing and the enumeration
+delay is linear in the size of the circuit times the number of values, plus a logarithmic term in
+the number of assignments produced so far. If we further assume that the circuit is deterministic
+(smooth multivalued d-DNNF), we can achieve linear-time preprocessing in the circuit, and the
+delay only features the logarithmic term.
+2012 ACM Subject Classification Information systems → Relational database model
+Keywords and phrases Enumeration, knowledge compilation, monadic second-order logic
+Funding Antoine Amarilli: Partially supported by the ANR project EQUUS ANR-19-CE48-0019,
+by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) – 431183758, and by
+the ANR project ANR-18-CE23-0003-02 (“CQFD”). This work was done in part while the author
+was visiting the Simons Institute for the Theory of Computing.
+Florent Capelli: This work was supported by project ANR KCODA, ANR-20-CE48-0004.
+Mikaël Monet: This work was done in part while the author was visiting the Simons Institute for
+the Theory of Computing.
+
+1
+
+Introduction
+
+Data management tasks often require the evaluation of queries on large datasets, in settings
+where the number of query answers may be very large. For this reason, the framework of
+enumeration algorithms has been proposed as a way to distinguish the preprocessing time of
+query evaluation algorithms and the maximal delay between two successive answers [32, 38].
+Enumeration algorithms have been studied in several contexts: for conjunctive queries [7]
+and unions of conjunctive queries [9, 15] over relational databases; for first-order logic over
+bounded-degree structures [23], structures with local bounded expansion [33], and nowhere
+dense graphs [31]; and for monadic second-order logic (MSO) over trees [6, 25, 2].
+We focus on the setting of MSO over trees. In this context, the following enumeration
+result is already known. For any fixed MSO query Q (i.e., in data complexity) where the free
+
+2
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+variables are assumed to be first-order, considering the answers of Q on a tree T given as input
+(i.e., the functions that map the variables of Q to nodes of T in a way that satisfies Q), we
+can enumerate them with linear preprocessing on the tree T and with constant delay. If the
+free variables are second-order, then the delay is output-linear, i.e., linear in each produced
+answer [6, 2]. Further results are known when the query is not fixed but given as input
+as a potentially non-deterministic automaton [3, 4], or when maintaining the enumeration
+structure under tree updates [28, 4].
+However, despite their favorable delay bounds, a shortcoming of these enumeration
+algorithms is that they enumerate answers in an opaque order which cannot be controlled.
+This is in contrast with application settings where answers should be enumerated, e.g., by
+decreasing order of relevance, or focusing on the top-k most relevant answers. This justifies
+the need for enumeration algorithms that can produce answers in a user-defined order, even
+if they do so at the expense of higher delay bounds.
+This task, called ranked enumeration, has recently been studied in various contexts.
+For instance, Carmeli et al. [16, 12, 13] study for which order functions one can efficiently
+perform ranked direct access to the answers of conjunctive queries: here, efficient ranked
+direct access implies efficient ranked enumeration. Ranked enumeration has also been studied
+to support order-by operators on factorized databases [8]. Other works have studied ranked
+enumeration for document spanners [21], which relate to the evaluation of MSO queries
+over words. Closer to applications, some works have studied the ranked enumeration of
+conjunctive query answers, e.g., Deep et al. [20, 19] or Tziavelis et al. [36, 37]. Variants
+of in-order enumeration have been also studied on knowledge compilation circuit classes,
+for instance top-k, with a pseudo-polynomial time algorithm [10]. Closest to the present
+work, Bourhis et al. [11] have studied enumeration on words where the ranking function on
+answers is expressed in the formalism of MSO cost functions. They show that enumeration
+can be performed with linear preprocessing, with a delay between answers which is no longer
+constant but logarithmic in the size of the input word. However, their result does not apply
+in the more general context of trees.
+Contributions. In this paper, we embark on the study of efficient ranked enumeration
+algorithms for the answers to MSO queries on trees, assuming that all free variables are
+first-order. We define this task by assigning scores to each so-called singleton assignment
+[x → d] describing that variable x is assigned tree node d, and combining these values into
+a ranking function while assuming a subset-monotonicity property [37]: intuitively, when
+extending two partial assignments in the same manner, then the order between them does
+not change. This setting covers many ranking functions, e.g., those defined by order, sum, or
+a lexicographic order on the variables. Our main contribution is then to show the following
+results on the data complexity of ranked enumeration for MSO queries on trees:
+▶ Result 1. For any fixed MSO query Q(x1 , . . . , xn ) with free first-order variables, given
+as input a tree T and a subset-monotone ranking function w on the partial assignments of
+x1 , . . . , xn to nodes of T , we can enumerate the answers to Q on T in nonincreasing order
+of scores according to w with a preprocessing time of O(|T |) and a delay of O(log(K + 1)),
+where K is the number of answers produced so far.
+Note that, as the total number of answers is at most |T |n , and as n is constant in data
+complexity, the delay of O(log(K + 1)) can alternatively be bounded by O(n log |T |), or
+O(log |T |). This matches the bound of [11] on words, though their notion of rank is different.
+Further, our bound shows that the first answers can be produced faster, e.g., for top-k
+computation.
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+Our results for MSO queries on trees are shown in the general framework of circuit-based
+enumeration methods, introduced by [2]. In this framework, enumeration results are achieved
+by first translating the task to a class of structured circuits from knowledge compilation, and
+then proposing an enumeration algorithm that works directly on the structured class. This
+makes it possible to re-use enumeration algorithms across a variety of problems that compile
+to circuits. In this paper, as our task consists in enumerating assignments (from first-order
+variables of an MSO query to tree nodes), we phrase our results in terms of multivalued
+circuits. These circuits generalize Boolean circuits by allowing variables to take values in
+a larger domain than {0, 1}: intuitively, the domain will be the set of the tree nodes. We
+assume that circuits are decomposable, i.e., that no variable has a path to two different
+inputs of a ∧-gate: this yields multivalued DNNFs, which generalize usual DNNFs. We also
+assume that the circuits are smooth: intuitively, no variable is omitted when combining
+partial assignments at an ∨-gate. Multivalued circuits can be smoothed while preserving
+decomposability, in quadratic time or faster in some cases [34]. Smooth multivalued DNNF
+circuits can alternatively be understood as factorized databases, but we do not impose that
+they are normal [30], i.e., the depth can be arbitrary.
+Our enumeration task for MSO on trees thus amounts to the enumeration of satisfying
+assignments of smooth multivalued DNNFs, following a ranking function which we assume to
+be subset-monotone. However, we are not aware of existing results for ranked enumeration on
+circuits in the knowledge compilation literature. For this reason, the second contribution of
+this paper is to show efficient enumeration algorithms on these smooth multivalued DNNFs.
+We first present an algorithm for this task that runs with no preprocessing and polynomial
+delay. The algorithm can be seen as an instance of the Lawler-Murty [26, 29] procedure. We
+show:
+▶ Result 2. For any constant n ∈ N, given a smooth multivalued DNNF circuit C with
+domain D and with n variables, given a subset-monotone ranking function w, we can
+enumerate the satisfying assignments of C in nonincreasing order of scores according to w
+with delay O(|D| × |C| + log(K + 1)), where K is the number of assignments produced so far.
+We then show a second algorithm, which allows for a better delay bound at the expense
+of making an additional assumption on the circuit; it is with this algorithm that we prove
+Result 1. The additional assumption is that the circuit is deterministic: intuitively, no
+partial assignment is captured twice. This corresponds to the class of smooth multivalued
+d-DNNF circuits. For our task of enumerating MSO query answers, the determinism property
+can intuitively be enforced on circuits when we compute them using an deterministic tree
+automaton to represent the query. We then show:
+▶ Result 3. For any constant n ∈ N, given a smooth multivalued d-DNNF circuit C with
+n variables, given a subset-monotone ranking function w, we can enumerate the satisfying
+assignments of C in nonincreasing order of scores according to w with preprocessing time
+O(|C|) and delay O(log(K + 1)), where K is the number of assignments produced so far.
+
+Paper structure. We give preliminary definitions in Section 2. We first study in Section 3
+the ranked enumeration problem for smooth multivalued DNNF circuits (Result 2). We then
+move on to a more efficient algorithm on smooth multivalued d-DNNF circuits (Result 3)
+in Section 4. We show how to apply the second algorithm to ranked enumeration for the
+answers to MSO queries (Result 1) in Section 5. We conclude in Section 6.
+
+3
+
+4
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+2
+
+Preliminaries
+
+For n ∈ N we write [n] the set {1, . . . , n}.
+Assignments. For two finite sets D of values and X of variables, an assignment on domain D
+and variables X is a mapping from X to D. We write DX the set of such assignments. We
+can see assignments as sets of singleton assignments, where a singleton assignment is an
+expression of the form [x → d] with x ∈ X and d ∈ D.
+Two assignments τ ∈ DY and σ ∈ DZ are compatible, written τ ≃ σ, if we have
+τ (x) = σ(x) for every x ∈ Y ∩ Z. In this case, we denote by τ ▷◁ σ the assignment of DY ∪Z
+defined following the natural join, i.e., for y ∈ Y \ Z we set (τ ▷◁ σ)(y) := τ (y), for z ∈ Z \ Y
+we set (τ ▷◁ σ)(z) := σ(z), and for x ∈ Z ∩ Y , we set (τ ▷◁ σ)(x) to the common value
+τ (x) = σ(x). Two assignments τ ∈ DY and σ ∈ DZ are disjoint if Y ∩ Z = ∅: then they are
+always compatible and τ ▷◁ σ corresponds to the relational product, which we write τ × σ.
+Given R ⊆ DY and S ⊆ DZ , we define R ∧ S = {τ ▷◁ σ | τ ∈ R, σ ∈ S, τ ≃ σ}: this
+is a subset of DY ∪Z . Note how, if the domain is D = {0, 1}, then this corresponds to the
+usual conjunction for Boolean functions, and in general we can see it as a relational join, or
+a relational product whenever Y ∩ Z = ∅. Further, we define R ∨ S = {τ ∈ DY ∪Z | τ |Y ∈
+R or τ |Z ∈ S}, which is again a subset of DY ∪Z . Again observe how, when D = {0, 1}, this
+corresponds to disjunction; and in general we can see this as relational union except that
+assignments over Y and Z are each implicitly completed in all possible ways to assignments
+over Y ∪ Z.
+Multivalued circuits. A multivalued circuit C on domain D and variables X is a DAG with
+labeled vertices which are called gates. The circuit also has a distinguished gate r called the
+output gate of C. Gates having no incoming edges are called inputs of C. Moreover, we have:
+Every input of D is labeled with a pair of the form ⟨x : d⟩ with x ∈ X and d ∈ D;
+Every other gate of D is labeled with either ∨ (a ∨-gate) or ∧ (a ∧-gate).
+We denote by |C| the number of edges in C.
+Given a gate v of C, the inputs of v are the gates w of C such that there is a directed
+edge from w to v. The set of variables below v, denoted by var(v), is then the set of variables
+x ∈ X such that there is an input w which is labeled by ⟨x : d⟩ for some d ∈ D and which
+has a directed path to v. Equivalently, if v is an input labeled by ⟨x : d⟩ then var(v) := {x},
+Sk
+otherwise var(v) := i=1 var(vi ) where v1 , . . . , vk are the inputs of v. We assume that the
+set X of variables of the circuit is equal to var(r) for r the output gate of C: this can be
+enforced without loss of generality up to removing useless variables from X.
+For each gate v of C, the set of assignments rel(v) ⊆ Dvar(v) of v is defined inductively as
+follows. If v is an input labeled by ⟨x : d⟩, then rel(v) contains only the assignment [x 7→ d].
+Otherwise, if v is an internal gate with inputs v1 , . . . , vk then rel(v) := rel(v1 ) op · · · op rel(vk )
+where op ∈ {∨, ∧} is the label of v. The set of assignments rel(C) of C is that of its output
+gate. Note that, if D = {0, 1}, then the set of assignments of C precisely corresponds to its
+satisfying valuations when we see C as a Boolean circuit in the usual sense.
+We say that a ∧-gate v is decomposable if all its inputs are on disjoint sets of variables;
+formally, for every pair of inputs v1 ̸= v2 of v, we have var(v1 ) ∩ var(v2 ) = ∅. A ∨-gate v is
+smooth if all its inputs have the same set of variables (so that implicit completion does not
+occur); formally, for every pair of inputs v1 , v2 of v, we have var(v1 ) = var(v2 ). A ∨-gate v is
+deterministic if every assignment of v is computed by only one of its inputs; formally, for every
+pair of inputs v1 ̸= v2 of v, if τ ∈ rel(v) then either τ |var(v1 ) ∈
+/ rel(v1 ) or τ |var(v2 ) ∈
+/ rel(v2 ).
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+Let v be an internal gate with inputs v1 , . . . , vk . Observe that if v is decomposable,
+Sk
+k
+then rel(v) = i=1 rel(vi ). If v is smooth then rel(v) = i=1 rel(vi ). If moreover v is
+Uk
+deterministic, then rel(v) = i=1 rel(vi ), where ⊎ denotes disjoint union. Accordingly, we
+denote decomposable ∧-nodes as ×-nodes, denote smooth ∨-nodes as ∪-nodes, and denote
+smooth deterministic ∨-nodes as ⊎-nodes.
+A multivalued circuit is decomposable (resp., smooth, deterministic) if every ∧-gate is
+decomposable (resp., every ∨-gate is smooth, every ∨-gate is deterministic). A multivalued
+DNNF on domain D and variables X is then a decomposable multivalued circuit on D and X.
+A multivalued d-DNNF on domain D and variables X is a deterministic multivalued DNNF
+on D and X. In all this paper, we only work with circuits that are both decomposable and
+smooth, i.e., smooth multivalued DNNFs. Note that smoothness can be ensured on Boolean
+circuits in quadratic time [34], and the same can be done on multivalued circuits.
+
+×
+
+Ranking functions. Our notion of ranking functions will give a score to each assignment, but
+to state their properties we define them on partial assignments. Formally, a partial assignment
+is a mapping ν : X → D ∪ {⊥}, where ⊥ is a fresh symbol representing undefined. We denote
+by DX the set of partial assignments on domain D and variables X. The support supp(ν) of ν
+is the subset of X on which ν is defined. We extend the definitions of compatibility, of ▷◁, and
+of disjointness, to partial assignments in the following way. Two partial assignments τ ∈ DY
+and σ ∈ DZ are compatible, again written τ ≃ σ, when for every x ∈ Y ∩ Z, if τ (x) ̸= ⊥
+and σ(x) ̸= ⊥ then τ (x) = σ(x). In this case, we denote by τ ▷◁ σ the partial assignment
+of DY ∪Z defined by: for y ∈ Y \ Z we have (τ ▷◁ σ)(y) := τ (y), for z ∈ Z \ Y we have
+(τ ▷◁ σ)(z) := σ(z), and for x ∈ Z ∩ Y , if τ (x) ̸= ⊥ then (τ ▷◁ σ)(x) = τ (x), otherwise
+(τ ▷◁ σ)(x) = σ(x). We call τ and σ disjoint if Y ∩ Z = ∅; then again they are always
+compatible and we write τ × σ for τ ▷◁ σ.
+We then consider ranking functions defined on partial assignments DX , on which we will
+impose subset-monotonicity. Formally, a (D, X)-ranking function w is a function1 DX → R
+that gives a score to every partial assignment. Such a ranking function induces a weak
+ordering2 ⪯ on DX , with µ ⪯ µ′ defined as w(µ) ≤ w(µ′ ). We always assume that ranking
+functions can be computed efficiently, i.e., with running time that only depends on X, not D.
+By a slight notational abuse, we define the score w(τ ) of partial assignment τ ∈ DY
+with Y ⊆ X by seeing τ as a partial assignment on X which is implicitly extended by
+assigning ⊥ to every z ∈ X \ Y . Following earlier work [20, 37, 19], we then restrict our
+study to ranking functions that are subset-monotone [37]:
+▶ Definition 2.1. A (D, X)-ranking function w : DX → R is subset-monotone if for
+every Y ⊆ X and partial assignments τ1 , τ2 ∈ DY such that w(τ1 ) ≤ w(τ2 ), for every partial
+assignment σ ∈ DX\Y (so disjoint with τ1 and τ2 ), we have w(σ × τ1 ) ≤ w(σ × τ2 ).
+We use in particular the following consequence of subset-monotonicity (see Appendix A),
+where we call τ ∈ DX maximal (or maximum) for w : DX → R when for every τ ′ ∈ DX we
+have w(τ ′ ) ≤ τ (τ ):
+
+1
+2
+
+As usual, when we write R, we assume a suitable representation, e.g., as floating-point numbers.
+Recall that a weak ordering ⪯ on A is a total preorder on A, i.e., ⪯ is transitive and we have either
+x ⪯ y or y ⪯ x for every x, y ∈ A. In particular, it can be the case that two distinct elements x and y
+are tied, i.e., x ⪯ y and y ⪯ x.
+
+5
+
+6
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+▶ Lemma 2.2. Let R ⊆ DY and S ⊆ DZ with Y ∩ Z = ∅, and let w : DY ∪Z → R be
+subset-monotone. If τ is a maximal element of R and σ is a maximal element of S with
+respect to w, then τ × σ is a maximal element of R ∧ S with respect to w.
+We give a few examples of subset-monotone ranking functions. Let W : X × D → R
+be a function assigning scores to singleton assignments, and define the (D, X)-ranking
+P
+function sumW : DX → R by sumW (τ ) = x∈X,τ (x)̸=⊥ W (x, τ (x)). Then sumW is subsetmonotone. Similarly define maxW : DX → R by maxW (τ ) = maxx∈X,τ (x)̸=⊥ W (x, τ (x)), or
+prodW in a similar manner (with non-negative scores for singletons); then these are again
+subset-monotone. In particular, we can use sumW to encode lexicographic orderings on DX .
+Enumeration and problem statement. Our goal in this article is to efficiently enumerate
+the satisfying assignments of circuits in nonincreasing order according to a ranking function.
+We will in particular apply this for the ranked enumeration of the answers to MSO queries
+on trees, as we will explain in Section 5. We call this problem RankEnum. Formally, the
+input to RankEnum consists of a multivalued circuit C on domain D and variables X, and a
+(D, X)-ranking function w that is subset-monotone. The output to enumerate consists of all
+of rel(C), without duplicates, in nonincreasing order of scores (with ties broken arbitrarily).
+Formally, we work in the RAM model on words of logarithmic size [1], where memory
+cells can represent integers of value polynomial in the input length, and on which arithmetic
+operations take constant time. We will in particular allocate arrays of polynomial size in
+constant time, using lazy initialization [24]. We measure the performance of our algorithms
+in the framework of enumeration algorithms, where we distinguish two phases. First, in the
+preprocessing phase, the algorithm reads the input and builds internal data structures. We
+measure the running time of this phase as a function of the input; in general the best possible
+bound is linear preprocessing, e.g., preprocessing in O(|C|). Second, in the enumeration
+phase, the algorithm produces the assignments, one after the other, without duplicates, and
+in nonincreasing order of scores; the order of assignments that are tied according to the
+ranking function is not specified. The delay is the maximal time that the enumeration phase
+can take to produce the next assignment, or to conclude that none are left. We measure the
+delay as a function of the input, as a function of the produced assignments (which each have
+size |X|), and also as a function of the number of results that have been produced so far.
+The best delay is output-linear delay, i.e., O(|X|), which can be achieved for (non-ranked)
+enumeration of MSO queries on trees [6, 25, 2]. In our results, we will always fix |X| to a
+constant (for technical reasons explained in the next section), so the corresponding bound
+would be constant delay, but, like [11], we will not be able to achieve it. Also note that
+the memory usage of the enumeration phase is not bounded by the delay, but can grow as
+enumeration progresses.
+Brodal queues. Similar to [11], our algorithms in this paper will use priority queues, in a
+specific implementation called a (functional) Brodal queue [14]. Intuitively, Brodal queues
+are priority queues which support union operations in O(1), and which are purely functional
+in the sense that operations return a queue without destroying the input queue(s). More
+precisely, a Brodal queue is a data structure which stores a set of priority-data pairs of
+the form (p : foo, d : bar) where foo is a real number and bar an arbitrary piece of data,
+supporting operations defined below. Brodal queues are purely functional and persistent, i.e.,
+for any operation applied to some input Brodal queues, we obtain as output a new Brodal
+queue Q′ , such that the input queues can still be used. Note that the structures of Q′ and of
+the input Brodal queues may be sharing locations in memory; this is in fact necessary, e.g.,
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+to guarantee constant-time bounds. However, this is done transparently, and both Q′ and
+the input Brodal queues can be used afterwards3 . Brodal queues support the following:
+Initialize, in time O(1), which produces an empty queue;
+Push, in time O(1), which adds to Q a priority-data pair;
+Find-Max, in time O(1), which either indicates that Q is empty or otherwise returns
+some pair (p : foo, d : bar) with foo being maximal among the priority-data pairs stored
+in Q (ties are broken arbitrarily);
+Pop-Max, in time O(log(|Q|)), which either indicates that Q is empty or returns two
+values: first the pair p returned by Find-Max, second a queue storing all the pairs of Q
+except p;
+Union, in time O(1), which takes as input a second Brodal queue Q′ and returns a queue
+over the elements of Q and Q′ .
+
+3
+
+Ranked Enumeration for Smooth Multivalued DNNFs
+
+In this section, we start the presentation of our technical results by giving our algorithm to
+solve the ranked enumeration problem for DNNFs under subset-monotone orders. This is
+Result 2 from the introduction, which we restate below:
+▶ Theorem 3.1. For any constant n ∈ N, we can solve the RankEnum problem on an
+input smooth multivalued DNNF circuit C on domain D and variables X with |X| =
+n and a subset-monotone (D, X)-ranking function with no preprocessing and with delay
+O(|D| × |C| + log(K + 1)), where K is the number of assignments produced so far.
+Note how the number n of variables is assumed to be constant in the result statement. This
+is for a technical reason: we will need to store partial assignments in memory, but in the
+RAM model we can only index polynomially many memory locations [24, page 3], so we must
+ensure that the total number of assignments is polynomial. The circuit itself and the domain
+can however be arbitrarily large, following the application to MSO queries over trees studied
+in Section 5: the variables of the circuit will be the variables of the MSO query (which is
+fixed because we will work in data complexity), and the size of the circuit and that of the
+domain will be linear in the size of the tree (which represents the data).
+Our algorithm can be seen as an instance of the Lawler-Murty [26, 29] procedure, that
+has been previously used to enumerate paths in DAGs in decreasing order of weight in [37].
+Interestingly, the result does not require that the input circuit is deterministic. However, it
+is less efficient than the method presented in Section 4 where determinism is exploited.
+We prove Theorem 3.1 in the rest of this section. Let us fix a smooth multivalued DNNF C
+on domain D and variables X, and a subset-monotone ranking function w : DX → R. For
+a partial assignment τ , we denote by wC (τ ) = max{w(τ × σ) | σ ∈ DX\supp(τ ) and τ × σ ∈
+rel(C)} the score of the maximal completion of τ to a satisfying assignment of C if it exists
+and wC (τ ) = ⊥ if no such completion exists. Our algorithm relies on the following folklore
+observation:
+▶ Lemma 3.2. Given a partial assignment τ , one can compute wC (τ ) in time O(|C|).
+3
+
+This is similar to how persistent linked lists can be modified by removing the head element or concatenating with a new head element. Such operations can run in constant time and return the modified
+version of the list without invalidating the original list; with both lists sharing some memory locations
+in a transparent fashion.
+
+7
+
+8
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+Algorithm 1 Algorithm for Theorem 3.1
+
+Data: Smooth multivalued DNNF C with n variables, subset-monotone ranking
+function w.
+Result: Enumeration of the satisfying assignments of C in nonincreasing order of
+scores by w.
+1 Q ← empty priority queue;
+2 Push the empty assignment [] into Q with priority wC ([]);
+3 while Q is not empty do
+4
+Pop into γ the assignment with maximum wC -score from Q;
+5
+for j ← |supp(γ)| + 1 to n do
+6
+foreach d ∈ D do
+7
+Construct αd = γ × ⟨xj : d⟩;
+8
+Compute wC (αd ) using Lemma 3.2;
+9
+end
+10
+γ ← αd0 such that wC (αd0 ) is not ⊥ and is maximal;
+11
+Push into Q all αd′ for d′ ̸= d0 where wC (αd′ ) ̸= ⊥, with priority wC (αd′ );
+12
+end
+13
+Output γ;
+14 end
+
+Proof sketch. We condition C on τ in linear time, obtaining C ′ , and then compute in a
+bottom-up manner for every gate C ′ some assignment of rel(g) of maximal score, relying on
+smoothness and decomposability. See Appendix B for more details.
+◀
+With this in place, we are ready to describe the algorithm. Notice that our definition
+of multivalued circuits implies that rel(C) can never be empty, because all gates except
+input gates have inputs, and the circuit is decomposable. We fix an arbitrary order on
+X = {x1 , . . . , xn } and, for i ∈ {1, . . . , n + 1}, we denote by X<i the set {x1 , . . . , xi−1 }
+(which is empty for i = 1). A partial assignment τ ∈ DX is called a prefix assignment if
+supp(τ ) = X<i for some i ∈ {1, . . . , n + 1}.
+The enumeration algorithm is then illustrated as Algorithm 1, which we paraphrase in
+text below. The algorithm uses a variable γ holding a prefix assignment and a priority
+queue Q containing prefix assignments. The priorities in the queue are the wC -score, i.e.,
+the priority of each prefix assignment is the score returned by wC on this assignment. We
+initialize Q to contain only the empty partial assignment (i.e., the assignment that maps
+every variable to ⊥, denoted [] in Algorithm 1): note that the wC -score of [] is not ⊥ because
+rel(C) ̸= ∅. We then do the following until the queue is empty. We pop (i.e., call Pop-Max)
+from the queue a prefix assignment (of maximal wC -score) that we assign to γ; we will
+inductively see that γ is a prefix assignment of D<i for some i ∈ {1, . . . , n + 1} and that its
+wC -score is not ⊥. We then do the following for j := i to n (i.e., potentially zero times, in
+case i = n + 1 already). For every possible choice of domain element d ∈ D, we let αd be the
+prefix assignment that extends γ by assigning xi to d, and we compute the value wC (αd )
+using Lemma 3.2. Among these values, the definition of wC ensures that one has a wC -score
+which is not ⊥, because this is true of γ. We thus pick a value d0 ∈ D such that wC (αd0 )
+is maximal (in particular non-⊥). We set γ to αd0 , and we push into Q all other prefix
+assignments αd′ for d′ ̸= d0 for which we have wC (αd′ ) ̸= ⊥. Once we have run this for all
+values of j, we have i = n + 1, hence γ is a total assignment, and we output it. We then
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+continue processing the remaining contents of the queue.
+Correctness of the algorithm. We show in Appendix B that the following invariants hold
+at the beginning and end of every while loop iteration:
+1. For every τ ∈ Q, no satisfying assignment of C compatible with τ has been outputted so
+far;
+2. For every τ, τ ′ ∈ Q, if τ ̸= τ ′ then τ ̸≃ τ ′ ;
+3. For every σ ∈ rel(C) that has not yet been outputted by the algorithm, there exists some
+i ∈ {1, . . . , n + 1} such that σ|X<i ∈ Q (in fact, the previous point then implies there is
+at most one such i);
+4. The number of elements in Q is at most n × |D| × (K + 1), where K is the number of
+assignments produced so far.
+We explain next why they imply correctness.
+▶ Claim 3.3. Algorithm 1 terminates, enumerates rel(C) without duplicates and in nonincreasing order, and runs with delay O(|D| × |C| + log(K + 1)) with K the number of
+assignments produced so far.
+Proof. We first show that the algorithm terminates. Indeed, notice that we pop a prefix
+assignment from the queue at the beginning of every while loop iteration. Let us show that,
+once a prefix assignment τ has been popped from Q, it cannot be pushed again into Q for
+the rest of the algorithm’s execution. Indeed, observe that once we pop τ from Q, we will
+first push to Q assignments that are strict extensions of τ (hence different from τ ), and then
+output a satisfying assignment τ ′ of C that is compatible with τ , after which the current
+iteration of the while loop ends. Now, by invariant (1), no partial assignment compatible
+with τ ′ can ever be added to Q, and in particular it is the case that τ cannot ever be added
+to Q. Thus the queue becomes empty and the algorithm terminates.
+Since the queue eventually becomes empty, by invariant (3), the algorithm outputs at least
+all of rel(C). The fact that there are no duplicates follows from invariant (1), using a similar
+reasoning to how we proved termination. Furthermore, it is clear that only assignments
+of rel(C) are ever outputted. Therefore the algorithm indeed enumerates exactly all of rel(C)
+with no duplicates.
+To check that assignments are enumerated in nonincreasing order, consider an iteration
+of the while loop where we output τ ∈ rel(C). Let σ ∈ rel(C) be an assignment that has not
+yet been outputted, and assume by contradiction that w(τ ) < w(σ). Consider the prefix
+assignment γ that was popped from the queue Q at the beginning of that iteration; clearly by
+construction we have wC (γ) = w(τ ). But by invariant (3), there exists a prefix assignment γ ′
+in Q of which σ is a completion, hence for this γ ′ we have wC (γ ′ ) ≥ w(σ) by definition of wC ,
+and this is strictly bigger than w(γ), contradicting the fact that γ had maximal priority.
+Last, we check that the delay between any two consecutive outputs is indeed O(|D| ×
+|C| + log(K + 1)). The O(|D| × |C|) term corresponds to the at most n × |D| applications of
+Lemma 3.2 during a for loop until we produce the next satisfying assignment (remember
+that n is constant so it is not reflected in the delay). The O(log(K + 1)) term corresponds
+to the unique pop operation performed on the priority queue during a while loop iteration.
+Indeed, by invariant (4) the queue contains less than n × |D| × (K + 1) prefix assignments
+and the complexity of a pop operation is logarithmic in this. Since n is constant we
+obtain O(log |D|+log(K +1)), and the O(log |D|) gets absorbed in the O(|D|×|C|) term. ◀
+Thus, up to showing that the invariants hold (see Appendix B), we have concluded the proof
+of Theorem 3.1.
+
+9
+
+10
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+4
+
+Ranked Enumeration for Smooth Multivalued d-DNNFs
+
+Having shown our polynomial-delay ranked enumeration algorithm for DNNF circuits,
+we move on in this section to our main technical contribution. Specifically, we present an
+algorithm for smooth multivalued DNNF circuits that are further assumed to be deterministic,
+but which achieves linear-time preprocessing and delay O(log(K + 1)), where K denotes the
+number of satisfying assignments produced so far. This proves Result 3, which we restate
+below:
+▶ Theorem 4.1. For any constant n ∈ N, we can solve the RankEnum problem on an input
+smooth multivalued d-DNNF circuit C with n variables and a subset-monotone ranking
+function, with preprocessing O(|C|) and delay O(log(K + 1)), where K is the number of
+assignments produced so far.
+Let us fix for this section the set X of variables of C (with |X| = n) and the domain D.
+The rest of this section is devoted to proving Theorem 4.1. It is structured in three
+subsections, corresponding to the three main technical difficulties to overcome. First, we
+explain in Section 4.1 the preprocessing phase of the algorithm, where in particular we
+use Brodal queues to quickly “jump” over ⊎-gates. Second, in Section 4.2, we present a
+simple algorithm, that we call the A ⊙ B ranked enumeration algorithm, which conveys in a
+self-contained fashion the idea of how we handle ×-gate during the enumeration phase of the
+main algorithm. Last, we present the enumeration phase in Section 4.3.
+
+4.1
+
+Preprocessing Phase
+
+The preprocessing phase is itself subdivided in four steps, described next.
+Preprocessing: first step. We preprocess C in O(|C|) to ensure that the ×-gates of the
+circuit always have exactly two inputs. This can easily be done as follows. Remember that
+our definition of multivalued circuits does not allow ×-gates with no inputs, so this case does
+not occur. We can then eliminate ×-gates with one input by replacing them by their single
+input. Next, we can rewrite ×-gates with more than two inputs to replace them by a tree of
+×-gates with two inputs. For simplicity, let us call C again the resulting smooth multivalued
+d-DNNF circuit in which ×-gates always have exactly two inputs.
+Preprocessing: second step. We compute, for every gate g of C the value #g := |rel(g)|.
+This can clearly be done in linear time again, by a bottom-up traversal of C and using
+decomposability, determinism and smoothness. Note that #g has value at most |D|n , which
+is polynomial (as n is a constant), so this fits into one memory cell.
+Preprocessing: third step. The third step begins by initializing for every gate g of C
+an empty Brodal queue Bg . We then populate those queues by a (linear-time) bottom-up
+traversal of the circuit, described next. This traversal will add to each queue Bg some
+priority-data pairs of the form (p : w(τ ), d : (g ′ , 1, τ )) where g ′ has a (possibly empty)
+directed path to g and τ ∈ rel(g). We will shortly explain what is the exact content of
+these queues at the end of this third preprocessing step, but we already point out one
+invariant: once we are done processing a gate g in the traversal, then Bg contains at least
+one priority-data pair of this form, i.e., it is non-empty.
+The traversal proceeds as follows:
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+If g is an input gate labeled with ⟨x : d⟩ corresponding to the singleton assignment α =
+[x 7→ d], then we push into Bg the priority-data pair corresponding to this assignment:
+(p : w(α), d : (g, 1, α)).
+If g is a ×-gate with inputs g1 and g2 then we call Find-Max on the Brodal queues Bg1
+and Bg2 of the inputs. These gates g1 and g2 have already been processed, so the queues
+Bg1 and Bg2 are non-empty, and we obtain priority-data pairs (p : w(τ1 ), d : (g1′ , 1, τ1 ))
+and (p : w(τ2 ), d : (g2′ , 1, τ2 )), where τ1 ∈ rel(g1 ) and τ2 ∈ rel(g2 ). We push into Bg the
+pair (p : w(τ1 × τ2 ), d : (g, 1, τ1 × τ2 )).
+If g is a ⊎-gate with input gates g1 , . . . , gm then we set Bg to be the union of Bg1 , . . . , Bgm ;
+recall that the union operation on two Brodal queues can be done in O(1), so that this
+union is linear in m.
+It is clear that this third preprocessing step takes time O(|C|). To describe what the queues
+contain at the end of this step, we need to define the notion of exit gate of a ⊎-gate:
+▶ Definition 4.2. For a ⊎-gate g of C, an exit gate of g is a gate g ′ which is not a ⊎-gate
+(i.e., a ×-gate or an input of the circuit) such that there is a path from g ′ to g where every
+gate except g ′ on this path is a ⊎-gate. We denote by exit(g) the set of exit gates for g.
+We can then characterize what the queues contain:
+▶ Claim 4.3. When the third preprocessing step finishes, the queues Bg are as follows.
+If g is an input gate corresponding to the singleton assignment α = [x 7→ d] then Bg
+contains only the pair (p : w(α), d : (g, 1, α)).
+If g is a ×-gate then Bg contains only one pair, which is of the form (p : w(τ ), d : (g, 1, τ ))
+where τ is some satisfying assignment of g of maximal score among rel(g).
+If g is a ⊎-gate then Bg contains exactly the following: for every exit gate g ′ of g, the
+queue Bg contains one pair of the form (p : w(τ ), d : (g ′ , 1, τ )) where τ is some satisfying
+assignment of g ′ of maximal score among rel(g ′ ).
+This implies, in particular, that for every g ∈ C the queue Bg contains a pair (p : w(τ ), d :
+(g ′ , 1, τ )) (possibly with g ′ = g) where τ is a satisfying assignment of g of maximal score
+among rel(g).
+Proof of Claim 4.3. It is routine to prove this by bottom-up induction, in particular using
+Lemma 2.2 for the case of ×-gates.
+◀
+This concludes the third preprocessing step. Intuitively, the Brodal queues computed at this
+step will allow us to jump directly to the exits of ⊎-gates, without spending time traversing
+potentially long paths of ⊎-gates. Thanks to the constant-time union operation on Brodal
+queues, this third step takes linear time, and in fact this is the only part of the proof where
+we need this bound on the union operation. More precisely, in the remainder of the algorithm,
+we will only use on priority queues Q the operations Initialize, Push and Find-Max (in O(1))
+and Pop-Max (in O(log |Q|)).
+Preprocessing: fourth step. In the fourth and last preprocessing step, we define some more
+data structures on every gate g of C.
+First, we define for every gate g a priority queue Qg . For all input gates and ⊎-gates,
+we simply set Qg := Bg , but for ×-gates we will define Qg to be new priority queues. Once
+this is done, we will only use the priority queues Qg , and can forget about the priority
+queues Bg . We construct Qg for each ×-gate g separately, in O(1) time, as follows. Letting
+g1 and g2 be the inputs to g, we call Find-Max on Bg . By Claim 4.3, we obtain a pair
+
+11
+
+12
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+(p : w(τ ), d : (g, 1, τ )) where τ is some satisfying assignment of g of maximal score among
+rel(g). We split τ into τ1 × τ2 where τi ∈ rel(gi ) for i ∈ {1, 2}, and we define the priority
+queue Qg to contain one priority-data pair, namely, (p : w(τ ), d : (1, 1, τ1 , τ2 )).
+Second, we allocate for every gate g a table Tg of size #g (indexed starting from 1),
+that will later hold satisfying assignments of g in nonincreasing order of scores, stored into
+contiguous memory cells starting at the beginning of Tg . We do not bother initializing these
+tables, but we initialize integers ig to 0, that will store the current number of assignments
+stored in Tg .
+Last, we also initialize to 0 a bidimensional bit table Rg for every ×-gate g, of size #g1 ×#g2
+with g1 , g2 the two inputs of g. This can be done in O(1) with the technique of lazy
+initialization, see e.g., [24, Section 2.5]. The role of these tables will be explained later.
+This concludes the description of the preprocessing phase of our algorithm. In what
+follows, we will rely on the priority queues Qg , the tables Tg , the integers ig storing their
+size, and the tables Rg , The following should then be clear:
+▶ Claim 4.4. Once we finish the fourth preprocessing step (concluding the preprocessing), all
+integers ig are 0, all tables Tg and Rg are empty, and the queues Qg contain the following.
+If g is an input gate corresponding to the singleton assignment α = [x 7→ d], then Qg
+contains only the pair (p : w(α), d : (g, 1, α)).
+If g is a ×-gate with inputs g1 , g2 , then Qg contains only one priority-data pair which is
+of the form (p : w(τ1 × τ2 ), d : (1, 1, τ1 , τ2 )), where τ1 × τ2 is some satisfying assignment
+of g of maximal score among rel(g).
+If g is a ⊎-gate, then Qg contains, for every exit gate g ′ of g, one pair of the form
+(p : w(τ ), d : (g ′ , 1, τ )) where τ is some satisfying assignment of g ′ of maximal score
+among rel(g ′ ).
+Again, this in particular implies that each Qg stores a satisfying assignment of g of maximal
+score (but the way in which it is represented depends on the type of g).
+
+4.2
+
+A ⊙ B Ranked Enumeration Algorithm
+
+Having described the preprocessing phase, we present in this section a component of the
+enumeration phase of our algorithm, called the A ⊙ B ranked enumeration algorithm. This
+simple algorithm will be used at every ×-gate g during the enumeration phase to enumerate
+all ways to combine the assignments of the two inputs of g.
+Let ⊙ : R × R → R be an operation which is computable in O(1) and such that, for
+all a ≤ a′ and b ≤ b′ we have a ⊙ b ≤ a′ ⊙ b′ (this is similar to subset-monotonicity, and is in
+fact equivalent; cf. Lemma A.1 in the appendix). We explain in this section how, given as
+input two tables (indexed starting from 1) A, B of reals of size n1 , n2 sorted in nonincreasing
+order, we can enumerate the set of integer pairs {(i, j) | (i, j) ∈ {1, . . . , n1 } × {1, . . . , n2 }}, in
+nonincreasing order of the score A[i] ⊙ B[j], with O(1) preprocessing and a delay O(log K)
+where K is the number of pairs outputted so far.
+Intuitively, this will be applied at every ×-gate g, with [n1 ] (resp., [n2 ]) representing the
+satisfying valuations of the first (resp., second) input of g sorted in a nonincreasing order,
+and A[l] (resp., B[l]) representing the score of those valuations according to the ranking
+function.
+The algorithm is shown in Algorithm 2, but we also paraphrase it in text with more
+explanations. We initialize a two-dimensional bit table R of size n1 × n2 to contain only
+zeroes (again using lazy initialization [24, Section 2.5]), whose role will be to remember
+which pairs have been seen so far, and a priority queue Q containing only the pair (p :
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+Algorithm 2 Algorithm for A ⊙ B ranked enumeration
+
+Data: Two arrays A, B of real numbers of size n1 , n2 (indexed from 1), sorted in
+nonincreasing order; An operation ⊙ as described in the main text.
+Result: An enumeration of the pairs {(i, j) | (i, j) ∈ {1, . . . , n1 } × {1, . . . , n2 }} in
+nonincreasing order of the score A[i] ⊙ B[j]
+1 R ← bidimensional array of size n1 × n2 lazily initialized to 0;
+2 Q ← empty priority queue;
+3 Push (1, 1) into Q with priority A[1] ⊙ B[1];
+4 R[1, 1] ← true;
+5 while Q is not empty do
+6
+Pop into (i, j) the pair with maximal priority from Q;
+7
+Output (i, j);
+8
+for (p, q) ∈ {(i + 1, j), (i, j + 1)} do
+9
+if p ≤ n1 and q ≤ n2 and R[p][q] = 0 then
+10
+Push (p, q) into Q with priority A[p] ⊙ B[q];
+11
+R[p][q] ← true;
+12
+end
+13
+end
+14 end
+
+A[1] ⊙ B[1], d : (1, 1)); we set R[1, 1] to true because the pair (1, 1) has been seen. Then,
+while the queue is not empty, we do the following. We pop (call Pop-Max) from Q, obtaining
+a priority-data pair of the form (p : A[i] ⊙ B[j], d : (i, j)). We output the pair (i, j). Then,
+for each (p, q) ∈ {(i + 1, j), (i, j + 1)} that is in the [n1 ] × [n2 ] grid, if the pair (p, q) has not
+been seen before, then we push into Q the pair (p : A[p] ⊙ B[q], d : (p, q)) and mark (p, q)
+as seen in R. We show the following, with a full proof in Appendix C.1.
+▶ Claim 4.5. This A ⊙ B ranked enumeration algorithm is correct and runs with the stated
+complexity.
+Proof sketch. The proof is simple and hinges on the following two invariants:
+1. For any pair (i, j) not enumerated so far, there exists a pair (i′ , j ′ ) (possibly (i, j) = (i′ , j ′ ))
+such that (i′ , j ′ ) is in Q, and a simple path in the [n1 ] × [n2 ] grid from (i′ , j ′ ) to (i, j)
+with nondecreasing first and second coordinates such that none of the pairs in that path
+have been outputted yet.
+2. The queue contains at most K + 1 pairs for K the number of pairs outputted so far. ◀
+
+4.3
+
+Enumeration Phase
+
+We last move on to the enumeration phase. We first give a high-level description of how the
+enumeration phase works, before presenting the details.
+The operation Get(g, j). We will define a recursive operation Get, running in complexity O(log(K + 1)), that applies to a gate g and integer 1 ≤ j ≤ ig + 1 and does the following.
+If j ≤ ig then Get(g, j) simply returns the satisfying assignment of g that is stored in Tg [j]
+(i.e., this assignment has already been computed). Otherwise, if j = ig + 1, then Get(g, j)
+finds the next assignment to be enumerated, inserts it into Tg , and returns that assignment.
+Note that, in this case, calling Get(g, j) modifies the memory for g and some other gates g ′ .
+
+13
+
+14
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+Specifically, it modifies the tables Tg′ and Rg′ , the queues Qg′ , and the integers ig′ for various
+gates g ′ having a directed path to g (i.e., including g ′ = g).
+When we are not executing an operation Get, the memory will satisfy the following
+invariants, for every g of C:
+The table Tg contains assignments τ ∈ rel(g), ordered by nonincreasing score and with no
+duplicates; and ig is the current size of Tg ;
+For any assignment τ ∈ rel(g) that does not occur in Tg , it is no larger than the last
+assignment in Tg , i.e., we have w(τ ) ≤ w(Tg [ig ]).
+The queues Qg will also satisfy some invariants, which will be presented later.
+The tables Rg for the ×-gates record whether we have already seen pairs of satisfying
+assignments of the two children, similarly to how this is done in the A ⊙ B algorithm.
+The tables Tg store the assignments in the order in which we find them, which is compatible
+with the ranking function. This allows us, in particular, to obtain in constant time the j-th
+satisfying assignment of rel(g) if it has already been computed, i.e., if j ≤ ig . The reason
+why we keep the assignments in the tables Tg is because we may reach the gate g via many
+different paths throughout the enumeration, and these paths may be at many different stages
+of the enumeration on g.
+At the top level, if we can implement Get while satisfying the invariants above, then the
+enumeration phase of the algorithm is simple to describe: for j ranging from 1 to #r, we
+output Get(r, j), where r is the output gate of C.
+Implementing Get. We first explain the intended semantics of data values in the queues Qb :
+If g is a ⊎-gate then Qb will always contain pairs of the form (p : w(τ ), d : (g ′ , j, τ ))
+where g ′ ∈ exit(g) and j ∈ {1, . . . , ig′ + 1} and τ ∈ rel(g ′ ), and the idea is that at the end
+of the enumeration τ will be stored at position j in Tg′ .
+If g is a ×-gate, letting g1′ and g2′ be the input gates, then Qb will always contain pairs
+of the form (p : w(τ1 × τ2 ), d : (j1 , j2 , τ1 , τ2 )) with τi ∈ rel(gi ) and at the end of the
+enumeration τi will be at position ji in Tgi with ji ∈ {1, . . . , igi′ + 1} for all i ∈ {1, 2}.
+If g is an input gate, then Qb initially contains the only assignment captured by g,
+becomes empty the first time we call Get(g, 1), and remains empty thereafter.
+The implementation of Get is given in Algorithm 3. Intuitively, the algorithm for ⊎-gates
+simply consists of interleaving the maximal assignments of its exit gates, similarly to how
+one builds a sorted list for the union of two or more sorted lists. Here, determinism ensures
+that we do not get duplicates. The algorithm for ×-gates proceeds similarly to the A ⊙ B
+algorithm, as explained in the previous section.
+This concludes the presentation of the function Get, and with it that of the enumeration
+phase of the algorithm. The discussion of the delay bound is deferred to Appendix C.2.
+
+5
+
+Application to Monadic Second-Order Queries
+
+Having presented our results on ranked enumeration for smooth multivalued DNNFs and
+d-DNNFs, we present their consequences in this section for the problem of ranked enumeration
+of MSO query answers on trees. We first present some preliminaries on trees and MSO,
+formally define the evaluation problem, and explain how to reduce it to our results on circuits.
+Trees and MSO on trees. We fix a finite set Λ of tree labels. A Λ-tree is then a tree T
+whose nodes carry a label from Λ, and which is rooted, ordered, binary, and full, i.e., every
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+Algorithm 3 Implementation of Get(g, j) for the enumeration phase
+
+Data: The tables Tg , Rg , queues Qg , integers #g, ig , ranking function w, a gate g,
+and integer j ∈ {1, . . . ig + 1}.
+Result: The j-th satisfying assignment of g.
+1 if j ≤ ig then return Tg [j] ;
+// From now on, we have j = ig + 1
+2 if g is an input gate then
+3
+(p : δ, d : (g, 1, τ ′ )) ← Pop from Qj ;
+4
+τ ← τ ′;
+5 end
+6 else if g is a ⊎-gate then
+7
+(p : δ, d : (g ′ , j ′ , τ ′ )) ← Pop from Qj ;
+8
+τ ← τ ′;
+9
+if j ′ + 1 ≤ #g ′ then
+10
+τ ′′ ← Get(g ′ , j ′ + 1);
+11
+Push into Qg the priority-data pair (p : w(τ ′′ ), d : (g ′ , j ′ + 1, τ ′′ ));
+12
+end
+13 end
+14 else if g is a × gate then
+15
+(p : δ, d : (j1 , j2 , τ1 , τ2 )) ← Pop from Qj ;
+16
+τ ← τ1 × τ2 ;
+17
+for (p, q) ∈ {(j1 + 1, j2 ), (j1 , j2 + 1)} do
+18
+if p ≤ #g1 and q ≤ #g2 and Rg [p][q] = false then
+19
+τ1′ ← Get(g1 , p);
+20
+τ2′ ← Get(g2 , q);
+21
+τ ′ ← τ1′ × τ2′ ;
+22
+Push into Qg the priority-data pair (p : w(τ ′ ), d : (p, q, τ ′ ));
+23
+Rg [p][q] ← true;
+24
+end
+25
+end
+26 end
+27 Tg [ig + 1] ← τ ;
+28 ig ← ig + 1;
+29 return τ
+
+15
+
+16
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+node has either no children (a leaf ) or exactly one left child and one right child (an internal
+node). We often abuse notation and write T to refer to its set of nodes.
+We consider monadic second-order logic (MSO) on trees, which extends first-order logic
+with quantification over sets. The signature of MSO on Λ-trees allows us to refer to the left
+child and right child relationships along with unary predicates referring to the node labels;
+and it can express, e.g., the set of descendants of a node. We only consider MSO queries
+where the free variables are first-order. We omit the precise semantics of MSO; see, e.g., [27].
+Fixing an MSO query Φ(x1 , . . . , xn ) on Λ-trees, given a Λ-tree T , the answers of Φ on T
+are the assignments α on variables X = {x1 , . . . , xn } and domain T such that Φ(α) holds
+on T in the usual sense. It is known that, for any such query Φ, given T and an assignment α
+from X to T , we can check whether Φ(α(X)) holds in linear time. What is more, given T , we
+can enumerate the answers of Φ on T with linear preprocessing and constant delay [6, 25, 2].
+We now define ranked enumeration. For a tree T and variables X = {x1 , . . . , xn }, a (T, X)ranking function is simply a ranking function as in Section 2, whose domain is the set of nodes
+of T . We still assume that ranking functions are subset-monotone. The ranked enumeration
+problem for a fixed MSO query Φ with variables X, also denoted RankEnum, takes an input
+a tree T and a subset-monotone (T, X)-ranking function w, and must enumerate all answers
+of Φ on T , without duplicates, in nonincreasing order of scores (with ties broken arbitrarily).
+
+Ranked enumeration for MSO. We are now ready to restate Result 1 from the introduction:
+▶ Theorem 5.1. For any fixed tree signature Λ and MSO query Φ on variables X on Λtrees, given a Λ-tree T and a subset-monotone (T, X)-ranking function w, we can solve the
+RankEnum problem for Φ on T and w with preprocessing time O(|T |) and delay O(log(K + 1))
+where K is the number of answers produced so far.
+Recall that, as the total number of answers is at most |T ||X| and |X| is constant, then this
+implies a delay bound of O(log |T |). The result is simply shown by constructing a smooth
+multivalued d-DNNF representing the query answers. This can be done in linear time with
+existing techniques (we provide a self-contained proof in Appendix D):
+▶ Proposition 5.2 ([2, 4]). For any fixed tree signature Λ and MSO query Φ on variables
+X on Λ-trees, given a Λ-tree T , we can check in time O(|T |) if Φ has some answers on T ,
+and if yes we can build in time O(|T |) a smooth multivalued d-DNNF C on domain T and
+variables X such that rel(C) is precisely the set of answers of Φ on T .
+Note that we exclude the case where Φ has no answer on T , because our definition of
+multivalued circuits does not allow them to capture an empty set of assignments; of course
+we can do this check in the preprocessing, and if there are no answers then enumeration is
+trivial.
+These results are intuitively shown by translating the MSO query to a tree automaton, and
+then computing a provenance circuit of this automaton by a kind of product construction [5].
+The resulting circuit is a smooth multivalued DNNF, and is additionally a d-DNNF if
+the automaton is deterministic. We can then show Theorem 5.1 simply by performing the
+compilation (Proposition 5.2) as part of the preprocessing, and then invoking the enumeration
+algorithm of Section 4 (Theorem 4.1). Notice that we could also use the algorithm of Section 3
+(Theorem 3.1), in particular if it is easier to obtain a nondeterministic tree automaton for
+the query, as its provenance circuit would then be a non-deterministic DNNF [4].
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+6
+
+Conclusion
+
+We have studied the problem of ranked enumeration for tractable circuit classes from
+knowledge compilation, namely, DNNFs and d-DNNFs, in the setting of multivalued circuits
+so as to apply these results to ranked enumeration for MSO query answers on trees. We have
+shown that the latter task can be solved with linear-time preprocessing and delay logarithmic
+in the number of answers produced so far, in particular logarithmic delay in the input tree
+in data complexity. This result on trees is the analogue of a previous result on words [11],
+achieving the same bounds but for a different notion of ranking functions.
+We leave several questions open for future work. For instance, our efficient algorithms
+always assume that the input circuits are smooth: although this can be ensured “for free”
+in the setting of MSO on trees, it is generally quadratic to enforce on an arbitrary input
+circuit [34]. It may be possible to perform enumeration directly on non-smooth circuits, or
+on implicitly smoothed circuits, e.g., with special gates as in [2]. It would also be natural
+to study this problem in combined complexity, or for free second-order variables, though
+our algorithms cannot work on the RAM model if we need to store a superpolynomial
+number of assignments in memory. Last, it may be possible to extend our algorithms to more
+general ranking functions than the one we study, for instance by leveraging the framework
+of MSO cost functions used in [11], or using weighted logics [22], or possibly replacing
+subset-monotonicity by a weaker guarantee.
+Last, it would be interesting to study whether our results can extend to the support of
+updates, e.g., reweighting updates to the ranking functions, or updates on the underlying
+circuits or (for MSO queries) on the tree, as in [28] or [4]. However, this is more difficult
+than the case of updates for non-ranked enumeration, because our algorithms use larger
+intermediate structures which are more challenging to maintain.
+
+References
+1
+
+Alfred V. Aho, John E. Hopcroft, and Jeffrey D. Ullman. The design and analysis of computer
+algorithms. Addison-Wesley, 1974.
+
+2
+
+Antoine Amarilli, Pierre Bourhis, Louis Jachiet, and Stefan Mengel. A circuit-based approach
+to efficient enumeration. In ICALP, 2017. doi:10.4230/LIPIcs.ICALP.2017.111.
+
+3
+
+Antoine Amarilli, Pierre Bourhis, Stefan Mengel, and Matthias Niewerth. Constant-delay
+enumeration for nondeterministic document spanners. In ICDT, 2019. doi:10.4230/LIPIcs.
+ICDT.2019.22.
+
+4
+
+Antoine Amarilli, Pierre Bourhis, Stefan Mengel, and Matthias Niewerth. Enumeration
+on trees with tractable combined complexity and efficient updates. In PODS, 2019. doi:
+10.1145/3294052.3319702.
+
+5
+
+Antoine Amarilli, Pierre Bourhis, and Pierre Senellart. Provenance circuits for trees and
+treelike instances. In ICALP, 2015. doi:10.1007/978-3-662-47666-6_5.
+
+6
+
+Guillaume Bagan. MSO queries on tree decomposable structures are computable with linear
+delay. In CSL, 2006. doi:10.1007/11874683_11.
+
+7
+
+Guillaume Bagan, Arnaud Durand, and Étienne Grandjean. On acyclic conjunctive queries
+and constant delay enumeration. In CSL, 2007. doi:10.1007/978-3-540-74915-8_18.
+
+8
+
+Nurzhan Bakibayev, Tomáš Kociskỳ, Dan Olteanu, and Jakub Závodnỳ. Aggregation and
+ordering in factorised databases. PVLDB, 6(14), 2013.
+
+9
+
+Christoph Berkholz, Jens Keppeler, and Nicole Schweikardt. Answering UCQs under updates
+and in the presence of integrity constraints. In ICDT, 2018. doi:10.4230/LIPIcs.ICDT.2018.
+8.
+
+17
+
+18
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+10
+
+11
+12
+13
+14
+15
+16
+
+17
+
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+
+Pierre Bourhis, Laurence Duchien, Jérémie Dusart, Emmanuel Lonca, Pierre Marquis, and
+Clément Quinton. Pseudo polynomial-time top-k algorithms for d-dnnf circuits. CoRR, 2022.
+URL: https://arxiv.org/abs/2202.05938.
+Pierre Bourhis, Alejandro Grez, Louis Jachiet, and Cristian Riveros. Ranked enumeration of
+MSO logic on words. In ICDT, 2021.
+Karl Bringmann, Nofar Carmeli, and Stefan Mengel. Tight fine-grained bounds for direct
+access on join queries. In PODS, 2022.
+Karl Bringmann, Nofar Carmeli, and Stefan Mengel. Tight fine-grained bounds for direct
+access on join queries. CoRR, abs/2201.02401, 2022.
+Gerth Stølting Brodal and Chris Okasaki. Optimal purely functional priority queues. Journal
+of Functional Programming, 6(6), 1996.
+Nofar Carmeli and Markus Kröll. On the enumeration complexity of unions of conjunctive
+queries. TODS, 46(2), 2021. doi:10.1145/3450263.
+Nofar Carmeli, Nikolaos Tziavelis, Wolfgang Gatterbauer, Benny Kimelfeld, and Mirek Riedewald. Tractable orders for direct access to ranked answers of conjunctive queries. TODS, 48(1),
+2023.
+H. Comon, M. Dauchet, R. Gilleron, C. Löding, F. Jacquemard, D. Lugiez, S. Tison, and
+M. Tommasi. Tree automata: Techniques and applications, 2007. URL: http://tata.gforge.
+inria.fr/.
+Adnan Darwiche and Pierre Marquis. A knowledge compilation map. Journal of Artificial
+Intelligence Research, 17, 2002.
+Shaleen Deep, Xiao Hu, and Paraschos Koutris. Ranked enumeration of join queries with
+projections. arXiv preprint arXiv:2201.05566, 2022.
+Shaleen Deep and Paraschos Koutris. Ranked enumeration of conjunctive query results. arXiv
+preprint arXiv:1902.02698, 2019.
+Johannes Doleschal, Benny Kimelfeld, Wim Martens, and Liat Peterfreund. Weight annotation
+in information extraction. Logical Methods in Computer Science, 18, 2022.
+Manfred Droste and Paul Gastin. Weighted automata and weighted logics. In ICALP. Springer,
+2005.
+Arnaud Durand and Étienne Grandjean. First-order queries on structures of bounded degree
+are computable with constant delay. TOCL, 8(4), 2007. doi:10.1145/1276920.1276923.
+Étienne Grandjean and Louis Jachiet. Which arithmetic operations can be performed in
+constant time in the RAM model with addition? arXiv preprint arXiv:2206.13851, 2022.
+Wojciech Kazana and Luc Segoufin. Enumeration of monadic second-order queries on trees.
+TOCL, 14(4), 2013. doi:10.1145/2528928.
+Eugene L Lawler. A procedure for computing the k best solutions to discrete optimization
+problems and its application to the shortest path problem. Management science, 18(7), 1972.
+Leonid Libkin. Elements of finite model theory. Springer, 2004.
+Katja Losemann and Wim Martens. MSO queries on trees: Enumerating answers under
+updates. In CSL–LICS, 2014. doi:10.1145/2603088.2603137.
+Katta G Murty. An algorithm for ranking all the assignments in order of increasing cost.
+Operations research, 16(3), 1968.
+Dan Olteanu and Jakub Závodnỳ. Size bounds for factorised representations of query results.
+TODS, 40(1), 2015.
+Nicole Schweikardt, Luc Segoufin, and Alexandre Vigny. Enumeration for FO queries over
+nowhere dense graphs. JACM, 69(3), 2022. doi:10.1145/3517035.
+Luc Segoufin. A glimpse on constant delay enumeration (invited talk). In STACS, 2014. URL:
+https://hal.inria.fr/hal-01070893/document.
+Luc Segoufin and Alexandre Vigny. Constant delay enumeration for FO queries over databases
+with local bounded expansion. In ICDT, 2017. doi:10.4230/LIPIcs.ICDT.2017.20.
+Andy Shih, Guy Van den Broeck, Paul Beame, and Antoine Amarilli. Smoothing structured
+decomposable circuits. In NeurIPS, 2019.
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+35
+36
+
+37
+38
+
+James W. Thatcher and Jesse B. Wright. Generalized finite automata theory with an application
+to a decision problem of second-order logic. Math. Systems Theory, 2(1), 1968.
+Nikolaos Tziavelis, Deepak Ajwani, Wolfgang Gatterbauer, Mirek Riedewald, and Xiaofeng
+Yang. Optimal algorithms for ranked enumeration of answers to full conjunctive queries.
+PVLDB, 13(9), 2020.
+Nikolaos Tziavelis, Wolfgang Gatterbauer, and Mirek Riedewald. Any-k algorithms for
+enumerating ranked answers to conjunctive queries. arXiv preprint arXiv:2205.05649, 2022.
+Kunihiro Wasa. Enumeration of enumeration algorithms. CoRR, 2016. URL: https://arxiv.
+org/abs/1605.05102.
+
+19
+
+20
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+A
+
+Proofs for Section 2 (Preliminaries)
+
+▶ Lemma 2.2. Let R ⊆ DY and S ⊆ DZ with Y ∩ Z = ∅, and let w : DY ∪Z → R be
+subset-monotone. If τ is a maximal element of R and σ is a maximal element of S with
+respect to w, then τ × σ is a maximal element of R ∧ S with respect to w.
+Lemma 2.2 is a direct consequence of the following lemma:
+▶ Lemma A.1. A (D, X)-ranking function w is subset-monotone if and only if the following
+holds: for every partial assignments τ1 , τ2 and σ1 , σ2 , if τi is disjoint from σi for each
+i ∈ {1, 2} and w(τ1 ) ≤ w(τ2 ) and w(σ1 ) ≤ w(σ2 ), then we have w(τ1 × σ1 ) ≤ w(τ2 × σ2 ).
+Proof. The right to left implication is obvious as we can apply the property with σ1 = σ2
+to recover the definition of subset-monotone. For the other way around, assume w to be
+subset-monotone and let τ1 , τ2 , σ1 , σ2 be partial assignments as in the statement. By subsetmonotonicity, first by applying the property with σ = σ1 and then with σ = τ2 , and using
+transitivity, we have w(τ1 × σ1 ) ≤ w(τ2 × σ1 ) ≤ w(τ2 × σ2 ).
+◀
+We point out here that the converse of Lemma 2.2 is not necessarily true, i.e., it
+is not always the case that every maximal assignment τ of a subset-monotone ranking
+function w : DY ∪Z → R with Y ∩ Z = ∅ can be decomposed as τ = τ1 × τ2 with τ1 some
+maximal assignment of DY and τ2 some maximal assignment of DZ . We show an example
+of this phenomenon below.
+▶ Example A.2. Take D = {a}, Y = {y}, Z = {z} with y ̸= z, and consider the ranking
+function w : D{y,z} → R defined by
+
+
+0
+if σ(y) = σ(z) = ⊥
+
+
+
+50
+if σ(y) = ⊥ and σ(z) = a
+.
+(1)
+w(σ) =
+
+100 if σ(y) = a and σ(z) = ⊥
+
+
+
+
+100 if σ(y) = a and σ(z) = a
+The reader is invited to check that w is subset-monotone but does not satisfy the property
+mentioned above (take τ = [y → a, z → ⊥]).
+
+B
+
+Proofs for Section 3 (Ranked Enumeration for Smooth Multivalued
+DNNFs)
+
+▶ Lemma 3.2. Given a partial assignment τ , one can compute wC (τ ) in time O(|C|).
+Proof. Let X be the variables of C.
+It is enough to show that we can compute, given a smooth multivalued DNNF C ′ and
+monotone ranking function w′ , some σ ′ ∈ rel(C ′ ) that maximizes w′ (σ ′ ), in O(|C ′ |). Indeed,
+if this is the case we can first compute the conditioning4 C ′ of C on τ in time O(|C ′ |):
+specifically, C ′ is a multivalued circuit on domain D and variables X \ supp(τ ) such that,
+for σ ′ ∈ DX\supp(τ ) we have that σ ′ ∈ rel(C ′ ) iff τ × σ ′ ∈ rel(C). Then, letting w′ be the
+ranking function on DX\supp(τ ) defined by w′ (σ ′ ) := w(σ ′ × τ ) (which is subset-monotone),
+
+4
+
+See [18, Definition 5.4] for the definition of conditioning on Boolean circuits, which easily adapts to
+multivalued circuits.
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+find one such σ ′ ∈ rel(C ′ ) in time O(|C|), and then return w(σ ′ × τ ). This is correct thanks
+to subset-monotonicity of w, more precisely, by Lemma 2.2.
+Now the algorithm to do this proceeds by bottom-up induction as follows: for each gate
+v of C ′ , we compute σv ∈ rel(v) such that w′ (σv ) = max{w′ (σ) | σ ∈ rel(v)}. If v is an
+input then rel(v) is a singleton assignment, and we let σv be this assignment. Now, if v is a
+×-gate with inputs v1 , . . . , vk , we let σv = σv1 × · · · × σvk . By Lemma 2.2, σv is maximal
+for rel(v) if each σvi is maximal for rel(vi ) which is the case by induction. Finally, if v is a
+∪-gate with input v1 , . . . , vk , we define σv = arg maxki=1 w′ (σvi ), which is clearly maximal in
+Sk
+rel(v) = i=1 rel(vi ) if σvi is maximal in rel(vi ) for each i because v is smooth, which is the
+case by induction.
+◀
+▶ Claim B.1. Invariants (1–4) hold.
+Proof. These invariants clearly hold at the beginning of the first while loop iteration because
+then Q contains only the empty assignment.
+Assuming that the invariants hold at the beginning of some while loop iteration when Q
+is not empty, let us show they still hold at the end of that iteration. Write Q the queue at
+the beginning of that iteration, αi−1 ∈ D<i the prefix assignment that is popped from the
+queue and initially assigned to γ and, for j ∈ {i, . . . , n}, write αj the value of γ after the
+for loop for this value of j, with αj = αdj−1
+(= αj−1 × ⟨xj : dj ⟩). Define also Di′ = {d′ ∈ D |
+j
+i−1
+d′ ̸= di and wC (αd′ ) ̸= ⊥}. Letting Q′ be the queue after this while loop iteration, observe
+Sn
+that Q′ = (Q \ {αi−1 }) ∪ i=1 {αdi−1
+| d′ ∈ Di }. We check that the invariants hold for Q′ .
+′
+We first check invariant (1): let τ ∈ Q′ . There are two cases. First, if τ ∈ Q\{αi−1 }, then,
+by induction hypothesis using invariant (1), no satisfying assignment of C compatible with τ
+had been outputted before αn . Now, τ is an extension of αi−1 and αi−1 is not compatible
+with τ by induction hypothesis of invariant (2) on Q. Therefore αn cannot be compatible
+with τ either. Second, if τ is one of the αdi−1
+then by construction it is not compatible
+′
+with the assignment αn that we output at this iteration. Moreover since τ is an extension
+of αi−1 , by induction hypothesis with invariant (2) on Q again we cannot have outputted an
+assignment compatible with τ before this iteration. Thus, in both cases, (1) holds for Q′ .
+Invariant (2) is easy to check, again because every τ of the form αdi−1
+is an extension
+′
+of αi−1 and αi−1 is incompatible with every τ ∈ Q \ {αi−1 } by induction hypothesis.
+To check invariant (3), consider σ ∈ rel(C). By induction hypothesis with the same
+invariant, there is some i ∈ {1, . . . , n + 1} such that σ|X<i ∈ Q. So if σ|X<i is not αi−1 then
+the claim is immediate. Otherwise, we can see that we either produce σ or add to Q′ some
+assignment that extends αi−1 and is compatible with σ.
+Finally, invariant (4) is also trivial to show by applying induction hypothesis to Q and
+Sn
+observing that i=1 {αdi−1
+| d′ ∈ Di } has at most n × |D| elements.
+◀
+′
+
+C
+
+Proofs for Section 4 (Ranked Enumeration for Smooth Multivalued
+d-DNNFs)
+
+C.1
+
+Proof of Claim 4.5
+
+▶ Claim 4.5. This A ⊙ B ranked enumeration algorithm is correct and runs with the stated
+complexity.
+Proof. We claim that the following invariants hold at the beginning and end of every while
+loop iteration. To simplify notation, when we talk of the ⊙-score of a pair (i, j) ∈ [n1 ] × [n2 ]
+we mean the score A[i] ⊙ B[j].
+
+21
+
+22
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+1. For any pair (i, j) not enumerated so far, there exists a pair (i′ , j ′ ) (possibly (i, j) = (i′ , j ′ ))
+such that (i′ , j ′ ) is in Q, and a simple path in the [n1 ] × [n2 ] grid from (i′ , j ′ ) to (i, j)
+with nondecreasing first and second coordinates5 such that none of the pairs in that path
+have been outputted yet.
+2. The queue contains at most K + 1 pairs where K is the number of pairs outputted so far.
+Before proving that these invariants hold, let us argue that they imply the claim. It is clear
+that the algorithm terminates thanks to the array R: once a pair is added to the queue
+its R-value is set to true (and never set to false again), so it cannot be put back into Q
+anymore, and so the queue eventually becomes empty.
+We then show that the algorithm enumerates all of [n1 ] × [n2 ]: indeed, assume by
+contradiction that the algorithm terminates and that some pair (i, j) has not been outputted.
+The queue is empty, but invariant (1) implies that there is still an element (i′ , j ′ ) in the
+queue, a contradiction. It is also clear by construction that the algorithm only enumerates
+pairs of [n1 ] × [n2 ]. It is clear that it does not enumerate the same pair twice thanks to
+the table R: we only add each pair at most once to the queue, hence it will be popped and
+enumerated at most once. The claim for the delay is also clear thanks to invariant (2).
+Last, we show that the pairs are enumerated in nonincreasing order of ⊙-score. Assume by
+way of contradiction that pair (i1 , j1 ) is enumerated before pair (i2 , j2 ) and that A[i1 ]⊙B[j1 ] <
+A[i2 ] ⊙ B[j2 ]. Now, consider the beginning of the while-loop iteration where we are about
+to pop (i1 , j1 ) from Q. Since (i2 , j2 ) has not been enumerated yet, by invariant (1) there
+exists (i′′ , j ′′ ) in Q with ⊙-score at least that of (i2 , j2 ) (by monotonicity of ⊙ along the
+path); this contradicts the fact that (i1 , j1 ) has maximal priority when we pop it from Q.
+We now prove the invariants. They are true before the first while loop iteration: indeed,
+nothing has been outputted yet so invariant (2) holds. Further, the queue only contains the
+pair (1, 1), and the subset-monotonicity-like property that we assumed on the function ⊙
+implies that, for any pair (i, j) of the grid [n1 ] × [n2 ], the path (1, 1), . . . , (1, j), (2, j), . . . , (i, j)
+is a nondecreasing path from (1, 1) to (i, j) satisfying the invariant.
+Assume that the invariants are true at the beginning of some while loop iteration and the
+queue is not empty, and let us show that they still hold at the end of that iteration. Call Q
+the state of the queue before that iteration, (i, j) the pair that is popped, and Q′ the state
+of the queue afterwards. Invariant (2) is clear by induction hypothesis: we popped a pair
+and added at most two during that iteration.
+Now for invariant (1), assume by contradiction that there exists a pair (i1 , j1 ) which
+has not been enumerated after the end of that iteration and which does not satisfy the
+invariant. In particular, we have not enumerated (i1 , j1 ) before that iteration, so applying
+the induction hypothesis we obtain a pair (i′ , j ′ ) (possibly (i1 , j1 ) = (i′ , j ′ )) such that (i′ , j ′ )
+is in Q and a simple path in the [n1 ] × [n2 ] grid from (i′ , j ′ ) to (i1 , j1 ) with nondecreasing
+first and second coordinates such that none of the pairs in that path have been outputted
+before that iteration. If (i, j) is not one of the pairs of that path then we are done because
+this path still satisfies the conditions at the end of the iteration. Otherwise, consider the
+pair (u, v) after (i, j) in that path. Then (u, v) is either to the right of (i, j) or above (i, j)
+because the path has nondecreasing first and second coordinates. Hence, either (u, v) is
+already in Q (and therefore will also be in Q′ ), or it is not in Q and has been pushed into Q′
+when extracting (i, j). So the path starting at (u, v) is a valid witnessing path.
+This establishes that the invariants hold and concludes the proof of Claim 4.5.
+◀
+5
+
+More precisely, if we see (1, 1) as being at the bottom left of the grid, then the path always goes either
+up or right.
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+C.2
+
+Correctness of the Enumeration Phase (Section 4.3)
+
+The fact that algorithm correctly enumerates rel(C) in nonincreasing order of scores and
+without duplicates follows from the invariants and observations that we have already hinted
+at during the presentation of the algorithm (we do not give the full details of the proof).
+Thus, what remains to be shown is the O(log K) bound on the delay.
+Observe that the delay is simply the total time it takes for a call of the operation Get
+on the output gate r of C to finish; call such a call a top-level call. Now, during a top-level
+call, notice that for every gate g ′ , the queue Qg′ grows by at most one element, just like in
+the A ⊕ B algorithm: this is because, thanks to decomposability, the “trace” of the algorithm
+is a tree, hence Get is called at most once on g ′ during any top-level call. Therefore, after K
+assignments have been outputted, each queue has size at most K + 1.
+Moreover thanks to the way we “jump” ⊎-gates by directly going to their exit nodes and
+thanks to decomposability, the total number of recursive calls to Get caused by a top-level
+call is linear in the number n of variables, which is constant. The bound follows, since
+during a call of Get(g) for some gate g, not counting the time for the recursive calls of Get on
+descendants of g, we do a constant amount of computation plus exactly one call to Pop-Max
+on Qg , which is of logarithmic complexity.
+
+D
+
+Self-Contained Proof of Proposition 5.2
+
+In this appendix, we now explain how to prove Proposition 5.2 with the circuit definitions of
+the present paper. We re-state that this self-contained proof is provided only for convenience,
+and that it features no conceptual contributions relative to existing results [2, 4].
+Changing the MSO query. Given the tree alphabet Λ used in the MSO query, and letting
+X be the set of variables, we work with an extended alphabet Γ := Λ × 2X . We say that
+a Γ-tree T is well-formed if, for each x ∈ X, there is precisely one tree node n of T such
+that, writing (λ, s) the label of n, we have x ∈ s. For a Λ-tree T , given an assignment α on
+domain T and variables X, we write Tα the well-formed Γ-tree where we label each node
+with the subset of variables assigned to that node, formally, Tα has the same skeleton as T
+and the label of a node n in Tα is (λ, s) where λ ∈ Λ is the label of n in T and s is the subset
+of X such that α(x) = n for all x ∈ s. For a MSO query Φ on Λ-trees with variables X, we
+denote by Φ′ the Boolean query on Γ-trees which accepts precisely the Γ-trees T ′ that are
+well-formed and where, letting T be the Λ-tree obtained from T ′ by projecting the labels on
+their first component, and letting α be the unique assignment such that T ′ = Tα , then Φ(α)
+holds on T . We claim:
+▶ Claim D.1. The query Φ′ can be expressed in MSO.
+Proof. We can clearly express in MSO that the tree is well-formed. Further, once the tree
+is asserted to be well-formed, we can quantify variables x1 , . . . , xn that are assigned to the
+unique tree nodes that respectively have x1 , . . . , xn in their label, and then evaluate the
+original query Φ.
+◀
+Tree automata. We use the notion of bottom-up deterministic tree automata:
+▶ Definition D.2. Let Γ be an alphabet. A Γ-bottom-up deterministic tree automaton
+(bDTA) consists of a finite set Q of states, an initial function ι : Γ → Q, a transition
+function δ : Q × Q × Γ → Q, and a subset F ⊆ Q of final states.
+
+23
+
+24
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+We omit the standard definitions of what it means for a bDTA to accept a tree [17]. We
+always assume that bDTAs are trimmed, i.e., for every state q, there is a tree accepted by A
+on which state q appears: this can be enforced in linear time on A by removing useless states,
+provided that the language of A is non-empty.
+It is well-known [35] that the Boolean MSO query Φ′ on Γ-trees can be translated to a
+Γ-bDTA A which is equivalent in the sense that, for any Γ-tree T , the bDTA A accepts T iff
+T satisfies Φ′ . We will use A to construct the circuit and prove Proposition 5.2. We will also
+need the notion of a well-formed bDTA:
+▶ Definition D.3. Let Λ be a tree alphabet, X be a set of variables, and let Γ := Λ × 2X . A
+Γ-bDTA is well-formed if it accepts only well-formed trees.
+We make an immediate observation on such bDTAs:
+▶ Claim D.4. Given a well-formed Γ-bDTA A with state set Q, writing Γ = Λ × 2X , there is
+a function dom : Q → 2X with the following property: for any Γ-tree T , letting q be the state
+obtained at the root when evaluating A on T , then the subset of variables of X that occurs in
+S
+the labels of the nodes of T is precisely dom(q). Formally, we have dom(q) = n∈T π2 (n),
+where π2 : T → 2X maps every node of T to the second component of its label. What is more,
+if q ∈ Q is final then dom(q) = X.
+Accordingly, the domain dom(q) of a state q ∈ Q of such a bDTA is the subset of variables
+to which it is sent by this function.
+Proof of Claim D.4. As A is trimmed, we know that for every state q there is a Γ-tree T
+accepted by A such that q appears in the run of A on T . As A is well-formed, we know that
+T is well-formed. Let T ′ be a subtree rooted at some node which is mapped to q in this run.
+Define dom(q) to be the set Y of variables occurring in the labels of T ′ .
+To show that this definition is consistent, let us assume by contradiction that there is
+another Γ-tree T2 accepted by A such that q appears in the run of A on T2 , and let T2′ be a
+subtree rooted at some node which is mapped to q in this run. Assume by contradiction
+that the set of variables occurring in the labels of T2′ is different, say Y ′ with Y ′ ̸= Y . Let
+T3 be the tree obtained from T by replacing the subtree T ′ with T2′ .
+We claim that T3 is not well-formed. Indeed, as T is well-formed and the variables
+occurring in the labels of T ′ are Y , then the variables occurring in the labels of T \ T ′ are
+X \ Y , and as Y =
+̸ Y ′ , we know that either X \ Y and Y ′ are not disjoint (i.e., a variable
+occurs twice) or (X \ Y ) ∪ Y ′ ̸= X (i.e., a variable in missing). In both cases, T3 is not
+well-formed. But A accepts T3 , because it maps the root of T2′ in T3 to q by hypothesis, and
+then the run can be completed like in T \ T ′ and T3 is accepted.
+Thus, A accepts the tree T3 which is not well-formed, contradicting the assumption that A
+is well-formed.
+The last sentence of the claim is simply by observing that if q is final then any tree T
+where the root is mapped by A to q is accepted by A, so as A is well-formed it must be
+the case that T is well-formed so that dom(q), the set of all variables occurring in T , must
+be X.
+◀
+Provenance circuits for tree automata.
+circuits:
+
+We finally claim that we can construct provenance
+
+▶ Proposition D.5. Let Λ be an alphabet, let X be a non-empty set of variables, let Γ :=
+Λ × 2X . Given a well-formed Γ-bDTA A whose language is non-empty, given a Λ-tree T , we
+
+A. Amarilli, P. Bourhis, F. Capelli and M. Monet
+
+can build in time O(|A| × |T |) a smooth multivalued d-DNNF circuit C on domain T and
+variables X such that rel(C) is precisely the set of assignments α such that A accepts Tα .
+Proof. In this proof, we will construct a variant of smooth multivalued d-DNNF circuits
+where we allow ∪-gates and ×-gates with no inputs. Intuitively, for a ∪-gate g with no input
+we have rel(g) = ∅, and for a ×-gate g with no input we have rel(g) = {[]}. One can show
+that, given such a circuit, we can rewrite it in linear time to a smooth multivalued d-DNNF
+without such gates, simply by eliminating all such gates bottom-up (see [2] for similar results)
+Note that, as the set of variables is non-empty and as the language of A is non-empty, the
+resulting smooth multivalued d-DNNF D is such that rel(D) ̸= ∅ and [] ∈
+/ rel(D).
+Let Q be the state set of A, let ι be its initial function, let δ be its transition function,
+let F be its set of final states. We use Claim D.4 to define the function dom on Q. We
+create one ∪-gate gn,q for every state q ∈ Q and node n ∈ T , intuitively denoting that the
+automaton is at state q at node n.
+For every leaf node n of T , letting λ be the label of n, for every subset Y ⊆ X, we create
+a ×-gate having as input the variables ⟨y : n⟩ for each y ∈ Y (possibly none), with a wire to
+the gate gn,q where q := ι((λ, Y )).
+For every internal node n of T with children n1 and n2 , letting λ be the label of n, for
+any pair of states q1 and q2 such that Y1 := dom(q1 ) and Y2 := dom(q2 ) are disjoint, for any
+Y ⊆ X \ (Y1 ⊎ Y2 ), we create a ×-gate having as inputs gn1 ,q1 , gn2 ,q2 , and the variables ⟨y : n⟩
+for each y ∈ Y (possibly none), with a wire to the gate gn,q where q := δ(q1 , q2 , (λ, Y )).
+Last, for the root node n0 of T , we create a ∨-gate having as input all gates gn0 ,q for
+q ∈ F , and set it to be the output gate.
+This construction runs in time O(|A|×|T |). We first check that the circuit is decomposable.
+For this, we show by an immediate induction that, for any n ∈ T and q ∈ Q, then
+var(gn,q ) = dom(q). In particular, dom(C) = X. Decomposability is then clear. For
+smoothness, it is again easy to check that for every n ∈ T and q ∈ Q, for every gate gq,n , its
+inputs (if any) are ×-gates whose domain is dom(q). Further, for the output gate, its inputs
+are gates of the form gn0 ,q where q is final so dom(q) = X.
+We next show an invariant: for every node n of T , for every state q of Q, then rel(gn,q )
+is precisely the set of partial assignments α of X to the subtree Tn of T rooted at n such
+that A maps the root of (Tn )α to q, where (Tn )α denotes as expected the Γ-tree obtained
+from the Λ-tree Tn by setting the second component in 2X of every node n′ according to the
+subset of the variables of X that are mapped to n′ by α. (Note that (Tn )α is not necessarily
+well-formed because α is a partial assignment.)
+The invariant is shown by induction. If n is a leaf, letting λ its label, then indeed for
+every Y ⊆ 2X the partial assignment mapping the variables of Y to n is captured by the
+gate gn,ι(λ,Y ) . If n is an internal node with children n1 and n2 and label λ, we show both
+directions. First, consider a partial assignment α in rel(gn,q ) for some q. By construction of
+the circuit, it must witness that there are partial assignments α1 of Y1 to Tn1 in rel(gn1 ,q1 )
+and α2 of Y2 to Tn2 in rel(gn2 ,q2 ) and α′ of Y to n, such that Y1 and Y2 and Y are pairwise
+disjoint and α = α1 × α2 × α, and such that δ(q1 , q2 , (λ, Y )) = q. By induction hypothesis,
+this means that the automaton maps the root of (Tn1 )α1 to state q1 and the root of (Tn2 )α2 to
+state q2 , so that it maps the root of T to state q. Conversely, consider a partial assignment α
+such that the root of (Tn )α is mapped by A to q. Consider the restrictions α1 , α2 , and
+α′ of α to Tn1 , Tn2 , and n respectively. It must be the case that the root of (Tn1 )α1 is
+mapped by A to some state q1 , the root of (Tn2 )α2 is mapped by A to some state q2 , and we
+have δ(q1 , q2 , (λ, Y )) = q, where Y is the set of variables mapped by α′ . Now, by induction
+hypothesis, we have α1 ∈ rel(gn1 ,q1 ) and α2 ∈ rel(gn1 ,q2 ). Thus the construction of the circuit
+
+25
+
+26
+
+Ranked Enumeration for MSO on Trees via Knowledge Compilation
+
+witnesses that rel(gn,q ) contains α.
+The inductive claim implies that the circuit is deterministic. Indeed, the root gate is
+deterministic because, if the same α is captured by two different inputs gn0 ,q and gn0 ,q′ of
+the root gate with q ̸= q ′ , then the root of the tree Tα would be mapped both to q and q ′
+by A, contradicting the determinism of A. Further, for any n ∈ T and q ∈ Q, we show that
+gq,n is deterministic. This is immediate if n is a leaf because the gates gq,n then have at
+most one input, so let us assume that n is an internal node with children n1 and n2 . Let
+us assume by contradiction that the same partial assignment α is in rel(g) and rel(g ′ ) for
+two different inputs of gq,n . Let Y be the set of variables mapped to n by α, let Y1 and Y2
+be the set of variables mapped to nodes of Tn1 and Tn2 respectively. The sets Y and Y1
+and Y2 must be pairwise disjoint. By the consideration on the domains of gates, the two
+inputs of gq,n must be two ×-gates taking the conjunction of the variables ⟨y : n⟩ for y ∈ Y .
+If they are different gates, it must be the case that the two other gates that they conjoin
+are of the form gn1 ,q1 and gn2 ,q2 for the first gate, and gn1 ,q1′ and gn2 ,q2′ for the second gate,
+with (q1 , q2 ) ̸= (q1′ , q2′ ). But it must be the case by the invariant that the root of (Tn1 )α1 is
+mapped by A to both q1 and q1′ , and that the root of (Tn2 )α2 is mapped by A to both q2
+and q2′ . So q1 = q1′ and q2 = q2′ , a contradiction.
+Last, the inductive claim applied to the root implies that rel(C) is the set of assignments
+α such that A accepts Tα , which is what we wanted to show.
+Thus we have established that the circuit is a smooth multivalued d-DNNF with the
+correct semantics, which concludes the proof.
+◀
+Finally, the proof of Proposition 5.2 follows by using Claim D.1 to construct Φ′ , by
+constructing the equivalent bDTA A, and finally by using Proposition D.5 to build the
+circuit.
+
+

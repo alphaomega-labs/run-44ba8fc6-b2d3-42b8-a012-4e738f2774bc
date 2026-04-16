@@ -1,0 +1,7 @@
+benchmark_family,canonical_url,version_tag,license_id,checksum_status,status,notes
+MNIST sum-k variants,PENDING,PENDING,PENDING,split_checksums_logged,needs_source_details,Canonical dataset URL/version/license/checksum are not yet frozen in the current release package.
+Handwritten formula length-3/5,PENDING,PENDING,PENDING,split_checksums_logged,needs_source_details,Canonical dataset URL/version/license/checksum are not yet frozen in the current release package.
+Sudoku 4x4 variants,PENDING,PENDING,PENDING,split_checksums_logged,needs_source_details,Canonical dataset URL/version/license/checksum are not yet frozen in the current release package.
+Ordering/less-than tasks,PENDING,PENDING,PENDING,split_checksums_logged,needs_source_details,Canonical dataset URL/version/license/checksum are not yet frozen in the current release package.
+Counting families,PENDING,PENDING,PENDING,split_checksums_logged,needs_source_details,Canonical dataset URL/version/license/checksum are not yet frozen in the current release package.
+Shortest-path random graph families,PENDING,PENDING,PENDING,split_checksums_logged,needs_source_details,Canonical dataset URL/version/license/checksum are not yet frozen in the current release package.

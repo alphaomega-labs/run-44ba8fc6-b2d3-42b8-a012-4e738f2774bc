@@ -1,0 +1,97 @@
+{
+  "experiment_id": "autotw_validation",
+  "seeds": [7, 11, 23, 47, 101],
+  "experiments": [
+    {
+      "id": "exp_rewrite_soundness_matrix",
+      "datasets": ["AutoTW-ASP", "PASP", "CrossFamilyHoldout"],
+      "baselines": [
+        "No rewrite preprocessing",
+        "Manual expert rewrite templates",
+        "Static projection-only simplification",
+        "Random motif rewrite policy",
+        "Greedy local-size minimization rewrite"
+      ],
+      "metrics": [
+        "projection_mismatch_rate",
+        "semantic_exactness_violation_count",
+        "solve_time_speedup_vs_no_rewrite",
+        "rewrite_acceptance_rate",
+        "motif_coverage_rate"
+      ],
+      "sweep_params": {
+        "max_rewrite_depth": ["1", "2", "3", "4"],
+        "motif_library_size": ["8", "16", "32"],
+        "treewidth_bin": ["<=8", "9-16", ">16"]
+      }
+    },
+    {
+      "id": "exp_router_calibration_shift",
+      "datasets": ["RoutingShiftStratified", "StructuralShiftStress", "OODTransfer"],
+      "baselines": [
+        "Always-ASPMC backend",
+        "Always-clingo backend",
+        "Deterministic classifier without abstention",
+        "Entropy-threshold router without calibration",
+        "Oracle hindsight lower bound"
+      ],
+      "metrics": [
+        "expected_runtime_regret_seconds",
+        "abstention_rate",
+        "calibration_ece",
+        "exactness_violation_count",
+        "coverage_under_shift"
+      ],
+      "sweep_params": {
+        "abstention_threshold": ["0.55", "0.65", "0.75", "0.85"],
+        "calibrator_type": ["temperature", "isotonic"],
+        "shift_severity": ["mild", "moderate", "severe"]
+      }
+    },
+    {
+      "id": "exp_e2e_training_benchmarks",
+      "datasets": ["UnifiedTrainingBenchmark", "TaskFamilyHoldout", "AccuracyCriticalSubset"],
+      "baselines": [
+        "No rewrite + fixed clingo backend",
+        "No rewrite + fixed ASPMC backend",
+        "Rewrite-only without routing",
+        "Routing-only without rewrite",
+        "Manual-tuned expert pipeline"
+      ],
+      "metrics": [
+        "speedup_ratio_vs_baseline",
+        "task_accuracy",
+        "exactness_violation_count",
+        "training_wall_clock_hours",
+        "energy_consumption_kwh"
+      ],
+      "sweep_params": {
+        "rewrite_refresh_interval": ["epoch", "2-epoch", "5-epoch"],
+        "router_update_interval": ["1", "5", "10"],
+        "training_batch_size": ["16", "32", "64"]
+      }
+    },
+    {
+      "id": "exp_cache_reuse_boundary",
+      "datasets": ["CacheReuseBenchmark", "BoundaryCaseCorpus"],
+      "baselines": [
+        "No cache reuse",
+        "Aggressive cache reuse without boundary checks",
+        "Rule-based cache gating",
+        "Static backend selection",
+        "Oracle cache-validity policy"
+      ],
+      "metrics": [
+        "cache_hit_rate",
+        "runtime_regret_seconds",
+        "cache_invalid_exactness_violations",
+        "abstention_trigger_rate"
+      ],
+      "sweep_params": {
+        "boundary_density": ["low", "medium", "high"],
+        "cache_budget_mb": ["128", "256", "512", "1024"],
+        "reuse_guard_margin": ["0.00", "0.02", "0.05"]
+      }
+    }
+  ]
+}

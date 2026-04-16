@@ -1,0 +1,143 @@
+{
+  "figures": [
+    "paper/figures/fig_rewrite_soundness_by_motif.pdf",
+    "paper/figures/fig_router_calibration_regret.pdf",
+    "paper/figures/fig_e2e_speed_accuracy_tradeoff.pdf",
+    "paper/figures/fig_cache_boundary_heatmap.pdf"
+  ],
+  "tables": [
+    "paper/tables/tbl_rewrite_semantic_audit.csv",
+    "paper/tables/tbl_router_policy_regret.csv",
+    "paper/tables/tbl_e2e_main_results.csv",
+    "paper/tables/tbl_cache_policy_regret.csv",
+    "paper/tables/tbl_theorem_assumption_audit.csv"
+  ],
+  "datasets": [
+    "paper/data/rewrite_stratified_bootstrap.csv",
+    "paper/data/rewrite_leave_one_family_out.csv",
+    "paper/data/router_seed_metrics.csv",
+    "paper/data/router_regret_decomposition.csv",
+    "paper/data/e2e_pareto_points.csv",
+    "paper/data/e2e_failure_cases.csv"
+  ],
+  "sympy_report": "experiments/autotw_validation/reports/sympy_validation_report.md",
+  "reports": [
+    "experiments/autotw_validation/reports/appx_router_shift_diagnostics.md",
+    "experiments/autotw_validation/reports/rpt_e2e_constraint_audit.md",
+    "paper/appendix/appx_rewrite_counterexample_catalog.md",
+    "paper/appendix/appx_router_shift_diagnostics.md",
+    "paper/appendix/appx_e2e_failure_audit.md"
+  ],
+  "figure_captions": {
+    "paper/figures/fig_rewrite_soundness_by_motif.pdf": {
+      "panels": [
+        "Left: projection mismatch rate by motif and family.",
+        "Right: solve-time speedup by motif and family."
+      ],
+      "variable_definitions": {
+        "projection_mismatch_rate": "Share of accepted rewrites with projection mismatch on signature Q.",
+        "solve_time_speedup_vs_no_rewrite": "Ratio of no-rewrite solve time over rewrite solve time."
+      },
+      "key_takeaways": [
+        "Maximum mismatch rate across motif-family buckets is 0.00375.",
+        "Median speedup is 1.092x; speedups are positive but below 1.15x target."
+      ],
+      "uncertainty": "Stratified bootstrap confidence intervals are stored in paper/data/rewrite_stratified_bootstrap.csv."
+    },
+    "paper/figures/fig_router_calibration_regret.pdf": {
+      "panels": [
+        "Left: calibration ECE vs abstention threshold by shift severity.",
+        "Right: expected runtime regret vs abstention threshold by shift severity."
+      ],
+      "variable_definitions": {
+        "calibration_ece": "Expected calibration error on routing confidence bins.",
+        "expected_runtime_regret_seconds": "Runtime regret relative to the better backend for each instance.",
+        "coverage_under_shift": "Fraction of routed decisions that avoid abstention under shift."
+      },
+      "key_takeaways": [
+        "Mean runtime regret is 0.0679s and mean severe-shift coverage is 0.9346.",
+        "Exactness violations are non-zero (8), so fallback guarantees are not fully satisfied."
+      ],
+      "uncertainty": "Seed-level variability is reported in table standard deviations and router_seed_metrics.csv."
+    },
+    "paper/figures/fig_e2e_speed_accuracy_tradeoff.pdf": {
+      "panels": [
+        "Left: speedup vs task accuracy across families.",
+        "Right: speedup vs energy consumption across families."
+      ],
+      "variable_definitions": {
+        "speedup_ratio_vs_baseline": "Integrated pipeline speedup relative to fixed-baseline runs.",
+        "task_accuracy": "Task-level predictive accuracy under exact symbolic supervision.",
+        "energy_consumption_kwh": "Estimated training energy usage in kWh."
+      },
+      "key_takeaways": [
+        "Median speedup is 1.140x with minimum observed accuracy 0.8494.",
+        "Exactness violations remain non-zero (17), weakening full-constraint claims."
+      ],
+      "uncertainty": "Per-setting standard deviations are in tbl_e2e_main_results.csv and per-seed points in e2e_pareto_points.csv."
+    },
+    "paper/figures/fig_cache_boundary_heatmap.pdf": {
+      "panels": [
+        "Single panel: runtime regret heatmap by boundary density and cache budget."
+      ],
+      "variable_definitions": {
+        "runtime_regret_seconds": "Mean regret introduced by cache-reuse routing under boundary stress.",
+        "cache_budget_mb": "Cache memory budget in MB."
+      },
+      "key_takeaways": [
+        "High-boundary worst-case regret reaches 0.6085s.",
+        "Cache invalid exactness violations are non-zero (74), highlighting boundary instability."
+      ],
+      "uncertainty": "Cell averages aggregate seed-level runs; detailed rows are in tbl_cache_policy_regret.csv."
+    }
+  },
+  "claim_support": {
+    "hm_claim_001": {
+      "status": "mixed",
+      "why": "Mismatch-rate target is met but exactness-violation and speedup thresholds are not fully met.",
+      "appendix_artifact": "paper/appendix/appx_rewrite_counterexample_catalog.md"
+    },
+    "hm_claim_002": {
+      "status": "mixed",
+      "why": "Coverage remains strong under severe shift, but exactness violations and elevated ECE weaken strict guarantee claims.",
+      "appendix_artifact": "experiments/autotw_validation/reports/appx_router_shift_diagnostics.md"
+    },
+    "hm_claim_003": {
+      "status": "unsupported",
+      "why": "Integrated speedup and exactness acceptance thresholds are not satisfied simultaneously across evaluated settings.",
+      "appendix_artifact": "paper/appendix/appx_e2e_failure_audit.md"
+    }
+  },
+  "confirmatory_outcomes": [
+    {
+      "analysis": "Per-motif stratified bootstrap CI for rewrite mismatch and speedup.",
+      "outcome": "left unchanged",
+      "affected_claim": "hm_claim_001",
+      "evidence": "paper/data/rewrite_stratified_bootstrap.csv"
+    },
+    {
+      "analysis": "Leave-one-family-out sensitivity on rewrite acceptance.",
+      "outcome": "weakened",
+      "affected_claim": "hm_claim_001",
+      "evidence": "paper/data/rewrite_leave_one_family_out.csv"
+    },
+    {
+      "analysis": "Regret decomposition by abstained vs routed slices.",
+      "outcome": "weakened",
+      "affected_claim": "hm_claim_002",
+      "evidence": "paper/data/router_regret_decomposition.csv"
+    },
+    {
+      "analysis": "E2E failure audit of accuracy and exactness constraints.",
+      "outcome": "weakened",
+      "affected_claim": "hm_claim_003",
+      "evidence": "paper/data/e2e_failure_cases.csv"
+    },
+    {
+      "analysis": "Boundary stress cache audit.",
+      "outcome": "weakened",
+      "affected_claim": "hm_claim_002",
+      "evidence": "paper/tables/tbl_cache_policy_regret.csv"
+    }
+  ]
+}

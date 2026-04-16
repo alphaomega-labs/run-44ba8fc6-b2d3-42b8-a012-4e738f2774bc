@@ -1,0 +1,38 @@
+{
+  "figures": [
+    "paper/figures/iter_20/fig_rewrite_soundness_by_motif.pdf",
+    "paper/figures/iter_20/fig_router_calibration_regret.pdf",
+    "paper/figures/iter_20/fig_e2e_speed_accuracy_tradeoff.pdf",
+    "paper/figures/iter_20/fig_cache_boundary_heatmap.pdf"
+  ],
+  "tables": [
+    "paper/tables/iter_20/tbl_rewrite_semantic_audit.csv",
+    "paper/tables/iter_20/tbl_router_policy_regret.csv",
+    "paper/tables/iter_20/tbl_e2e_main_results.csv",
+    "paper/tables/iter_20/tbl_cache_policy_regret.csv",
+    "paper/tables/iter_20/tbl_theorem_assumption_audit.csv"
+  ],
+  "datasets": [
+    "paper/data/iter_20/rewrite_stratified_bootstrap.csv",
+    "paper/data/iter_20/rewrite_leave_one_family_out.csv",
+    "paper/data/iter_20/router_seed_metrics.csv",
+    "paper/data/iter_20/router_regret_decomposition.csv",
+    "paper/data/iter_20/e2e_pareto_points.csv",
+    "paper/data/iter_20/e2e_failure_cases.csv"
+  ],
+  "sympy_report": "experiments/autotw_validation/iter_20/reports/sympy_validation_report.md",
+  "reports": [
+    "experiments/autotw_validation/iter_20/reports/appx_router_shift_diagnostics.md",
+    "experiments/autotw_validation/iter_20/reports/rpt_e2e_constraint_audit.md",
+    "paper/appendix/iter_20/appx_rewrite_counterexample_catalog.md",
+    "paper/appendix/iter_20/appx_router_shift_diagnostics.md",
+    "paper/appendix/iter_20/appx_e2e_failure_audit.md"
+  ],
+  "rasterized_checks": [
+    "experiments/autotw_validation/iter_20/figure_checks/fig_rewrite_soundness_by_motif.png",
+    "experiments/autotw_validation/iter_20/figure_checks/fig_router_calibration_regret.png",
+    "experiments/autotw_validation/iter_20/figure_checks/fig_e2e_speed_accuracy_tradeoff.png",
+    "experiments/autotw_validation/iter_20/figure_checks/fig_cache_boundary_heatmap.png"
+  ],
+  "sympy_all_passed": true
+}

@@ -1,0 +1,788 @@
+Approximate Inference in Probabilistic
+Answer Set Programming for Statistical
+Probabilities
+Damiano Azzolini1(B) , Elena Bellodi2 , and Fabrizio Riguzzi3
+1
+
+Dipartimento di Scienze dell’Ambiente e della Prevenzione,
+Università di Ferrara, Ferrara, Italy
+damiano.azzolini@unife.it
+2
+Dipartimento di Ingegneria, Università di Ferrara, Ferrara, Italy
+elena.bellodi@unife.it
+3
+Dipartimento di Matematica e Informatica, Università di Ferrara, Ferrara, Italy
+fabrizio.riguzzi@unife.it
+Abstract. “Type 1” statements were introduced by Halpern in 1990
+with the goal to represent statistical information about a domain of
+interest. These are of the form “x% of the elements share the same property”. The recently proposed language PASTA (Probabilistic Answer set
+programming for STAtistical probabilities) extends Probabilistic Logic
+Programs under the Distribution Semantics and allows the deﬁnition of
+this type of statements. To perform exact inference, PASTA programs
+are converted into probabilistic answer set programs under the Credal
+Semantics. However, this algorithm is infeasible for scenarios when more
+than a few random variables are involved. Here, we propose several algorithms to perform both conditional and unconditional approximate inference in PASTA programs and test them on diﬀerent benchmarks. The
+results show that approximate algorithms scale to hundreds of variables
+and thus can manage real world domains.
+Keywords: Probabilistic Answer Set Programming · Credal
+Semantics · Statistical statements · Approximate inference
+
+1
+
+Introduction
+
+In [14] Halpern discusses the diﬀerence between “Type 1” (T1) and “Type 2”
+(T2) statements: the former describes a statistical property of the world of interest while the latter represents a degree of belief. “The probability that a random
+person smokes is 20%” is an example of “Type 1” statement while “John smokes
+with probability 30%”, where John is a particular individual, is an example of
+“Type 2” statement.
+Answer Set Programming (ASP) [7] is a powerful language that allows to
+easily encode complex domains. However, ASP does not allow uncertainty on
+the data. To handle this, we need to consider Probabilistic ASP (PASP) where
+the uncertainty is expressed through probabilistic facts, as done in Probabilistic
+c The Author(s) 2023
+
+A. Dovier et al. (Eds.): AIxIA 2022, LNAI 13796, pp. 33–46, 2023.
+https://doi.org/10.1007/978-3-031-27181-6_3
+
+34
+
+D. Azzolini et al.
+
+Logic Programming [10]. We focus here on PASP under the Credal Semantics [9],
+where each query is associated with a probability interval deﬁned by a lower and
+an upper bound.
+Recently, the authors of [3] introduced PASTA (“Probabilistic Answer set
+programming for STAtistical probabilities”), a new language (and software)
+where statistical statements are translated into PASP rules and inference is performed by converting the PASP program into an equivalent answer set program.
+However, performing exact inference is exponential in the number of probabilistic
+facts, and thus it is infeasible in the case of more than a few dozens of variables.
+In this paper, we propose four algorithms to perform approximate inference in
+PASTA programs: one for unconditional sampling and three for conditional sampling that adopt rejection sampling, Metropolis Hastings sampling, and Gibbs
+sampling. Empirical results show that our algorithms can handle programs with
+hundreds of variables. Moreover, we compare our algorithms with PASOCS [23],
+a solver able to perform approximate inference in PASP program under the
+Credal Semantics, showing that our algorithms reach a comparable accuracy in
+a lower execution time.
+The paper is structured as follows: Sect. 2 discusses some related works and
+Sect. 3 introduces background concepts. Section 4 describes our algorithms for
+approximate inference in PASTA programs that are tested in Sect. 5. Section 6
+concludes the paper.
+
+2
+
+Related Work
+
+PASTA [3] extends Probabilistic Logic Programming [20] under the Distribution
+Semantics [21] by allowing the deﬁnition of Statistical statements. Statistical
+statements, also referred to as “Probabilistic Conditionals”, are discussed in [16],
+where the authors give a semantics to T1 statements leveraging the maximum
+entropy principle. Under this interpretation, they consider the unique model that
+yields the maximum entropy. Diﬀerently from them, we consider all the models,
+thus obtaining a more general framework [3].
+T1 statements are also studied in [15] and [24]: the former adopts the cross
+entropy principle to assign a semantics to T1 statements while the latter identiﬁes only a speciﬁc model and a sharp probability value, rather than all the
+models and an interval for the probability, as we do.
+We adopt the credal semantics [9] for PASP, where the probability of a query
+is deﬁned by a range. To the best of our knowledge, the only work which performs inference in PASP under the Credal Semantics is PASOCS [23]. They
+propose both an exact solver, which relies on the generation of all the possible
+combinations of facts, and an approximate one, based on sampling. We compare
+our approach with it in Sect. 5.
+Other solutions for inference in PASP consider diﬀerent semantics that assign
+to a query a sharp probability value, such as [6,17,19,22].
+
+Approximate Algorithms for Statistical Probabilities
+
+3
+
+35
+
+Background
+
+We assume that the reader is familiar with the basic concepts of Logic Programming. For a complete treatment of the ﬁeld, see [18].
+An Answer Set Programming (ASP) [7] rule has the form h1 ; ... ; hm
+:- b1, ... , bn. where each hi is an atom, each bi is a literal and :- is
+called the neck operator. The disjunction of the his is called the head while the
+conjunction of the bis is called the body of the rule. Particular conﬁgurations of
+the atoms/literals in the head/body identify speciﬁc types of rules: if the head
+is empty and the body is not, the rule is a constraint. Likewise, if the body is
+empty and the head is not, the rule is a fact, and the neck operator is usually
+omitted. We consider only rules where every variable also appears in a positive
+literal in the body. These rules are called safe. Finally, a rule is called ground if
+it does not contain variables.
+In addition to atoms and literals, we also consider aggregate atoms of the
+form γ1 ω1 #ζ{1 , . . . , l } ω2 γ2 where γ1 and γ2 are constants or variables called
+guards, ω1 and ω2 are arithmetic comparison operators (such as >, ≥, <, and
+≤), ζ is an aggregate function symbol, and each i is an expression of the form
+t1 , . . . , ti : F where each tj is a term, F is a conjunction of literals, and i > 0.
+Moreover, each variable in t1 , . . . , ti also appears in F .
+We denote an answer set program with P and its Herbrand base, i.e., the
+set of atoms that can be constructed with all the symbols in it, as BP . An
+interpretation I ⊂ BP satisﬁes a ground rule when at least one of the his is
+true in I when the body is true in I. A model is an interpretation that satisﬁes
+all the ground rules of a program P. The reduct [11] of a ground program Pg
+with respect to an interpretation I is a new program Pgr obtained from Pg by
+removing the rules in which a bi is false in I. Finally, an interpretation I is an
+answer set for P if it is a minimal model of Pgr . We consider minimality in terms
+of set inclusion and denote with AS(P) the set of all the answer sets of P.
+Probabilistic Answer Set Programming (PASP) [8] is to Answer Set Programming what Probabilistic Logic Programming [20] is to Logic Programming:
+it allows the deﬁnition of uncertain data through probabilistic facts. Following
+the ProbLog [10] syntax, these facts can be represented with Π :: f where f
+is a ground atom and Π is its probability. If we assign a truth value to every
+probabilistic fact (where  represents true and ⊥ represents false) we obtain a
+world, i.e., an answer set program. There are 2n worlds for a probabilistic answer
+set program, where n is the number of ground probabilistic facts. Many Probabilistic Logic Programming languages rely on the distribution semantics [21],
+according to which the probability of a world w is computed with the formula
+
+
+Πi ·
+(1 − Πi )
+P (w) =
+i|fi =
+
+i|fi =⊥
+
+while the probability of a query q (conjunction of ground literals), is computed
+with the formula
+
+P (q) =
+P (w)
+w|=q
+
+when the world has a single answer set.
+
+36
+
+D. Azzolini et al.
+
+For performing inference in PASP we consider the Credal Semantics [8],
+where every query q is associated with a probability range: the upper probability
+bound P(q) is given by the sum of the probabilities of the worlds w where there
+is at least one answer set of w where the query is present. Conversely, the lower
+probability bound P(q) is given by the sum of the probabilities of the worlds w
+where the query is present in all the answer sets of w, i.e.,
+
+
+P(q) =
+P (wi ), P(q) =
+P (wi )
+wi |∃m∈AS(wi ), m|=q
+
+wi ||AS(wi )|>0 ∧ ∀m∈AS(wi ), m|=q
+
+Note that the credal semantics requires that every world has at least one answer
+set. In the remaining part of the paper we consider only programs where this
+requirement is satisﬁed.
+Example 1 (PASP Example). We consider 3 objects whose components are
+unknown and suppose that some of them may be made of iron with a given
+probability. An object made of iron may get rusty or not. We want to know the
+probability that a particular object is rusty. This can be modelled with:
+1
+2
+3
+4
+5
+
+0.2:: iron (1) . 0.9:: iron (2) . 0.6:: iron (3) .
+rusty ( X ) ; not_rusty ( X ) : - iron ( X ) .
+: - # count { X : rusty ( X ) , iron ( X ) } = RI ,
+# count { X : iron ( X ) } = I , 10* RI < 6* I .
+
+The constraint states that at least 60% of the object made of iron are rusty.
+This program has 23 = 8 worlds. For example, the world where all the three
+probabilistic facts are true has 4 answer sets. If we consider the query q rusty(1),
+this world only contributes to the upper probability since the query is present
+only in 3 of the 4 answer sets. By considering all the worlds, we get P(q) = 0.092
+and P(q) = 0.2, so the probability of the query lies in the range [0.092, 0.2].
+If we want to compute the conditional probability for a query q given evidence
+e, P (q | e), we need to consider two diﬀerent formulas for the lower and upper
+probability bounds [8]:
+P(q | e) =
+
+P(q, e)
+P(q, e)
+, P(q | e) =
+P(q, e) + P(¬q, e)
+P(q, e) + P(¬q, e)
+
+(1)
+
+Clearly, these are valid if the denominator is diﬀerent from 0, otherwise the
+value is undeﬁned. If we consider again Example 1 with query q rusty(1) and
+evidence e iron(2), we get P(q | e) = 0.08 and P(q | e) = 0.2.
+Following the syntax proposed in [3], a probabilistic conditional is a formula of the form (C | A)[Πl , Πu ] stating that the fraction of As that are
+also Cs is between Πl and Πu . Both C and A are two conjunctions of
+literals. To perform inference, a conditional is converted into three answer
+set rules: i) C ; not C :- A, ii) :- #count{X : C, A} = V0, #count{X : A}
+= V1, 10*V0 < 10*Πl *V1, and iii) :- #count{X : C, A} = V0, #count{X :
+
+Approximate Algorithms for Statistical Probabilities
+
+37
+
+A} = V1, 10*V0 > 10*Πu *V1, where X is a vector of elements containing all
+the variables in C and A. If Πl or Πu are respectively 0 or 1, the rules ii) or iii)
+can be omitted. Moreover, if the probability values Πl and Πu have n decimal
+digits, the 10 in the multiplications above should be replaced with 10n , because
+ASP cannot deal with ﬂoating point values.
+A PASTA program [3] is composed of a set of probabilistic facts, a set of
+ASP rules, and a set of probabilistic conditionals.
+Example 2 (Probabilistic Conditional (PASTA program)). The following program
+1
+2
+
+0.2:: iron (1) . 0.9:: iron (2) . 0.6:: iron (3) .
+( rusty ( X ) | iron ( X ) ) [0.6 ,1].
+
+is translated into the PASP program shown in Example 1. The rule iii) is omitted
+since Πu = 1.
+In [3] an exact inference algorithm was proposed to perform inference with
+probabilistic conditionals, that basically requires the enumeration of all the
+worlds. This is clearly infeasible when the number of variables is greater than
+20–30. To overcome this issue, in the following section we present diﬀerent algorithms that compute the probability interval in an approximate way based on
+sampling techniques.
+
+4
+
+Approximate Inference for PASTA Programs
+
+To perform approximate inference in PASTA programs, we developed four algorithms: one for unconditional sampling (Algorithm 1) and three for conditional
+sampling that adopt rejection sampling (Algorithm 2), Metropolis Hastings
+sampling (Algorithm 3), and Gibbs sampling (Algorithm 4) [4,5]. Algorithm 1
+describes the basic procedure to sample a query (without evidence) in a PASTA
+program. First, we keep a list of sampled worlds. Then, for a given n number of
+times (number of samples), we sample a world id with function SampleWorld
+by choosing a truth value for every probabilistic fact according to its probability.
+For every probabilistic facts, the process is the following: we sample a random
+value between 0 and 1, call it r. If r < Πi for a given probabilistic fact fi with
+associated probability Πi , fi is set to true, otherwise false. id is a binary string
+representing a world where, if the nth digit is 0, the nth probabilistic fact (in
+order of appearance in the program) is false, true otherwise. To clarify this, if
+we consider the program shown in Example 2, a possible world id could be 010,
+indicating that iron(1) is not selected, iron(2) is selected, and iron(3) is not
+selected. The probability of this world is (1 − 0.2) · 0.9 · (1 − 0.6) = 0.288. If
+we have already considered the currently sampled world, we look in the list of
+sampled worlds whether it contributes to the lower or upper counters (function
+GetContribution) and update the lower (lp) and upper (up) counters accordingly. In particular, GetContribution returns two values, one for the lower
+and one for the upper probability, each of which can be either 0 (the world id
+
+38
+
+D. Azzolini et al.
+
+does not contribute to the probability) or 1 (the world id contributes to the
+probability). If, instead, the world had never been encountered before, we assign
+a probability value to the probabilistic facts in the program according to the
+truth value (probability Π for , 1 − Π for ⊥) that had been sampled (function
+SetFacts), we compute its contribution to the lower and upper probabilities
+(function CheckLowerUpper, with the same output as GetContribution),
+and store the results in the list of already encountered worlds (function InsertContribution). In this way, if we sample again the same world, there is no
+need to compute again its contribution to the two probability bounds. Once we
+have a number of samples equal to Samples, we simply return the number of
+samples computed for the lower and upper probability divided by Samples.
+Algorithm 1. Function Sample: computation of the unconditional probability
+from a PASTA program.
+1: function Sample(Query, Samples, Program)
+2:
+sampled ← {}
+3:
+lp ← 0, up ← 0, n ← 0
+4:
+while n ≤ Samples do
+5:
+id ←SampleWorld(Program)
+6:
+n←n+1
+7:
+if id ∈ sampled then
+8:
+up 0 , lp0 ← GetContribution(sampled, id)
+9:
+up ← up + up 0
+10:
+lp ← lp + lp 0
+11:
+else
+12:
+Program d ←SetFacts(Program, id)
+13:
+lp 0 , up 0 ← CheckLowerUpper(Program d )
+14:
+lp ← lp + lp 0
+15:
+up ← up + up 0
+16:
+InsertContribution(sampled, id, lp 0 , up 0 )
+17:
+end if
+18:
+end while
+lp
+up
+19:
+return Samples
+, Samples
+20: end function
+
+ list of sampled worlds
+ Samples is the number of samples
+
+ a world was already sampled
+
+When we need to account also for the evidence, other algorithms should
+be applied, such as rejection sampling. It is described in Algorithm 2: as in
+Algorithm 1, we maintain a list with the already sampled worlds. Moreover, we
+need 4 variables to store the joint lower and upper counters of q and e (lpqe and
+upqe) and ¬q and e (lpnqe and upnqe), see Eq. 1. Then, with the same procedure
+as before, we sample a world. If we have already considered it, we retrieve its
+contribution from the sampled list. If not, we set the probabilistic facts according
+to the sampled choices, compute the contribution to the four values, update them
+accordingly, and store the results. lpqe 0 is 1 if both the evidence and the query
+are present in all the answer sets of the current world, 0 otherwise. upqe 0 is 1
+if both the evidence and the query are present in at least one answer set of the
+current world, 0 otherwise. lpnqe 0 is 1 if the evidence is present and the query
+is absent in all the answer sets of the current world, 0 otherwise. upnqe 0 is 1 if
+the evidence is present and the query is absent in at least one answer set of the
+current world, 0 otherwise. As before, we return the ratio between the number
+of samples combined as in Eq. 1.
+
+Approximate Algorithms for Statistical Probabilities
+
+39
+
+Algorithm 2 . Function RejectionSample: computation of the conditional
+probability from a PASTA program using Rejection sampling.
+1: function RejectionSample(Query, Evidence, Samples, Program)
+2:
+lpqe ← 0, upqe ← 0, lpnqe ← 0, upnqe ← 0, n ← 0, sampled ← {}
+3:
+while n ≤ Samples do
+4:
+id ←SampleWorld(Program)
+5:
+n←n+1
+6:
+if id ∈ sampled then
+7:
+lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 ← GetContribution(sampled, id)
+8:
+lpqe ← lpqe +lpqe0 , upqe ← upqe + upqe 0
+9:
+lpnqe ← lpnqe + lpnqe 0 , upnqe ← upnqe + upnqe 0
+10:
+else
+11:
+Program d ← SetFacts(Program, id)
+12:
+lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 ← CheckLowerUpper(Program d )
+13:
+lpqe ← lpqe +lpqe0 , upqe ← upqe + upqe 0
+14:
+lpnqe ← lpnqe + lpnqe 0 , upnqe ← upnqe + upnqe 0
+15:
+InsertContribution(sampled, id, lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 )
+16:
+end if
+17:
+end while
+lpqe
+upqe
+18:
+return lpqe +
+upnqe , upqe + lpnqe
+19: end function
+
+In addition to rejection sampling, we developed two other algorithms that
+mimic Metropolis Hastings sampling (Algorithm 3) and Gibbs sampling (Algorithm 4). Algorithm 3 proceeds as follows. The overall structure is similar to
+Algorithm 2. However, after sampling a world, we count the number of probabilistic facts set to true (function CountTrueFacts). Then, with function
+CheckContribution we check whether the current world has already been
+considered. If so, we accept it with probability min(1, N0 /N1 ) (line 18), where
+N0 is the number of true probabilistic facts in the previous iteration and N1
+is the number of true probabilistic facts in the current iteration. If the world
+was never considered before, we set the truth values of the probabilistic facts
+in the program (function SetFacts), compute its contribution with function
+CheckLowerUpper, save the values (function InsertContribution), and
+check whether the sample is accepted or not (line 27) with the same criteria just
+discussed. As for rejection sampling, we return the ratio between the number of
+samples combined as in Eq. 1.
+Finally, for Gibbs sampling (Algorithm 4), we ﬁrst sample a world until e
+is true (function TrueEvidence), saving, as before, the already encountered
+worlds. Once we get a world that satisﬁes this requirement, we switch the truth
+values of Block random probabilistic facts (function SwitchBlockValues,
+line 19) and we check the contribution of this new world as in Algorithm 2.
+Also there, the return value is the one described by Eq. 1.
+
+5
+
+Experiments
+
+We implemented the previously described algorithms in Python 3 and we integrated them into the PASTA1 solver [3]. We use clingo [12] to compute the answer
+1
+
+Source code and datasets available at https://github.com/damianoazzolini/pasta.
+
+40
+
+D. Azzolini et al.
+
+Algorithm 3. Function MHSample: computation of the conditional probability
+from a PASTA program using Metropolis Hastings sampling.
+1: function MHSample(Query, Evidence, Samples, Program)
+2:
+sampled ← {}
+3:
+lpqe ← 0, upqe ← 0, lpnqe ← 0, upnqe ← 0, n ← 0, trueFacts 0 ← 0
+4:
+while n ≤ Samples do
+5:
+id ←SampleWorld(Program)
+6:
+n←n+1
+7:
+trueFacts 1 ← CountTrueFacts(id)
+8:
+lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 ←
+9:
+CheckContribution(Program d , trueFacts 0 , trueFacts 1 , id, sampled)
+10:
+lpqe ← lpqe +lpqe0 , upqe ← upqe + upqe 0
+11:
+lpnqe ← lpnqe + lpnqe 0 , upnqe ← upnqe + upnqe 0
+12:
+trueFacts 0 ← trueFacts 1
+13:
+end while
+lpqe
+upqe
+14:
+return lpqe +
+upnqe , upqe + lpnqe
+15: end function
+16: function CheckContribution(Program d , N0 , N1 , id, sampled)
+17:
+if id ∈ sampled then
+18:
+if random < min(1, N0 /N1 ) then
+ random is a random value ∈ [0, 1]
+19:
+return GetContribution(id, sampled)
+20:
+else
+21:
+return 0, 0, 0, 0
+22:
+end if
+23:
+else
+24:
+Program d ← SetFacts(Program, id)
+25:
+lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 ← CheckLowerUpper(Program d )
+26:
+InsertContribution(sampled, id, lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 )
+27:
+if random < min(1, N0 /N1 ) then
+28:
+return lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0
+29:
+else
+30:
+return 0, 0, 0, 0
+31:
+end if
+32:
+end if
+33: end function
+
+sets. To assess the performance, we ran multiple experiments on a computer with
+R
+R
+Xeon
+E5-2630v3 running at 2.40 GHz with 16 Gb of RAM. Execution
+Intel
+times are computed with the bash command time. The reported values are from
+the real ﬁeld.
+We consider two datasets with diﬀerent conﬁgurations. The ﬁrst one, iron,
+contains programs with the structure shown in Example 2. In this case, the size
+of an instance indicates the number of probabilistic facts. The second dataset,
+smoke, describes a network where some people are connected by a probabilistic
+friendship relation. In this case the size of an instance is the number of involved
+people. Some of the people in the network smoke. A conditional states that at
+least 40% of the people that have a friend that smokes are smokers. An example
+of instance of size 5 is
+1
+2
+3
+4
+5
+
+0.5:: friend (a , b ) . 0.5:: friend (b , c ) .
+0.5:: friend (a , d ) . 0.5:: friend (d , e ) .
+0.5:: friend (e , c ) .
+smokes ( b ) . smokes ( d ) .
+( smokes ( Y ) | smokes ( X ) , friend (X , Y ) ) [0.4 ,1].
+
+Approximate Algorithms for Statistical Probabilities
+
+41
+
+Algorithm 4. Function GibbsSample: computation of the conditional probability from a PASTA program using Gibbs sampling.
+1: function GibbsSample(Query, Evidence, Samples, Block , Program)
+2:
+sampledEvidence ← {}, sampledQuery ← {}
+3:
+lpqe ← 0, upqe ← 0, lpnqe ← 0, upnqe ← 0, n ← 0
+4:
+while n ≤ Samples do
+5:
+ev ← false, n ← n + 1
+6:
+while ev is false do
+7:
+id ←SampleWorld(P rogram)
+8:
+if id ∈ sampledEvidence then
+9:
+ev ← sampledEvidence[id]
+10:
+else
+11:
+Program d ← SetFacts(Program, id)
+12:
+if TrueEvidence(Program d ) then
+13:
+ev ← true, sampledEvidence[id] ← true
+14:
+else
+15:
+sampledEvidence[id] ← false
+16:
+end if
+17:
+end if
+18:
+end while
+19:
+id s ←SwitchBlockValues(id, Block , Program, Evidence)
+20:
+if id s ∈ sampled then
+21:
+lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 ← GetContribution(sampled, id)
+22:
+lpqe ← lpqe +lpqe0 , upqe ← upqe + upqe 0
+23:
+lpnqe ← lpnqe + lpnqe 0 , upnqe ← upnqe + upnqe 0
+24:
+else
+25:
+Program d ← SetFacts(Program, id)
+26:
+lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 ← CheckLowerUpper(Program d )
+27:
+lpqe ← lpqe +lpqe0 , upqe ← upqe + upqe 0
+28:
+lpnqe ← lpnqe + lpnqe 0 , upnqe ← upnqe + upnqe 0
+29:
+InsertContribution(sampled, id, lpqe 0 , upqe 0 , lpnqe 0 , upnqe 0 )
+30:
+end if
+31:
+end while
+lpqe
+upqe
+32:
+return lpqe +
+upnqe , upqe + lpnqe
+33: end function
+
+The number of probabilistic facts follows a Barabási-Albert preferential
+attachment model generated with the networkx [13] Python package. The initial
+number of nodes of the graph, n, is the size of the instance while the number of
+edges to connect a new node to an existing one, m, is 3.
+In a ﬁrst set of experiments, we ﬁxed the number of probabilistic facts, for
+iron, and the number of people, for smoke, to 10 and plotted the computed
+lower and upper probabilities and the execution time by increasing the number
+of samples. All the probabilistic facts have probability 0.5. The goal of these
+experiments is to check how many samples are needed to converge and how
+the execution time varies by increasing the number of samples, with a ﬁxed
+program. For the iron dataset, the query q is rusty(1) and the evidence e
+is iron(2). Here, the exact values are P(q) = 0.009765625, P(q) = 0.5, P(q |
+e) = 0.001953125, and P(q | e) = 0.5. For the smoke dataset, the program has
+21 connections (probabilistic facts): node 0 is connected to all the other nodes,
+node 2 with 4, 6, and 8, node 3 with 4, 5, and 7, node 4 with 5, 6, 7, and 9, and
+node 7 with 8 and 9. All the connections have probability 0.5. Nodes 2, 5, 6, 7,
+and 9 certainly smoke. The query q is smokes(8) and the evidence is smokes(4).
+The targets are P(q) = 0.158, P(q) = 0.75, P(q | e) = 0, and P(q | e) = 0.923.
+Results for all the four algorithms are shown in Figs. 1 (iron) and 2 (smoke).
+
+42
+
+D. Azzolini et al.
+
+Fig. 1. Comparison of the sampling algorithms on the iron dataset. Straight lines are
+the results for PASTA while dashed lines for PASOCS.
+
+Fig. 2. Comparison of the sampling algorithms on the smoke dataset. Straight lines
+are the results for PASTA while dashed lines for PASOCS. In Fig. 2a the target line at
+0.75 is for the upper unconditional probability.
+
+For Gibbs sampling, we set the number Block (i.e., number of probabilistic facts
+to resample), to 1. All the algorithms seem to stabilize after a few thousands
+of samples for both datasets. For iron, MH seems to slightly overestimate the
+upper probability. Gibbs and rejection sampling require a few seconds to take
+106 samples, while Metropolis Hastings (MH) requires almost 100 s. However,
+for the smoke dataset, MH and Rejection sampling have comparable execution
+times (more than 100 s for 5 · 105 samples) while Gibbs is the slowest among the
+three. This may be due to a low probability of the evidence.
+We compared our results with PASOCS [23] (after translating by hand the
+probabilistic conditionals in PASP rules). We used the following settings: -n min
+n -n max -1 -ut -1 -p 300 -sb 1 -b 0 where n is the number of considered
+samples, n min is the minimum number of samples, n max is the maximum number of samples (-1 deactivates it), ut is the uncertainty threshold (-1 deactivates
+it), p is the percentile (since they estimate values with gaussians), sb is the number of samples to run at once during sampling, and b is the burnin value for Gibbs
+and Metropolis Hastings sampling (0 deactivates it). We do not select parallel
+
+Approximate Algorithms for Statistical Probabilities
+
+43
+
+Fig. 3. Comparison of Gibbs sampling on the iron dataset.
+
+Fig. 4. Comparison of Gibbs sampling and MH on the smoke dataset.
+
+solving, since PASTA is not parallelized yet (this may be the subject of a future
+work). PASOCS adopts a diﬀerent approach for conditional inference: at each
+iteration, instead of sampling a world, it updates the probabilities of the probabilistic facts and samples a world using these values. In Fig. 1b, the execution
+times of PASOCS for all the tested algorithms are comparable and seem to grow
+exponentially with the number of samples. The lines for rejection and unconditional sampling for PASTA overlap. This also happens for the lines for MH,
+Gibbs, and rejection sampling for PASOCS. PASOCS seems to be slower also
+on the smoke dataset (Fig. 2b), but the diﬀerence with PASTA is smaller. We
+also plotted how PASTA and PASOCS perform in terms of number of samples
+required to converge. In Fig. 3, we compare Gibbs sampling on the iron dataset.
+Here, PASTA seems to be more stable on both lower and upper probability.
+However, even with 5000 samples, both still underestimate the lower probability, even if the values are considerably small. In Fig. 4 we compare PASOCS
+and PASTA on Gibbs sampling and Metropolis Hastings sampling on the iron
+dataset. Also here, PASTA seems more stable, but both algorithms are not completely settled on the real probability after 5000 samples. Finally, Fig. 5 compares
+the unconditional sampling of PASTA and PASOCS on both datasets. Here, the
+results are similar: after approximately 3000 samples, the computed probability
+
+44
+
+D. Azzolini et al.
+
+Fig. 5. Comparison of unconditional sampling on the iron and the smoke datasets.
+
+Fig. 6. Comparison between PASTA and PASOCS by increasing the number of probabilistic facts for the iron dataset.
+
+seems to be stabilized. In another experiment, we ﬁxed the number of samples
+to 1000, increased the size of the instances for the iron dataset, and plot how
+the execution time varies with PASTA and PASOCS. The goal is to check how
+the execution time varies by increasing the number of samples. The query is
+rusty(1). Results are shown in Fig. 6. For PASOCS, we get a memory error
+starting from size 32. PASTA requires approximately 500 s to take 1000 samples
+on a program with the structure of Example 2 with 1500 probabilistic facts.
+Note again that, during sampling, we assume that every world has at least one
+answer set, since if we need to check this, all the worlds must be generated and
+clearly the inference will not scale.
+
+6
+
+Conclusions
+
+In this paper, we propose four algorithms to perform approximate inference,
+both conditional and unconditional, in PASTA programs. We tested the execution time and the accuracy also against the PASOCS solver (after manually
+performing the conversion of probabilistic conditionals). Empirical results show
+that our algorithms reach a comparable accuracy in a lower execution time. As
+future work, we plan to better investigate the convergence of the algorithms and
+to develop approximate methods for abduction [1,2] in PASTA programs.
+
+Approximate Algorithms for Statistical Probabilities
+
+45
+
+References
+1. Azzolini, D., Bellodi, E., Ferilli, S., Riguzzi, F., Zese, R.: Abduction with probabilistic logic programming under the distribution semantics. Int. J. Approx. Reason.
+142, 41–63 (2022). https://doi.org/10.1016/j.ijar.2021.11.003
+2. Azzolini, D., Bellodi, E., Riguzzi, F.: Abduction in (probabilistic) answer set programming. In: Calegari, R., Ciatto, G., Omicini, A. (eds.) Proceedings of the 36th
+Italian Conference on Computational Logic. CEUR Workshop Proceedings, vol.
+3204, pp. 90–103. Sun SITE Central Europe, Aachen, Germany (2022)
+3. Azzolini, D., Bellodi, E., Riguzzi, F.: Statistical statements in probabilistic logic
+programming. In: Gottlob, G., Inclezan, D., Maratea, M. (eds.) Logic Programming and Nonmonotonic Reasoning (LPNMR 2022), LNCS, vol. 13416, pp. 43–55.
+Springer, Cham (2022). https://doi.org/10.1007/978-3-031-15707-3 4
+4. Azzolini, D., Riguzzi, F., Lamma, E.: An analysis of Gibbs sampling for probabilistic logic programs. In: Dodaro, C., et al. (eds.) Workshop on Probabilistic Logic
+Programming (PLP 2020). CEUR-WS, vol. 2678, pp. 1–13. Sun SITE Central
+Europe, Aachen, Germany (2020)
+5. Azzolini, Damiano, Riguzzi, Fabrizio, Masotti, Franco, Lamma, Evelina: A comparison of MCMC sampling for probabilistic logic programming. In: Alviano, Mario,
+Greco, Gianluigi, Scarcello, Francesco (eds.) AI*IA 2019. LNCS (LNAI), vol. 11946,
+pp. 18–29. Springer, Cham (2019). https://doi.org/10.1007/978-3-030-35166-3 2
+6. Baral, C., Gelfond, M., Rushton, N.: Probabilistic reasoning with answer
+sets. Theor. Pract. Log. Prog. 9(1), 57–144 (2009). https://doi.org/10.1017/
+S1471068408003645
+7. Brewka, G., Eiter, T., Truszczyński, M.: Answer set programming at a glance.
+Commun. ACM 54(12), 92–103 (2011). https://doi.org/10.1145/2043174.2043195
+8. Cozman, F.G., Mauá, D.D.: On the semantics and complexity of probabilistic logic
+programs. J. Artif. Intell. Res. 60, 221–262 (2017). https://doi.org/10.1613/jair.
+5482
+9. Cozman, F.G., Mauá, D.D.: The joy of probabilistic answer set programming:
+Semantics, complexity, expressivity, inference. Int. J. Approx. Reason. 125, 218–
+239 (2020). https://doi.org/10.1016/j.ijar.2020.07.004
+10. De Raedt, L., Kimmig, A., Toivonen, H.: ProbLog: a probabilistic Prolog and its
+application in link discovery. In: Veloso, M.M. (ed.) IJCAI 2007, vol. 7, pp. 2462–
+2467. AAAI Press/IJCAI (2007)
+11. Faber, W., Pfeifer, G., Leone, N.: Semantics and complexity of recursive aggregates
+in answer set programming. Artif. Intell. 175(1), 278–298 (2011). https://doi.org/
+10.1016/j.artint.2010.04.002
+12. Gebser, M., Kaminski, R., Kaufmann, B., Schaub, T.: Multi-shot ASP solving
+with clingo. Theory Pract. Logic Program. 19(1), 27–82 (2019). https://doi.org/
+10.1017/S1471068418000054
+13. Hagberg, A.A., Schult, D.A., Swart, P.J.: Exploring network structure, dynamics,
+and function using NetworkX. In: Varoquaux, G., Vaught, T., Millman, J. (eds.)
+Proceedings of the 7th Python in Science Conference, pp. 11–15. Pasadena, CA,
+USA (2008)
+14. Halpern, J.Y.: An analysis of ﬁrst-order logics of probability. Artif. Intell. 46(3),
+311–350 (1990)
+15. Jaeger, M.: Probabilistic reasoning in terminological logics. In: Doyle, J., Sandewall, E., Torasso, P. (eds.) 4th International Conference on Principles of Knowledge
+Representation and Reasoning, pp. 305–316. Morgan Kaufmann (1994). https://
+doi.org/10.1016/B978-1-4832-1452-8.50124-X
+
+46
+
+D. Azzolini et al.
+
+16. Kern-Isberner, G., Thimm, M.: Novel semantical approaches to relational probabilistic conditionals. In: Proceedings of the Twelfth International Conference on
+Principles of Knowledge Representation and Reasoning, pp. 382–392. AAAI Press
+(2010)
+17. Lee, J., Wang, Y.: A probabilistic extension of the stable model semantics. In:
+AAAI Spring Symposia (2015)
+18. Lloyd, J.W.: Foundations of logic programming, 2nd edn. Springer, Heidelberg
+(1987). https://doi.org/10.1007/978-3-642-83189-8
+19. Nickles, Matthias: A tool for probabilistic reasoning based on logic programming
+and ﬁrst-order theories under stable model semantics. In: Michael, Loizos, Kakas,
+Antonis (eds.) JELIA 2016. LNCS (LNAI), vol. 10021, pp. 369–384. Springer,
+Cham (2016). https://doi.org/10.1007/978-3-319-48758-8 24
+20. Riguzzi, F.: Foundations of Probabilistic Logic Programming: Languages, Semantics, Inference and Learning. River Publishers, Gistrup, Denmark (2018)
+21. Sato, T.: A statistical learning method for logic programs with distribution semantics. In: Sterling, L. (ed.) ICLP 1995, pp. 715–729. MIT Press (1995). https://doi.
+org/10.7551/mitpress/4298.003.0069
+22. Totis, P., Kimmig, A., De Raedt, L.: SMProbLog: stable model semantics in
+ProbLog and its applications in argumentation. arXiv preprint arXiv:2110.01990
+(2021)
+23. Tuckey, D., Russo, A., Broda, K.: PASOCS: a parallel approximate solver for probabilistic logic programs under the credal semantics. arXiv preprint arXiv:2105.10908
+(2021)
+24. Wilhelm, M., Kern-Isberner, G., Finthammer, M., Beierle, C.: Integrating typed
+model counting into ﬁrst-order maximum entropy computations and the connection
+to Markov logic networks. In: Barták, R., Brawner, K.W. (eds.) Proceedings of
+the Thirty-Second International Florida Artiﬁcial Intelligence Research Society
+Conference, pp. 494–499. AAAI Press (2019)
+
+Open Access This chapter is licensed under the terms of the Creative Commons
+Attribution 4.0 International License (http://creativecommons.org/licenses/by/4.0/),
+which permits use, sharing, adaptation, distribution and reproduction in any medium
+or format, as long as you give appropriate credit to the original author(s) and the
+source, provide a link to the Creative Commons license and indicate if changes were
+made.
+The images or other third party material in this chapter are included in the
+chapter’s Creative Commons license, unless indicated otherwise in a credit line to the
+material. If material is not included in the chapter’s Creative Commons license and
+your intended use is not permitted by statutory regulation or exceeds the permitted
+use, you will need to obtain permission directly from the copyright holder.
+
+

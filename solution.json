@@ -1,0 +1,181 @@
+{
+  "abstract": "Current neurosymbolic ASP pipelines require manual encoding redesign (for example carry-based formulations) to unlock treewidth-aware compilation gains. This project extends the dual-backend framework by automatically rewriting ASP constraints into semantically equivalent, lower-treewidth forms and dynamically routing each training instance to enumeration or compilation. The core idea is to combine static graph analysis of grounded programs with a semantics-preserving rewrite library and a learned crossover predictor based on treewidth, model-count proxies, and circuit reuse ratio. The expected impact is to remove expert-dependent encoding effort, broaden exact inference to more tasks, and improve training efficiency without sacrificing correctness.",
+  "artifacts": [
+    {
+      "kind": "github_repo",
+      "label": "GitHub Repo",
+      "uri": "https://github.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc"
+    },
+    {
+      "kind": "paper_pdf",
+      "label": "Paper PDF",
+      "uri": "https://raw.githubusercontent.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc/main/paper/main.pdf"
+    },
+    {
+      "kind": "paper_thumbnail",
+      "label": "Paper Thumbnail",
+      "uri": "https://raw.githubusercontent.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc/main/paper/thumbnail.png"
+    },
+    {
+      "kind": "latex_sources",
+      "label": "LaTeX Sources",
+      "uri": "https://github.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc/blob/main/paper/main.tex"
+    },
+    {
+      "kind": "sources",
+      "label": "Sources",
+      "uri": "https://github.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc/blob/main/sources/sources.json"
+    }
+  ],
+  "artifacts_summary": "Exported manuscript package includes compile-ready LaTeX (`paper/main.tex`), bibliography (`paper/references.bib`), compiled PDF/AUX evidence for page-budget auditing, equation-usage map, and synchronized trace/phase-memory updates. Main text spans 11 pages before references, references span 3 pages, and appendix spans 2 pages.",
+  "compute_budget": "TBD",
+  "constraints": [
+    "Rewrites must be semantics-preserving under stable-model semantics.",
+    "Rewrites must not change labels or supervision signals.",
+    "Support default negation, integrity constraints, and common arithmetic/relational patterns.",
+    "Use CPU-only execution profile.",
+    "Control compilation overhead via caching/amortization; fall back to enumeration when reuse is low or structure varies.",
+    "Keep exact inference guarantees while improving training efficiency."
+  ],
+  "context_id": "44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "created_at": "2026-04-16 15:23:27.202803+00:00",
+  "dataset_links": [
+    "MNIST sum-k (including larger k)",
+    "Handwritten Formula (length-3 and length-5)",
+    "4x4 Sudoku",
+    "ordering/less-than",
+    "counting",
+    "shortest path on random graph families."
+  ],
+  "difficulty": "Frontier",
+  "domain": "Neurosymbolic AI and Logic Reasoning",
+  "evaluation_plan": "Evaluate against manual baselines (naive encoding + fixed backend and hand-crafted carry-style encoding where available) on benchmark suites. Report end-to-end training time, exact inference correctness, and task accuracy; include ablations for rewrite strategy, router threshold/calibration, and caching/reuse effects. Assess generalization and robustness by varying instance structure and low-reuse regimes that should trigger enumeration fallback. Include uncertainty-aware error analysis for router decisions near crossover boundaries.",
+  "expected_artifacts": [
+    "Paper",
+    "Code",
+    "Package"
+  ],
+  "full_description": "Scope: Build an automated optimization layer on top of a NeurASP-style training loop with two exact backends (stable-model enumeration and d-DNNF compilation). The system will analyze grounded ASP programs and observations, generate semantics-preserving candidate rewrites, estimate post-rewrite treewidth and circuit reuse potential, and route each observation or program family to enumeration or compilation using calibrated crossover features. Resource context from the uploaded treewidth-aware neurosymbolic ASP reference indicates a dual-backend baseline, treewidth-sensitive complexity behavior, and carry-style encoding as a concrete low-treewidth design pattern; this project extends that baseline toward automated rewriting and routing. Constraints include preserving stable-model semantics, preserving task labels/supervision signals, supporting default negation/integrity constraints/arithmetic-relational patterns, and controlling compilation overhead using caching and amortization with fallback to enumeration when reuse is low or structure varies. Success focus is reduced end-to-end training time with exact inference and maintained task accuracy versus naive fixed-backend and hand-crafted carry-style baselines.",
+  "goals": [
+    "Design an algorithmic rewrite engine with formally specified semantics-preserving ASP transformations.",
+    "Develop a backend routing policy that predicts crossover between stable-model enumeration and d-DNNF compilation using treewidth and model-count/reuse proxies.",
+    "Benchmark runtime and accuracy on MNIST sum-k, handwritten formula evaluation, 4x4 Sudoku, ordering/less-than, counting, and shortest-path graph families.",
+    "Run ablations quantifying rewrite quality and router decisions versus runtime, exactness, and task accuracy.",
+    "Release reproducible code, configurations, logs, and package artifacts."
+  ],
+  "key_terms": [
+    "stable-model semantics",
+    "treewidth-aware compilation",
+    "algebraic model counting",
+    "d-DNNF",
+    "backend crossover prediction",
+    "semantic-preserving rewrite library",
+    "grounded ASP graph analysis",
+    "circuit reuse ratio",
+    "ablation",
+    "baseline",
+    "optimization",
+    "generalization",
+    "robustness",
+    "algorithm",
+    "pseudocode",
+    "uncertainty"
+  ],
+  "original_problem": {
+    "compute_budget": "TBD",
+    "constraints": [
+      "Rewrites must be semantics-preserving under stable-model semantics.",
+      "Rewrites must not change labels or supervision signals.",
+      "Support default negation, integrity constraints, and common arithmetic/relational patterns.",
+      "Use CPU-only execution profile.",
+      "Control compilation overhead via caching/amortization; fall back to enumeration when reuse is low or structure varies.",
+      "Keep exact inference guarantees while improving training efficiency."
+    ],
+    "dataset_links": [
+      "MNIST sum-k (including larger k)",
+      "Handwritten Formula (length-3 and length-5)",
+      "4x4 Sudoku",
+      "ordering/less-than",
+      "counting",
+      "shortest path on random graph families."
+    ],
+    "difficulty": "Frontier",
+    "domain": "Neurosymbolic AI and Logic Reasoning",
+    "evaluation_plan": "Evaluate against manual baselines (naive encoding + fixed backend and hand-crafted carry-style encoding where available) on benchmark suites. Report end-to-end training time, exact inference correctness, and task accuracy; include ablations for rewrite strategy, router threshold/calibration, and caching/reuse effects. Assess generalization and robustness by varying instance structure and low-reuse regimes that should trigger enumeration fallback. Include uncertainty-aware error analysis for router decisions near crossover boundaries.",
+    "expected_artifacts": [
+      "Paper",
+      "Code",
+      "Package"
+    ],
+    "full_description": "Scope: Build an automated optimization layer on top of a NeurASP-style training loop with two exact backends (stable-model enumeration and d-DNNF compilation). The system will analyze grounded ASP programs and observations, generate semantics-preserving candidate rewrites, estimate post-rewrite treewidth and circuit reuse potential, and route each observation or program family to enumeration or compilation using calibrated crossover features. Resource context from the uploaded treewidth-aware neurosymbolic ASP reference indicates a dual-backend baseline, treewidth-sensitive complexity behavior, and carry-style encoding as a concrete low-treewidth design pattern; this project extends that baseline toward automated rewriting and routing. Constraints include preserving stable-model semantics, preserving task labels/supervision signals, supporting default negation/integrity constraints/arithmetic-relational patterns, and controlling compilation overhead using caching and amortization with fallback to enumeration when reuse is low or structure varies. Success focus is reduced end-to-end training time with exact inference and maintained task accuracy versus naive fixed-backend and hand-crafted carry-style baselines.",
+    "goals": [
+      "Design an algorithmic rewrite engine with formally specified semantics-preserving ASP transformations.",
+      "Develop a backend routing policy that predicts crossover between stable-model enumeration and d-DNNF compilation using treewidth and model-count/reuse proxies.",
+      "Benchmark runtime and accuracy on MNIST sum-k, handwritten formula evaluation, 4x4 Sudoku, ordering/less-than, counting, and shortest-path graph families.",
+      "Run ablations quantifying rewrite quality and router decisions versus runtime, exactness, and task accuracy.",
+      "Release reproducible code, configurations, logs, and package artifacts."
+    ],
+    "key_terms": [
+      "stable-model semantics",
+      "treewidth-aware compilation",
+      "algebraic model counting",
+      "d-DNNF",
+      "backend crossover prediction",
+      "semantic-preserving rewrite library",
+      "grounded ASP graph analysis",
+      "circuit reuse ratio",
+      "ablation",
+      "baseline",
+      "optimization",
+      "generalization",
+      "robustness",
+      "algorithm",
+      "pseudocode",
+      "uncertainty"
+    ],
+    "problem_type": "Open Question",
+    "related_links": [
+      "/api/files/916b9a92-1d9f-4142-9fcf-294a8d55db91?name=Treewidth_Aware_Neurosymbolic_ASPvia_Algebraic_Model_Counting__2_.pdf"
+    ],
+    "request_text": "Title: AutoTW-ASP: Automatic Low-Treewidth Encoding Synthesis and Backend Routing for Neurosymbolic ASP\nAbstract: Current neurosymbolic ASP pipelines require manual encoding redesign (for example carry-based formulations) to unlock treewidth-aware compilation gains. This project extends the dual-backend framework by automatically rewriting ASP constraints into semantically equivalent, lower-treewidth forms and dynamically routing each training instance to enumeration or compilation. The core idea is to combine static graph analysis of grounded programs with a semantics-preserving rewrite library and a learned crossover predictor based on treewidth, model-count proxies, and circuit reuse ratio. The expected impact is to remove expert-dependent encoding effort, broaden exact inference to more tasks, and improve training efficiency without sacrificing correctness.\nFull Description: Scope: Build an automated optimization layer on top of a NeurASP-style training loop with two exact backends (stable-model enumeration and d-DNNF compilation). The system will (1) analyze grounded ASP programs and observations, (2) generate candidate rewrites that preserve stable-model semantics, (3) estimate post-rewrite treewidth and reuse potential, and (4) select the backend per observation or program family using a calibrated crossover policy.\n\nConstraints: Rewrites must be semantics-preserving under stable-model semantics and must not change task labels or supervision signals. The method must support programs with default negation, integrity constraints, and common arithmetic/relational patterns used in neurosymbolic datasets. Compilation overhead must be controlled through caching and amortization; when reuse is low or structure varies heavily, the system should fall back to enumeration.\n\nSuccess criteria: Compared with a strong manual baseline (naive encoding + fixed backend, and hand-crafted carry-style encoding where available), the method should reduce end-to-end training time while maintaining exact inference and task accuracy. The project should also show that automatic rewrites recover a substantial fraction of the gains previously achieved only through manual encoding design.\n\nDeliverables: (1) a rewrite engine with formally specified transformation rules, (2) a backend router with explicit decision features and thresholds, (3) a benchmark suite across addition, formula evaluation, Sudoku, ordering, counting, and shortest-path variants, (4) an ablation report on rewrite quality vs. runtime/accuracy, and (5) reproducible code, configs, and logs.\nProblem Type: Open Question\nDifficulty: Frontier\nDomain: Neurosymbolic AI and Logic Reasoning\nOriginator: Admin\nCompute Budget: TBD\nRequired Accelerator: CPU only available\nTarget Deadline: Open\nTags: asp, neurosymbolic, knowledge compilation, treewidth, d-dnnf, model counting, automatic rewriting, exact inference\nCategories: Neurosymbolic AI and Logic Reasoning\nExpected Artifacts: Paper, Code, Package\nRelated Links: /api/files/916b9a92-1d9f-4142-9fcf-294a8d55db91?name=Treewidth_Aware_Neurosymbolic_ASPvia_Algebraic_Model_Counting__2_.pdf\nDataset Links: MNIST sum-k (including larger k), Handwritten Formula (length-3 and length-5), 4x4 Sudoku, ordering/less-than, counting, shortest path on random graph families.",
+    "tags": [
+      "asp",
+      "neurosymbolic",
+      "knowledge compilation",
+      "treewidth",
+      "d-dnnf",
+      "model counting",
+      "automatic rewriting",
+      "exact inference"
+    ],
+    "target_deadline": "Open"
+  },
+  "paper_pdf_url": "https://raw.githubusercontent.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc/main/paper/main.pdf",
+  "paper_thumbnail_url": "https://raw.githubusercontent.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc/main/paper/thumbnail.png",
+  "parent_run_id": null,
+  "pipeline_id": "44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "preview_run_id": "44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "problem_type": "Open Question",
+  "published_run_id": "44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "related_links": [
+    "/api/files/916b9a92-1d9f-4142-9fcf-294a8d55db91?name=Treewidth_Aware_Neurosymbolic_ASPvia_Algebraic_Model_Counting__2_.pdf"
+  ],
+  "repo_url": "https://github.com/alphaomega-labs/run-44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "request_text": "Title: AutoTW-ASP: Automatic Low-Treewidth Encoding Synthesis and Backend Routing for Neurosymbolic ASP\nAbstract: Current neurosymbolic ASP pipelines require manual encoding redesign (for example carry-based formulations) to unlock treewidth-aware compilation gains. This project extends the dual-backend framework by automatically rewriting ASP constraints into semantically equivalent, lower-treewidth forms and dynamically routing each training instance to enumeration or compilation. The core idea is to combine static graph analysis of grounded programs with a semantics-preserving rewrite library and a learned crossover predictor based on treewidth, model-count proxies, and circuit reuse ratio. The expected impact is to remove expert-dependent encoding effort, broaden exact inference to more tasks, and improve training efficiency without sacrificing correctness.\nFull Description: Scope: Build an automated optimization layer on top of a NeurASP-style training loop with two exact backends (stable-model enumeration and d-DNNF compilation). The system will (1) analyze grounded ASP programs and observations, (2) generate candidate rewrites that preserve stable-model semantics, (3) estimate post-rewrite treewidth and reuse potential, and (4) select the backend per observation or program family using a calibrated crossover policy.\n\nConstraints: Rewrites must be semantics-preserving under stable-model semantics and must not change task labels or supervision signals. The method must support programs with default negation, integrity constraints, and common arithmetic/relational patterns used in neurosymbolic datasets. Compilation overhead must be controlled through caching and amortization; when reuse is low or structure varies heavily, the system should fall back to enumeration.\n\nSuccess criteria: Compared with a strong manual baseline (naive encoding + fixed backend, and hand-crafted carry-style encoding where available), the method should reduce end-to-end training time while maintaining exact inference and task accuracy. The project should also show that automatic rewrites recover a substantial fraction of the gains previously achieved only through manual encoding design.\n\nDeliverables: (1) a rewrite engine with formally specified transformation rules, (2) a backend router with explicit decision features and thresholds, (3) a benchmark suite across addition, formula evaluation, Sudoku, ordering, counting, and shortest-path variants, (4) an ablation report on rewrite quality vs. runtime/accuracy, and (5) reproducible code, configs, and logs.\nProblem Type: Open Question\nDifficulty: Frontier\nDomain: Neurosymbolic AI and Logic Reasoning\nOriginator: Admin\nCompute Budget: TBD\nRequired Accelerator: CPU only available\nTarget Deadline: Open\nTags: asp, neurosymbolic, knowledge compilation, treewidth, d-dnnf, model counting, automatic rewriting, exact inference\nCategories: Neurosymbolic AI and Logic Reasoning\nExpected Artifacts: Paper, Code, Package\nRelated Links: /api/files/916b9a92-1d9f-4142-9fcf-294a8d55db91?name=Treewidth_Aware_Neurosymbolic_ASPvia_Algebraic_Model_Counting__2_.pdf\nDataset Links: MNIST sum-k (including larger k), Handwritten Formula (length-3 and length-5), 4x4 Sudoku, ordering/less-than, counting, shortest path on random graph families.",
+  "root_run_id": "44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "run_id": "44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "session_id": "44ba8fc6-b2d3-42b8-a012-4e738f2774bc",
+  "tags": [
+    "asp",
+    "neurosymbolic",
+    "knowledge compilation",
+    "treewidth",
+    "d-dnnf",
+    "model counting",
+    "automatic rewriting",
+    "exact inference"
+  ],
+  "target_deadline": "Open",
+  "title": "AutoTW-ASP: Automatic Low-Treewidth Encoding Synthesis and Backend Routing for Neurosymbolic ASP",
+  "updated_at": "2026-04-16 20:36:06.946641+00:00"
+}

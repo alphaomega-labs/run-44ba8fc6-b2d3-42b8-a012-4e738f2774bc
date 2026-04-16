@@ -1,0 +1,1888 @@
+TPLP : Page 1–26.
+
+© The Author(s), 2024. Published by Cambridge University Press 2024
+
+1
+
+arXiv:2408.11371v1 [cs.AI] 21 Aug 2024
+
+doi:10.1017/xxxxx
+
+Solving Decision Theory Problems with Probabilistic
+Answer Set Programming
+DAMIANO AZZOLINI
+Department of Environmental and Prevention Sciences – University of Ferrara, Ferrara, Italy
+(e-mail: damiano.azzolini@unife.it)
+
+ELENA BELLODI
+Department of Engineering – University of Ferrara, Ferrara, Italy
+(e-mail: elena.bellodi@unife.it)
+
+RAFAEL KIESEL
+TU Wien, Wien, Austria
+(e-mail: rafael.kiesel@web.de)
+
+FABRIZIO RIGUZZI
+Department of Mathematics and Computer Science – University of Ferrara, Ferrara, Italy
+(e-mail: fabrizio.riguzzi@unife.it)
+
+Abstract
+Solving a decision theory problem usually involves ﬁnding the actions, among a set of possible
+ones, which optimize the expected reward, possibly accounting for the uncertainty of the environment. In this paper, we introduce the possibility to encode decision theory problems with
+Probabilistic Answer Set Programming under the credal semantics via decision atoms and utility
+attributes. To solve the task we propose an algorithm based on three layers of Algebraic Model
+Counting, that we test on several synthetic datasets against an algorithm that adopts answer
+set enumeration. Empirical results show that our algorithm can manage non trivial instances of
+programs in a reasonable amount of time. Under consideration in Theory and Practice of Logic
+Programming (TPLP).
+KEYWORDS: Probabilistic Answer Set Programming, Decision Theory, Statistical Relational
+Artiﬁcial Intelligence, Credal Semantics, Algebraic Model Counting.
+
+1 Introduction
+Logic-based languages are well-suited to model complex domains, since they allow the
+representation of complex relations among the involved objects. Probabilistic logic languages, such as ProbLog (De Raedt et al. 2007) and Probabilistic Answer Set Programming under the credal semantics (Cozman and Mauá 2020), represent uncertain
+data with probabilistic facts (Sato 1995), i.e., facts with an associated probability. The
+former is based on the Prolog language (Lloyd 1987), while the latter adopts Answer Set Programming (ASP) (Brewka et al. 2011). ASP has been proved effective in
+representing hard combinatorial tasks, thanks to expressive constructs such as aggregates (Alviano and Faber 2018). Moreover, several extensions have been proposed for
+
+2
+
+Cambridge Author
+
+managing uncertainty also through weighted rules (Lee and Wang 2016), increasing even
+further the possible application scenarios.
+Usually, decision theory (DT) problems are composed of a set of possible actions, a
+selection of which define a strategy, and a set of utility attributes, that indicate the utility (i.e., a reward, possibly negative) of completing a particular task. The goal is to find
+the strategy that optimizes the overall expected utility. Expressing DT problems with
+(probabilistic) logic languages allows the user to find the best action to take in uncertain
+complex domains. While DTProbLog (Van den Broeck et al. 2010) is a ProbLog extension that solves DT tasks represented with a ProbLog program, no tool, to the best of our
+knowledge, is available to solve them with a probabilistic answer set language. We believe
+that a (probabilistic) ASP-based tool, by providing expressive syntactic constructs such
+as aggregates and choice rules, would be of great support in complex environments. For
+example, we may be interested in modelling a viral marketing scenario, where the goal
+is to select a set of people to target with specific ads to maximize sales. In this scenario,
+uncertainty could come from the shopping behavior of individuals.
+In this paper we close this gap and introduce decision theory problems in Probabilistic
+Answer Set Programming under the credal semantics (DTPASP). In particular, we extend
+Probabilistic Answer Set Programming under the credal semantics (PASP) with decision
+atoms and utility attributes (Van den Broeck et al. 2010). Every subset of decision atoms
+defines a different strategy, i.e., a different set of actions that can be performed in the
+domain of interest. In the viral marketing example, the decisions are whether to target
+an individual with an ad. However, there is uncertainty on the actual effectiveness of
+the targeting action. At the same time, targeting a person involves a cost that can be
+represented with a utility attribute with a negative reward. The fact that a person buys
+a product, instead, is associated with a positive reward. Moreover, there can be other
+factors to consider, such as preferences among the different possible items that can be
+bought which can be conveniently represented using ASP.
+In PASP, since each possible world can have multiple models, queries are associated
+with probability ranges indicated by a lower and an upper probability, instead of point
+values. Similarly, in DTPASP, we need to consider lower and upper rewards, and look for
+the strategies that maximize either of the two. So a solution of a decision theory problem
+expressed with DTPASP is composed of two strategies.
+We have developed two algorithms to solve the task of finding the strategy that maximizes the lower expected reward and the strategy that maximizes the upper expected
+reward, together with the values of these rewards. A first algorithm is based on answer
+sets enumeration. This can be adopted only on small domains, so we consider it as a baseline. We propose a second algorithm, based on three layers of Algebraic Model Counting
+(AMC) (Kimmig et al. 2017) that adopts knowledge compilation (Darwiche and Marquis
+2002) to speed up the inference process. Empirical results show that the latter algorithm
+is significantly faster than the one based on enumeration, and can handle domains of non
+trivial size.
+The paper is structured as follows: in Section 2 we briefly discuss background knowledge. Section 3 discusses DTProbLog, a framework to solve decision theory problems in
+Probabilistic Logic Programming. Section 4 illustrates the task of Second Level Algebraic
+Model Counting. Section 5 introduces DTPASP together with the optimization task to
+solve. In Section 6 we describe the algorithms to solve the task that we test against the
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+3
+
+baseline in Section 7. Section 8 surveys some of the related works and Section 9 concludes
+the paper.
+
+2 Background
+This section introduces the basic concepts of Answer Set Programming and Probabilistic
+Answer Set Programming.
+2.1 Answer Set Programming
+In the following, we will use the verbatim font to denote code that can be executed with
+a standard ASP solver. Here we consider a subset of ASP (Brewka et al. 2011). An ASP
+program (or simply an ASP) is a finite set of disjunctive rules. A disjunctive rule (or
+simply rule) is of the form
+h1 ; . . . ; hm : − b 1 , . . . b n .
+| {z }
+| {z }
+head
+
+body
+
+where every hi is an atom and every bi is a literal. We consider only safe rules, where
+every variable in the head also appears in a positive literal in the body. This is a standard
+requirement in ASP. If the head is empty, the rule is called a constraint, if the body is
+empty and there is only one atom in the head, the rule is called a fact, and if there
+is only one atom in the head with one or more literals in the body the rule is called
+normal. A choice rule is of the form 0{a}1 : − b1 , . . . , bn and indicates that the atom a
+can be selected or not if the body is true. Usually, we will omit 0 and 1 and consider
+them implicit. ASP allows the use of aggregate atoms (Alviano and Faber 2018) in the
+body. We consider aggregates of the form #ϕ{ǫ0 ; . . . ; ǫn } δg where g is called guard and
+can be either a constant or a variable, δ is a comparison arithmetic operator, ϕ is an
+aggregate function symbol, and ǫ0 , . . . , ǫn is a set of expressions where each ǫi has the
+form t1 , . . . , tn : F and each ti is a term whose variables appear in the conjunction of
+literals F . An example of aggregate atom is #count{A : p(A)} = 2, that is true if the
+number of ground substitutions for A that make p(A) true is 2. Here, 2 is the guard,
+and #count is the aggregate function symbol. The primal graph of a ground answer set
+program P is such that there is one vertex for each atom appearing in P and there is an
+undirected edge between two vertices if the corresponding atoms appear simultaneously
+in at least one rule of P.
+The semantics of ASP is based on the concept of answer set, also called stable model.
+With BP we denote the Herbrand base of an answer set program P, i.e., the set of
+ground atoms that can be constructed with the symbols in P. A variable is called local
+to an aggregate if it appears only in the considered aggregate; if instead it occurs in at
+least one literal not involved in aggregations, it is called global. The grounding of a rule
+with aggregates proceeds in two steps, by first replacing global variables with ground
+terms, and then replacing local variables appearing in aggregates with ground terms. An
+interpretation I of P is a subset of BP . An aggregate is true in an interpretation I if
+the evaluation of the aggregate function under I satisfies the guards. An interpretation
+satisfies a ground rule if at least one of the hi s is true in it when all the bi s are true
+in it. A model of P is an interpretation that satisfies all the groundings of all the rules
+
+4
+
+Cambridge Author
+
+of P. Given a ground program Pg and an interpretation I, by removing from Pg of
+P all the rules where at least one of the bi s is false in an interpretation I we get the
+reduct (Faber et al. 2004) of Pg with respect to I. An answer set (or stable model) for
+a program P is an interpretation that is a minimal (under set inclusion) model of the
+reduct of the grounding Pg of P. We indicate with AS(P) the set of all the answer sets of
+a program P. An ASP usually has multiple answer sets. However, we may be interested
+only in the projective solutions (Gebser et al. 2009) onto a set of ground atoms B, which
+are given by the set ASB (P) = {A ∩ B | A ∈ AS(P)}.
+To clarify these concepts, consider the following example:
+Example 1
+The following program P has, respectively, two choice rules, a normal rule, and a disjunctive rule.
+{a}.
+{b}.
+qr :- a.
+qr ; nqr:- b.
+The program has 5 answer sets: AS(P) = {{}, {a, qr}, {b, qr}, {b, qr, a}, {b, nqr}}. If we
+project the solutions onto the qr and a atoms we get 3 answer sets: {{}, {a, qr}, {qr}}.
+2.2 Probabilistic Answer Set Programming (PASP)
+PASP extends ASP by representing uncertainty with weights (Lee and Wang 2016) or
+probabilities (Cozman and Mauá 2016) associated with facts. Here we consider PASP
+under the credal semantics (CS) (Cozman and Mauá 2016). We will use the acronym
+PASP to also denote a probabilistic answer set program, the intended meaning will be
+clear from the context.
+PASP allows probabilistic facts of the form (De Raedt et al. 2007) Πi :: fi where
+Πi ∈ [0, 1] and fi is an atom. We only consider ground probabilistic facts. Moreover,
+we require that probabilistic facts cannot appear in the head of rules, a property called
+disjoint condition (Sato 1995). Every possible subset of probabilistic facts (there are
+2n of them, where n is the number of probabilistic facts) identifies a world w, i.e., an
+ASP obtained by adding the atom of the selected probabilistic facts to the rules of the
+program. Each world w is assigned a probability computed as
+Y
+Y
+P (w) =
+Πi ·
+(1 − Πi ).
+(1)
+fi ∈w
+
+fi 6∈w
+
+With this setting, we have two levels to consider: at the first level, we need to consider
+the worlds, each with an associated probability. At the second level, for each world we
+have one or more answer sets. Since a world may have more than one model, in order to
+assign a probability to queries we need to decide how the probability mass of the world
+is distributed on its answer sets. We can choose a particular distribution for the answer
+sets of a world, such as a uniform (Totis et al. 2023) or a distribution that maximizes
+the entropy (Kern-Isberner and Thimm 2010). However, here we follow the more general
+path of the credal semantics and we refrain from assuming a certain distribution for
+the answer sets of a world. This implies that queries are associated with probability
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+5
+
+ranges instead of point values. Under this semantics, the probability of a query q (i.e., a
+conjunction of ground literals), P (q), is associated with a probability range [P (q), P (q)]
+where the lower and upper bounds are computed as:
+X
+X
+P (wi ), P (q) =
+P (wi ).
+(2)
+P (q) =
+wi |∀m∈AS(wi ), m|=q
+
+wi |∃m∈AS(wi ), m|=q
+
+In other words, the lower bound (or lower probability) P (q) is given by the sum of the
+probabilities of the worlds where the query is true in all answer sets and the upper bound
+(or upper probability) P (q) is given by the sum of the probabilities of the worlds where
+the query is true in at least one answer set. That is, a world contributes to both the lower
+and upper probability if the query is true in all of its answer sets while it contributes
+only to the upper probability if the query is true only in some of the answer sets. Note
+that P (q) = 1 − P (not q) and P (q) = 1 − P (not q): this is true if every world has at least
+one answer set, otherwise inconsistencies must be managed (see the discussion below).
+To clarify this, consider the following illustrative example:
+Example 2
+The following program has two probabilistic facts, a and b, with probabilities of 0.3 and
+0.4, respectively.
+0.3::a.
+0.4::b.
+qr :- a.
+qr ; nqr:- b.
+There are 22 = 4 worlds, listed in Table 1. Consider the query qr. Call w0 the world
+where both a and b are false, w1 the world where a is true and b is false, w2 the world
+where b is true and a is false, and w3 the world where both a and b are true. P (w0 ) =
+(1 − 0.3) · (1 − 0.4) = 0.42, P (w1 ) = 0.3 · (1 − 0.4) = 0.18, P (w2 ) = (1 − 0.3) · 0.4 = 0.28,
+and P (w3 ) = 0.3 · 0.4 = 0.12. Note that the sum of the probabilities of the worlds equals
+1. For w0 , AS(w0 ) = {{}}, the query is false (not present) in the answer set {} so we
+do not have a contribution to any of the probabilities. For w1 , AS(w1 ) = {{a, qr}}, the
+query is true in the only answer set, so we have a contribution of P (w1 ) to both the lower
+and upper probability. For w2 , AS(w2 ) = {{b, qr}, {b, nqr}}, the query is true in only one
+of the two answer sets, so we have a contribution of P (w2 ) only to the upper probability.
+For w3 , AS(w3 ) = {{a, b, qr}}, the query is true in all the answer sets (there is only one)
+and we have a contribution of P (w3 ) to both the lower and upper probability. Overall,
+P (qr) = [P (w1 ) + P (w3 ), P (w1 ) + P (w2 ) + P (w3 )] = [0.3, 0.58]. Note that the set of all
+the answer sets of the worlds is the same as Example 1 (5 answer sets in total).
+The credal semantics requires that every world has at least one answer set, i.e., it is
+satisfiable. If this does not hold, some of the probability mass, that is associated with the
+inconsistent worlds, is lost, since it is not considered neither in the formula for the lower
+nor in the formula for the upper probability (Equation (2)). Let us denote with P (inc)
+the probability of the inconsistent worlds, computed as
+X
+P (wi ).
+(3)
+P (inc) =
+wi s.t. |AS(wi )|=0
+
+6
+
+Cambridge Author
+
+Table 1: Worlds and corresponding answer sets for Example 2. The probabilities of the
+worlds sum up to 1.
+World id
+
+Probabilistic Facts
+
+Answer Sets
+
+P (w)
+
+w0
+w1
+w2
+w3
+
+{}
+{a}
+{b}
+{a, b}
+
+{{}}
+{{a, qr}}
+{{b, qr}, {b, nqr}}
+{{a, b, qr}}
+
+0.42
+0.18
+0.28
+0.12
+
+We consider an approach also adopted in smProbLog (Totis et al. 2023): the probability
+of the inconsistent worlds, P (inc), is treated as a third probability value, in addition
+to the lower and upper probability. In this way, P (q) = 1 − P (not q) − P (inc) and
+P (q) = 1 − P (not q) − P (inc). In this case, if all the worlds are inconsistent, both the
+lower and upper probability are 0. Let us clarify this with an example:
+Example 3
+Consider Example 2 with an additional constraint:
+0.3::a.
+0.4::b.
+qr :- a.
+qr ; nqr :- b.
+:- a, b.
+Here, the constraint makes the world w3 of Table 1 inconsistent as the answer set {a, b, qr}
+violates the constraints. Thus P (inc) = P (w3 ) = 0.12. Consider the query qr. We have
+P (qr) = P (w1 ) = 0.18, P (qr) = P (w1 ) + P (w2 ) = 0.18 + 0.28 = 0.46, P (not qr) =
+P (w0 ) = 0.42, and P (not qr) = P (w0 ) + P (w2 ) = 0.7. Now note that P (qr) = 1 −
+P (not qr) − P (inc) = 1 − 0.7 − 0.12 = 0.18.
+
+3 DTProbLog
+DTProbLog extends the ProbLog language with a set D of (possibly non-ground) decision
+atoms represented with the syntax ? :: d where d is an atom, and a set U of utility
+attributes of the form u → r, where r ∈ R is the reward obtained when the utility
+atom u is satisfied. In the rest of the paper, we will use the terms utility and reward
+interchangeably and we will use the notation utility(u, r) in code snippets to denote
+utility attributes. A set of decision atoms defines a strategy σ. There are 2|D| possible
+strategies. A DTProbLog program is a tuple (P, U, D) where P is a ProbLog program,
+U is a set of utility attributes, and D a set of decision atoms. Given a strategy σ, adding
+all decision atoms from σ to P yields a ProbLog program Pσ . The utility of a strategy
+σ, Util(σ), is given by:
+X
+Util(σ) =
+P (wσ ) · R(wσ )
+(4)
+wσ ∈Pσ
+
+where
+
+R(wσ ) =
+
+X
+
+(u→r)∈U, wσ |=u
+
+r.
+
+(5)
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+7
+
+That is, the utility of a strategy σ is the sum of the probabilities of the worlds wσ of the
+ProbLog program Pσ identified by σ multiplied by the reward of each world. The reward
+of a world w, R(w), is computed as the sum of the rewards of the utility attributes true
+in w. Equivalently, the task can also be expressed as:
+X
+X
+X
+Pσ (w)
+(6)
+r·
+r · Pσ (u) =
+Util(σ) =
+(u→r)∈U
+
+(u→r)∈U
+
+w|=u
+
+where Pσ (w) is computed with Equation (1) by considering the ProbLog program Pσ .
+The goal of the decision theory task is to find the strategy that maximizes the utility,
+i.e.,
+σ ∗ = arg max Util(σ).
+
+(7)
+
+σ
+
+To clarify, consider Example 4:
+Example 4
+The following DTProbLog program has two probabilistic facts, two decision atoms, and
+three utility attributes.
+0.1::a.
+0.7::b.
+? :: da.
+? :: db.
+q :- da, a.
+q :- db, b.
+utility(q,4).
+utility(da,-3).
+utility(db,-2).
+There are 22 = 4 possible strategies that we indicate with σ∅ , σda , σdb , and σdadb , each
+one defining a different ProbLog program. With σ∅ = {}, both decision atoms are not
+selected and we get a utility of 0. With σda = {da}, we get P (q) = 0.1, P (da) = 1, so
+Util (σda ) = 0.1 · 4 − 1 · 3 = −2.6. With σdb = {db}, we get P (q) = 0.7, P (db) = 1, so
+Util (σdb ) = 0.7 · 4 − 1 · 2 = 0.8. With σdadb = {da, db}, we get P (q) = 0.73, P (da) = 1,
+P (db) = 1, so Util (σdadb ) = 0.73 · 4 − 1 · 2 − 1 · 3 = −2.08. Overall, the strategy that
+maximizes the utility is σdb = {db}.
+A DTProbLog program is converted into a compact form based on Algebraic Decision Diagram (ADD) (Bahar et al. 1997) with a process called knowledge compilation (Darwiche and Marquis 2002), extensively adopted in Probabilistic Logic Programming (De Raedt et al. 2007; Riguzzi 2022). ADDs are an extension of Binary Decision
+Diagrams (BDDs) (Akers 1978). BDDs are rooted directed acyclic graphs where there are
+only two terminal nodes, 0 and 1. Every internal node (called decision node) is associated
+with a Boolean variable and has two children, one associated with the assignment true to
+the variable represented by the node and one associated with false. Several additional imposed properties such as variable ordering allow one to compactly represent large search
+spaces, even if finding the optimal ordering of the variables that minimize the size of the
+BDD is a hard task (Meinel and Slobodová 1994). In ADDs, leaf nodes may be associated
+
+8
+
+Cambridge Author
+
+with elements belonging to a set of constants (for example natural numbers) instead of
+only 0 and 1, that has been proved effective in multiple scenarios (Bahar et al. 1997).
+
+4 Second Level Algebraic Model Counting
+Kiesel et al. (2022) introduced Second Level Algebraic Model Counting (2AMC), needed
+to solve tasks such as MAP inference (Shterionov et al. 2015) and Decision theoretic
+inference (Van den Broeck et al. 2010), in Probabilistic Logic Programming, and inference in smProbLog (Totis et al. 2023) programs. These problems are characterized by
+the need for two levels of Algebraic Model Counting (2AMC) (Kimmig et al. 2017).
+The ingredients of a 2AMC problem are:
+• a propositional theory Π;
+• a partition (Vi , Vo ) of the variables in Π;
+• two commutative semirings (Gondran and Minoux 2008) Ri = (Ri , ⊕i , ⊗i , ni⊕ , ni⊗ )
+and Ro = (Ro , ⊕o , ⊗o , no⊕ , no⊗ );
+• two weight functions, wi and wo , associating each literal of the program with a
+weight; and
+• a transformation function f mapping the values of Ri to those of Ro
+Let us denote with T the tuple (Π, Vi , Vo , Ri , Ro , wi , wo , f ). The task requires solving:
+Oi
+Mi
+Oo
+Mo
+wi (b))
+(8)
+wo (a) ⊗o f (
+2AM C(T ) =
+Io ∈µ(Vo )
+
+a∈Io
+
+Ii ∈ϕ(Π|Io )
+
+b∈Ii
+
+where µ(Vo ) is the set of possible assignments to the variables in Vo and ϕ(Π | Io ) is
+the set of possible assignments to the variables in Π that satisfy Io . In practice, for
+every possible assignment of the variables Vo , we need to solve a first AMC task on the
+variables Vi . Then, the transformation function maps the obtained values into elements
+of the outer semiring and we need to solve a second AMC task, this time by considering
+Vo .
+Within 2AMC, the DTProbLog task can be solved by considering (Kiesel et al. 2022)
+• as Vo the decision atoms and as Vi the remaining literals;
+• as inner semiring the gradient semiring (Eisner 2002) Ri = (R2 , +, ⊗, (0, 0), (0, 1))
+where + is component-wise and (a0 , b0 ) ⊗ (a1 , b1 ) = (a0 · a1 , a0 · b1 + a1 · b0 );
+• as inner weight function wi mapping a literal v to (p, 0) if v = a where a is a
+probabilistic fact p :: a, to (1 − p, 0) if v = not a where a is a probabilistic fact
+p :: a, and all the other literals to (1, r) where r is their utility;
+• as transformation function f (p, u) = (u, {}) if p 6= 0 and f (0, u) = (−∞, D);
+• as outer semiring Ro = (R × 2|D| , ⊕, ⊗, (−∞, D), (0, {})) where (a0 , b0 ) ⊕ (a1 , b1 ) is
+equal to (a0 , b0 ) if a0 > a1 , otherwise (a1 , b1 ) and (a0 , b0 ) ⊗ (a1 , b1 ) = (a0 + a1 , b0 ∪
+b1 ); and
+• as outer weight function wo = (0, {a}) if a is a decision atom, (0, {}) otherwise.
+Kiesel et al. (2022) also extended the aspmc tool (Eiter et al. 2021) to solve 2AMC
+tasks. aspmc converts a program into a tractable circuit (knowledge compilation) by
+first grounding it and then by generating a propositional formula such that the answer sets of the original program are in one-to-one correspondence with the mod-
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+9
+
+els of the formula. The pipeline is the following: first, aspmc breaks cycles in the
+program using Tp-unfolding (Eiter et al. 2021), which draws inspiration from TpCompilation (Vlasselaer et al. 2016). The obtained acyclic program is then translated
+to a propositional formula by applying a treewidth-aware version of Clark’s Completion
+similar to that of Hecher (2022). Lastly, it solves the algebraic answer set counting task
+by leveraging knowledge compilers such as c2d (Darwiche 2004). The result of the compilation is a circuit in negation normal form (NNF). An NNF is a rooted directed acyclic
+graph where leaf nodes are associated with a literal or a truth value (true or false) and
+internal nodes are associated with conjunctions or disjunctions. Usually, sd-DNNF are
+considered, i.e., NNF with three additional properties. If we denote with V (n) all the
+variables that appear in the subgraph with root n, these are i) V (na )∩V (nb ) = ∅ for each
+children na and nb of an internal node associated with a conjunction (decomposability
+property); ii) na ∧ nb is inconsistent for each children na and nb of an internal node
+associated with a disjunction (determinism property); and iii) V (na ) = V (nb ) for each
+child na and nb of an internal node associated with a disjunction (smoothness property).
+To handle 2AMC, aspmc has been extended to perform Constrained Knowledge Compilation (Oztok and Darwiche 2015). The idea is to compile the underlying logical part
+of the program into a tractable circuit representation over which it can evaluate the
+given 2AMC instance in polynomial time in its size. Naturally, since 2AMC is harder
+than (weighted) model counting, one cannot use any sd-DNNF here. Instead, aspmc uses
+X-first circuits which constrain the order in which variables are decided. Namely, the
+outer variables need to be decided first, before the inner variables can be decided.
+Such ordering constraints can severely limit our options during compilation and, thus,
+often lead to much larger circuits. To alleviate this, Kiesel et al. (2022) introduced X/Dfirst circuits that allow for less strict variable orders by using the definability property
+(Definition 1).
+Definition 1 (Definability (Lagniez et al. 2016))
+A variable a is defined by a set of variables X with respect to a theory T if for every
+assignment x of X it holds that x ∪ T |= a or x ∪ T |= not a. We denote the set of
+variables that are not in X and defined by X with respect to T by D(T, X).
+Example 5
+In the program
+a :- b, not na.
+c :- a, b.
+na :- b, not a.
+0.5::b.
+The atom c is defined in terms of a, b and in terms of na, b. Furthermore a is defined by
+na, b and na is defined by a, b. Only b is not defined by any other variables.
+Intuitively, a variable y defined by X can be seen to represent the truth value of a propositional formula over the variables in X. Therefore, deciding y is no different than making
+a complex decision over the variables in X. It was shown that under weak conditions
+on the used semirings and transformation function, this also preserves the possibility of
+tractable evaluation of 2AMC instances over the resulting circuit (Kiesel et al. 2022).
+
+10
+
+Cambridge Author
+
+During the evaluation of a 2AMC task, the variables of the circuit are split into two
+sets, call them X and Y . An internal node n is termed pure if V (n) ⊆ X ∪ D(n, X) or
+V (n) ⊆ Y , mixed otherwise. An NNF is X/D-first if, for each and node n, all its children
+are pure or one child ni is mixed, all the others nj are pure and V (nj ) ⊆ X ∪ D(ni , X).
+This additional property allows handling the variables of X and Y separately but allows
+them to be decided somewhat intertwined, whenever variables in Y are defined by the
+variables in X. Korhonen and Järvisalo (2021) have shown that it is highly beneficial to
+determine the order in which variables are decided from a so called tree decomposition
+of the logical theory. Here, the decomposition intuitively provides guidance on how the
+problem can be split into smaller sub problems. The obtained circuit is evaluated bottom
+up.
+
+5 Representing Decision Theory Problems with Probabilistic Answer Set
+Programming
+Following DTProbLog (Van den Broeck et al. 2010), we use utility(a, r) to denote utility
+attributes where a is an atom and r ∈ R indicates the utility of satisfying it. For example,
+with utility(a, −3.3) we state that if a is satisfied we get a utility of -3.3. A negative
+utility represents, for example, a cost, while a positive utility represents a gain. We use
+the functor decision to denote decision atoms. For example, with decision a we state that
+a is a decision atom. A decision atom indicates that we can choose whether to perform
+or not to perform the specified action. We consider only ground decision atoms.
+Definition 2
+A decision theory probabilistic answer set program DTPASP is a tuple (P, D, U ) where
+P is a probabilistic answer set program, D is the set of decision atoms, and U is the set
+of utility attributes.
+Since in PASP queries are associated with a lower and an upper probability, in DTPASP we need to consider lower and upper rewards and look for the strategies that
+maximize them. A strategy is, as in DTProbLog, a subset of the possible actions. Having
+fixed a strategy σ, we obtain a PASP Pσ that generates a set of worlds. Each answer set
+A of a world wσ of Pσ is associated with a reward given by the sum of the utilities of the
+atoms true in it:
+X
+r.
+(9)
+R(A) =
+(a,r)∈U, a∈A
+
+Let us call R(wσ ) the minimum of the rewards of an answer set of wσ and R(wσ ) the
+maximum of the rewards of an answer set of wσ . That is:
+R(wσ ) =
+R(wσ ) =
+
+min
+
+R(A),
+
+max
+
+R(A).
+
+A∈AS(wσ )
+A∈AS(wσ )
+
+(10)
+
+Since we impose no constraints on how the probability mass of a world is distributed
+among its answer sets, we can obtain the minimum utility from a world by assigning all
+the mass to the answer set with the minimum reward and the maximum utility from a
+world by assigning all the mass to the answer set with the maximum reward. The first is
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+11
+
+the worst case scenario and the latter is the best case scenario. The expected minimum
+U (wσ ) and maximum U (wσ ) utility from wσ are thus:
+U (wσ ) = R(wσ ) · P (wσ ),
+U (wσ ) = R(wσ ) · P (wσ ).
+
+(11)
+
+A strategy σ is associated with a lower Util (σ) and upper Util (σ) utility given by, respectively:
+X
+U (wσ ),
+Util (σ) =
+wσ
+
+Util (σ) =
+
+X
+
+U (wσ ).
+
+(12)
+
+wσ
+
+Let us indicate the range of expected utilities with Util(σ) = [Util (σ), Util (σ)]. Finally,
+the goal of decision theory in PASP is to find the two strategies that maximize the lower
+and upper bound of the expected utility, let us call them the lower and upper strategies,
+respectively, i.e.:
+σ ∗ = arg max Util(σ),
+σ
+∗
+
+σ = arg max Util(σ).
+
+(13)
+
+σ
+
+Furthermore, if every world in a PASP has exactly one answer set: i) Util (σ) and
+Util (σ) of Equation (12) coincide and ii) Equation (4) and Equation (12) return the
+same value. In fact, if every world has exactly one answer set, the reward for each world
+is the same if we consider the best or worst case scenario, thus the sum of the rewards
+coincides in the two cases. Similar considerations hold for ii).
+5.1 Examples
+In this section, we will discuss a practical application of DTPASP to the viral marketing
+scenario. We consider here the problem of computing the upper strategy, but considerations for the lower strategy are analogous. First, let us introduce a running example that
+will be discussed multiple times across the paper.
+Example 6 (Running Example.)
+Consider a variation of Example 2 with 2 probabilistic facts and 2 decision atoms.
+0.3::a. 0.4::b.
+decision da. decision db.
+utility(qr,2). utility(nqr,-12).
+qr:- da, a.
+qr;nqr:- db, b.
+There are 4 possible strategies that we indicate with σ∅,da,db,dadb . With σ∅ = {} we have
+the PASP
+0.3::a. 0.4::b.
+qr:- da, a.
+qr;nqr:- db, b.
+
+12
+
+Cambridge Author
+Table 2: Answer sets, worlds, and rewards for the strategy σ∅ = {} of Example 6.
+World id
+
+Probabilistic Facts
+
+Answer Sets
+
+P (w)
+
+R(w)
+
+σ
+
+{}
+{a}
+{b}
+{a, b}
+
+{{}}
+{{}}
+{{}}
+{{}}
+
+0.42
+0.18
+0.28
+0.12
+
+[0,0]
+[0,0]
+[0,0]
+[0,0]
+
+w0 ∅
+σ
+w1 ∅
+σ
+w2 ∅
+σ
+w3 ∅
+
+Table 3: Answer sets, worlds, and rewards for the strategy σσda = {da} of Example 6.
+World id
+
+Probabilistic Facts
+
+Answer Sets
+
+P (w)
+
+R(w)
+
+w0σda
+w1σda
+σ
+w2 da
+w3σda
+
+{}
+{a}
+{b}
+{a, b}
+
+{{da}}
+{{a, da, qr}}
+{{b, da}}
+{{a, b, da, qr}}
+
+0.42
+0.18
+0.28
+0.12
+
+[0,0]
+[0.36,0.36]
+[0,0]
+[0.24,0.24]
+
+This program has 4 worlds, listed in Table 2, each having no answer sets where the utility
+atoms are true, so Util(σ∅ ) = [0, 0].
+With σda we have the PASP
+0.3::a. 0.4::b.
+da.
+qr:- da, a.
+qr;nqr:- db, b.
+The worlds together with rewards and answer sets are listed in Table 3. This strategy
+has a utility of Util (σda ) = [0.36 + 0.24, 0.36 + 0.24] = [0.6, 0.6].
+With σdb we have the PASP
+0.3::a. 0.4::b.
+db.
+qr:- da, a.
+qr;nqr:- db, b.
+The worlds together with rewards and answer sets are listed in Table 4. This strategy
+has a utility of Util (σdb ) = [−3.36 − 1.44, 0.56 + 0.24] = [−4.8, 0.8].
+With σdadb we have the PASP
+0.3::a. 0.4::b.
+da. db.
+qr:- da, a.
+qr;nqr:- db, b.
+The worlds together with rewards and answer sets are listed in Table 5. This strategy has
+a utility of Util (σdadb ) = [0.36 − 3.36 + 0.24, 0.36 + 0.56 + 0.24] = [−2.76, 1.16]. Overall,
+the strategy σda yields the highest lower bound (0.6) for the utility while σdadb yields the
+highest upper bound (1.16) for the utility. That is, in the worst case we obtain a reward
+of 0.6 and in the best case a reward of 1.16.
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+13
+
+Table 4: Answer sets, worlds, and rewards for the strategy σσdb = {db} of Example 6.
+World id
+
+Probabilistic Facts
+
+Answer Sets
+
+P (w)
+
+R(w)
+
+w0σdb
+w1σdb
+σ
+w2 db
+w3σdb
+
+{}
+{a}
+{b}
+{a, b}
+
+{{db}}
+{{a, db}}
+{{b, db, qr}, {b, db, nqr}}
+{{a, b, db, qr}, {a, b, db, nqr}}
+
+0.42
+0.18
+0.28
+0.12
+
+[0,0]
+[0,0]
+[-3.36,0.56]
+[-1.44,0.24]
+
+Table 5: Answer sets, worlds, and rewards for the strategy σσdadb = {da, db} of Example 6.
+World id
+
+Probabilistic Facts
+
+Answer Sets
+
+P (w)
+
+R(w)
+
+w0σdadb
+w1σdadb
+σ
+w2 dadb
+w3σdadb
+
+{}
+{a}
+{b}
+{a, b}
+
+{{da, db}}
+{{a, qr, da, db}}
+{{b, da, db, qr}, {b, da, db, nqr}}
+{{a, b, qr, da, db}}
+
+0.42
+0.18
+0.28
+0.12
+
+[0,0]
+[0.36,0.36]
+[-3.36,0.56]
+[0.24,0.24]
+
+Example 7
+Consider a marketing scenario, where people go shopping with a given probability (probabilistic facts). We need to decide which people to target with a marketing action (decision
+atoms). If these people go shopping and are targeted with a personalized advertisement,
+then they can buy some products. These products have an associated utility, as the target
+operation does (because, for example, targeting involves a cost). Moreover, suppose we
+have a constraint imposing a limit on the quantity of a certain product. For example,
+suppose we want lo limit the sales of spaghetti to one unit, because the company has
+liimited stock of that product. If we consider 2 people, Anna and Bob, the just described
+scenario can be represented with the following program.
+0.8::shops(anna). 0.5::shops(bob).
+decision target(anna). decision target(bob).
+buy(spaghetti,anna) ; buy(steak,anna) :shops(anna), target(anna).
+buy(spaghetti,bob) ; buy(beans,bob) :shops(bob), target(bob).
+utility(target(anna),-2). utility(target(bob),-2).
+utility(buy(spaghetti,anna),6). utility(buy(steak,anna),1).
+utility(buy(spaghetti,bob),7). utility(buy(beans,bob),7).
+:- #count{X : buy(spaghetti,X)} > 1.
+By applying the same approach of Example 7, we have 4 possible strategies, σ00 = {},
+σ01 = {target (anna)}, σ10 = {target (bob)}, and σ11 = {target (anna), target (bob)} with
+Util (σ00 ) = [0, 0], Util(σ01 ) = [−1.2, 2.8], Util(σ10 ) = [1.5, 1.5], and Util (σ11 ) = [0.3, 4.3].
+Thus, σ10 = {target (bob)} is the strategy that maximizes the lower bound of the utility
+while the strategy σ11 = {target (anna), target (bob)} is the strategy that maximizes the
+
+14
+
+Cambridge Author
+
+upper bound of the utility. So, in the worst case, by targeting Bob, we get a reward of
+1.5. Similarly, in the best case, if we target both Anna and Bob we get a reward of 4.3.
+In Example 6, for every strategy, every world is satisfiable (it has at least one answer
+set). However, this may not always be the case. Consider these three different scenarios:
+i) a constraint is such that for some strategies, every world has no answer sets, while for
+all the remaining strategies every world has at least one answer set, i.e., the constraint
+involves only decision atoms; ii) a constraint is such that some of the worlds in some
+strategies have no answer sets, i.e., the constraint involves decision atoms and probabilistic facts; iii) a constraint is such that for all the strategies the same worlds have no
+answer sets, i.e., the constraint involves only probabilistic facts. These possible sources
+of inconsistencies are clarified with the following three examples.
+Example 8
+Consider Example 6 with the additional constraint : − da, db that prevents da and db to
+be performed simultaneously. Here, all the probabilistic answer set programs for all the
+strategies have a credal semantics, except for the one with both da and db true (σdadb ),
+which leads to inconsistent worlds.
+Example 9
+Consider Example 6 with the additional constraint : − db, a that prevents db and a to be
+true simultaneously. Consider σdb . Only two worlds are satisfiable, namely w0 = {} and
+w2 = {b}, so all the worlds of the PASP identified by the strategy σdb are inconsistent.
+Therefore, we have to decide whether to discard this strategy or to keep it and consider
+the inconsistent worlds in some way. Similar considerations can be applied to σdadb . In
+this example, some strategies yield a consistent PASP, others don’t.
+Example 10
+Consider Example 6 with the additional constraint : − a, b that prevents a and b to be
+true simultaneously. Differently from Example 9, here every strategy σij , i, j ∈ {da, db},
+results in a probabilistic answer set program has an inconsistent world, since world w3
+(Table 1), where both a and b are true, is inconsistent. Here, all strategies yield an
+inconsistent probabilistic answer set program.
+The previous three examples illustrate some of the possible scenarios that may arise.
+In Example 8, we can discard the inconsistent probabilistic answer set program where
+none of the worlds are satisfiable and pick the best strategy among σ∅ , σda , and σdb . For
+Examples 9 and 10, where only some of the worlds are inconsistent, we can ignore these
+and proceed in analysing the remaining.
+
+6 Algorithms for Computing the Best Strategy in a DTPASP
+To solve the optimization problems represented in Equation (13), we discuss two different algorithms. We have three different layers of complexity: i) the computation of the
+possible strategies, ii) the computation of the worlds, and iii) the computation of the
+answer sets with the highest and lowest reward (Equation (10)). Due to this, the task
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+15
+
+cannot be solved with standard optimization constructs, such as #maximize, available
+in ASP solvers.
+We developed a first exact algorithm that iteratively enumerates all the strategies and,
+for every strategy, computes the answer sets for every world. Given a decision theoretic
+probabilistic answer set program with n probabilistic facts and d decision atoms, if every
+world is satisfiable, we need to generate at least 2d · 2n = 2d+n answer sets. Clearly, this
+algorithm is feasible only for trivial domains, so we consider it only as a baseline.
+We propose a second and more interesting approach. First, the task of Equation (13)
+cannot be represented as a 2AMC problem since it requires three layers of AMC (3AMC).
+Thus, by extending Equation (8), we define 3AMC as:
+Oo
+Mo
+wo (a)⊗o
+3AM C(T ) =
+a∈Io
+Io ∈µ(Vo )
+Om
+Mm
+wm (b)⊗m
+fmo (
+(14)
+b∈Im
+Im ∈ϕ(Π|Io )
+Oi
+Mi
+wi (c))).
+fim (
+Ii ∈ϕ(Π|Im )
+
+c∈Ii
+
+That is, we add a third layer of AMC on top of 2AMC, obtaining 3AMC. For the decision
+theory task in probabilistic answer set programming, in the innermost layer (call it Ai ),
+we have both the strategy and the world fixed, and we compute the reward for each
+answer set (Equation (9)) and find the one that minimizes and maximizes the reward. In
+the middle layer (call it Am ), we have a fixed strategy and we need to find the probabilities
+of all the worlds, multiply them by the optimal rewards obtained in the previous step,
+and sum all these products (Equation (12)). Lastly, in the outer layer (call it Ao ) we need
+to compute all the strategies and find the two that maximize the lower and upper utility
+(Equation (13)), respectively. Note that with only one AMC we are able to find both. If
+we call H, D, and F , the set of all the variables, decision atoms, and probabilistic facts,
+respectively, for the innermost layer Ai we have:
+• as semiring, the minmax-plus semiring Ri = (R2 , minmax, +2 , (∞, −∞), (0, 0)),
+where minmax((a0 , b0 ), (a1 , b1 )) returns the pair (a0 if a0 < a1 else a1 , b0 if b0 > b1
+else b1 ) and +2 ((a0 , b0 ), (a1 , b1 )) = (a0 + a1 , b0 + b1 )
+• as variables H \ D \ F
+• as weight function
+(
+(r, r) if (a, r) ∈ U,
+w0 (a) =
+(0, 0) otherwise.
+As transformation function fim that maps the values of Ai to Am we have fim : R2 → R3 ,
+fim (a, b) = (1, a, b). As middle layer Am we have:
+• as semiring, the two-gradient semiring Rm = (R3 , ⊕G , ⊗G , (0, 0, 0), (1, 0, 0)) with
+(a0 , b0 , c0 ) ⊕G (a1 , b1 , c1 ) = (a0 + a1 , b0 + b1 , c0 + c1 ) and (a0 , b0 , c0 ) ⊗G (a1 , b1 , c1 ) =
+(a0 · a1 , a0 · b1 + a1 · b0 , a0 · c1 + a1 · c0 )
+• as variables F
+
+16
+
+Cambridge Author
+• as weight function
+
+if a = f where f is a probabilistic fact p :: f,
+
+(p, 0, 0)
+w1 (a) = (1 − p, 0, 0) if a = not f where f is a probabilistic fact p :: f,
+
+
+(1, 0, 0)
+otherwise.
+
+Here, the first component stores the probability computed so far while the remaining two
+store the lower and upper bounds for the utility. As transformation function fmo that
+maps the values of Am to Ao , we have fmo (a, b, c) = (b, c, {}, {}), where b and c are the
+second and third components of the triple obtained from the previous layer. Lastly, as
+outer layer Ao we have:
+2
+
+• as semiring Ro = (R2 × 2|D| , max 4 , sum 4 , (∞, −∞, D, D), (0, 0, {}, {}))
+• as variables D
+• as weight function
+(
+(0, 0, {a}, {a}) if a is a decision atom,
+w2 (a) =
+(0, 0, {}, {})
+otherwise.
+where max 4 ((v0 , v1 , S0 , S1 ), (va , vb , Sa , Sb )) = (vx , vy , Sx , Sy ) with vx = v0 if v0 > va else
+va , vy = v1 if v1 > vb else vb , Sx = S0 if v0 > va else Sa , Sy = S1 if v1 > vb else Sb and
+sum 4 ((v0 , v1 , S0 , S1 ), (va , vb , Sa , Sb )) = (v0 + va , v1 + vb , S0 ∪ Sa , S1 ∪ Sb ). The first two
+components store, respectively, the value of the lower and upper strategies and the last
+two the decision atoms yielding these values. Note that we assume that decision atoms
+do not have an associated utility. This is not a restriction since it is always possible to
+mimic it by adding a rule rda : − da and a utility attribute on rda for a decision atom
+da.
+6.1 Implementation in aspmc
+Before discussing the algorithm, let us introduce some concepts.
+Definition 3
+A tree decomposition (Bodlaender 1988) of a graph G is a pair (T, χ), where T is a tree
+and χ is a labeling of V (T ) (the set of nodes of T ) by subsets of V (G) (the set of nodes
+of G) s.t. 1) for all nodes v ∈ V (G) there is t ∈ V (T ) s.t. v ∈ χ(t); 2) for every edge
+{v1 , v2 } ∈ V (E) there exists t ∈ V (T ) s.t. v1 , v2 ∈ χ(t); and 3) for all nodes v ∈ V (G)
+the set of nodes {t ∈ V (T ) | v ∈ χ(t)} forms a (connected) subtree of T . The width of
+(T, χ) is maxt∈V ′ |χ(t)| − 1. The treewidth of a graph is the minimal width of any of its
+tree decompositions.
+Intuitively, treewidth is a measure of the distance of a graph from being a tree. Accordingly, a graph is a tree if and only if it has treewidth 1. The idea behind treewidth is
+that problems that are simple when their underlying structure is a tree, may also be
+simple when they are not far from trees, i.e., have low treewidth. Practically, we can use
+tree decompositions witnessing the low treewidth to decompose problems into smaller
+subproblems in such cases.
+We assume that programs have already been translated into equivalent 3AMC instances, where the propositional theory is a propositional formula in conjunctive normal
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+v1
+
+v2
+
+v3
+
+17
+
+v4
+
+x1
+x2
+
+x3
+
+y1
+
+y2
+
+Fig. 1: Primal graph of Crun (Example 11).
+form (CNF). CNFs are sets of clauses Ci , representing their conjunction, where a clause
+is a set of literals, i.e., possibly negated propositional variables, which is interpreted
+disjunctively.
+Example 11
+Our running example for a CNF is the formula
+Crun = (v1 ∨ x1 ) ∧ (¬v1 ∨ ¬x1 ) ∧ (v2 ∨ ¬v3 ∨ x1 ) ∧ (v4 ∨ ¬x1 ) ∧ (x1 ∨ x2 ∨ x3 )
+∧ (¬x2 ∨ y1 ) ∧ (¬x3 ∨ y2 ).
+Here, v1 , v2 , x1 , . . . are propositional variables, and thus, v1 , ¬v1 are both literals. Furthermore, v1 ∨ x1 and ¬v1 ∨ ¬x1 denote clauses.
+For CNFs, the relevant underlying structure is often chosen as their primal graph.
+Definition 4
+Given a CNF C, the primal graph (Oztok and Darwiche 2014) of C is defined as the
+graph G = (V, E) such that V is the set of propositional variables occurring in V and
+{v, x} ∈ E if v, x co-occur in a clause of P.
+Example 12 (cont.)
+The primal graph of Crun is given in Figure 1. Two of its tree decompositions are given
+in Figure 2. Its treewidth is 2 (Figure 2 left). A smaller width is not possible here, since
+the graph contains a clique over three vertices (x1 , x2 , x3 ). The decomposition shown in
+Figure 2 right is not optimal as it has width 4.
+Typically in constrained compilation, for a 3AMC instance with propositional theory T and, respectively outer, middle, and inner variables XO , XM , XI , one would first
+decide all variables in XO , then all variables in XM , and finally all variables in XI .
+In general, this is necessary to preserve correctness for 3AMC evaluation. However, the
+idea of Kiesel et al. (2022) allows us to perform constrained compilation along a tree
+decomposition, where these ordering constraints are relaxed using defined variables.
+Given a CNF C and a partition XO , XM , XI of its variables X, a tree decomposition
+(T, χ) of the primal graph of C is a XO > XM > XI /D-tree decomposition, if
+1. there exists tO ∈ V (T ) such that
+(a) χ(tO ) ⊆ XO ∪ D(C, XO ), and
+
+18
+
+Cambridge Author
+v1 , x1
+
+v2 , v3 , x1
+
+v4 , x1
+
+v1 , v2 , v3 , v4
+
+x1
+
+v1 , v2 , v3 , v4 , x1
+
+x1 , x2 , x3
+
+x1 , x2 , x3
+
+x2 , x3
+x 2 , y1
+
+x 2 , y1
+
+x 3 , y2
+
+x 3 , y2
+
+Fig. 2: Two tree decomposition of the graph in Figure 1. Each vertex is labeled by the
+vertices in the corresponding bag.
+(b) every path from XO to X \ (XO ∪ D(C, XO )) in the primal graph of C uses
+a vertex from χ(tO )
+2. and there exists tM ∈ V (T ) such that
+(a) χ(tM ) ⊆ XM ∪ D(C, XO ∪ XM ), and
+(b) every path from XM to X \ (XO ∪ XM ∪ D(C, XO ∪ XM )) in the primal graph
+of C uses a vertex from χ(tM ).
+This property guarantees the following: during constrained compilation, we can decide
+all variables in χ(tO ) (as in 1. (a)) and be sure that the remaining CNF decomposes into
+strongly connected components that either contain only variables in XO ∪ D(C, XO ) or
+no variables in XO ∪ D(C, XO ). Intuitively, we separate the outer variables from the
+remaining ones (modulo definition). An analogous statement can be made for χ(tM ) (as
+in 2. (a)).
+The same arguments as in (Kiesel et al. 2022) allow us to conclude that we can use
+XO > XM > XI /D-tree decompositions to compile 3AMC instances and obtain a correct
+result.
+As with 2AMC, definability helps in solving the task.
+Example 13 (cont.)
+Consider a 3AMC instance with propositional theory Crun , and resp. outer, middle, and
+inner variables
+XO = {v1 , v2 , v3 , v4 }, XM = {x1 , x2 , x3 }, XI = {y1 , y2 }.
+If we disregard definability, an optimal tree decomposition that implements order constraints is the right decomposition in Figure 2. We have as tO the first bag from the top
+and as tM the third bag from the top. This is optimal, since the minimal set of variables
+from XO to separate XO from XM ∪ XI is XO . Additionally, since we need to satisfy all
+properties of a tree decomposition, we need a bag that contains all variables in XO and
+x1 .
+On the other hand, if we exploit definability, the left decomposition in Figure 2 is
+allowed. Due to the clauses v1 ∨ x1 , and ¬v1 ∨ ¬x1 , x1 is defined in terms of v1 and
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+19
+
+Algorithm 1 3AMC-Decomposition(C, XO , XM , XI )
+Input A CNF C and a partition XO , XM , XI of its variables.
+Output A tree decomposition enforcing XO > XM > XI /D-ordering constraints.
+1: G = PrimalGraph(C)
+2: SO = MinimumSeparator(G, D(C, XO ), XO )
+
+⊲ Outer variables
+
+3: GW = G \ SO
+
+S
+{Comp | Comp ∈ SCC(GW ), Comp ∩ XO 6= ∅}
+5: GO = G[VO ∪ SO ] ∪ Clique(SO )
+6: T DO = TreeDecomposition(GO )
+7: SM = MinimumSeparator(GW , D(C, XO ∪ XM ), XM )
+8: GW = GW \ SM
+S
+9: VM = {Comp | Comp ∈ SCC(GW ), Comp ∩ XM 6= ∅}
+10: GM = G[VM ∪ SM ∪ SO ] ∪ Clique(SO ) ∪ Clique(SM )
+11: T DM = TreeDecomposition(GM )
+12: GI = G \ (VO ∪ VM ) ∪ Clique(SO ) ∪ Clique(SM )
+13: T DI = TreeDecomposition(GI )
+14: return Combine(T DO , T DM , T DI , XO , XM )
+4: VO =
+
+⊲ Middle variables
+
+⊲ Inner variables
+
+therefore x1 ∈ D(Crun , XO ). Then, we can choose the second bag from the top as tO ,
+and choose the third bag from the top as tM . Clearly, {x1 } already separates XO from
+the non-defined variables of the variables.
+To generate XO > XM > XI /D-tree decompositions, we proceed by using Algorithm 1
+on the CNF generated by aspmc. We first choose the variables to decide first in order
+to separate the outer variables XO from the remaining ones (lines 1–3), and generate
+a decomposition T DO for GO , the part of the primal graph G that we “cut off” using the separator SO (lines 4–7). Here, SCC(G) denotes the set of strongly connected
+components of G, and Clique(V ) the complete graph over the vertices V . Furthermore, MinimumSeparator(G, V, W ) is a polynomial subroutine based on a standard
+min-cut/max-flow algorithm that computes a minimum set of vertices from V ∪ W that
+separates all vertices in W from any other vertices in G, and TreeDecomposition(G)
+computes a decomposition from G.1 We repeat this idea for the inner variables (lines
+8–13) obtaining a decomposition T DM . Note that in this step we consider variables that
+are defined in terms of both the outer and the middle variables, allowing additional freedom. Next, we generate a decomposition T DI for the remaining inner variables, and
+finally combine all three decompositions to one final decomposition of C. For this step
+it is important that we add the cliques to GO , GM , and GI , since these intuitively mark
+the points at which we connect the partial decompositions.
+Example 14 (cont.)
+Given CNF Ccur and the partition
+XO = {v1 , v2 , v3 , v4 }, XM = {x1 , x2 , x3 }, XI = {y1 , y2 },
+1 Practically, we use flow-cutter (Hamann and Strasser 2018) to compute decompositions.
+
+20
+
+Cambridge Author
+
+Algorithm 1 would choose SO = {x1 }, and produce T DO as the first two rows of the left
+tree decomposition in Figure 2. SM would be chosen as {x2 , x3 }, and the decomposition
+contain the third bag from the top of the left tree decomposition in Figure 2 as a a singular
+bag. Finally, T DI could consist of the bottom four rows. Combining them would result
+in the left decomposition in Figure 2.
+The last step in our implementation is to evaluate our 3AMC-instances over the constrained circuits produced by c2d (Darwiche 2004). For this, we use the standard approach
+of Kiesel et al. (2022).
+
+7 Experiments
+We implemented the two aforementioned algorithms in Python. We integrated the enumeration based algorithm into the open source PASTA solver (Azzolini et al. 2022) that
+leverages clingo (Gebser et al. 2019) to compute the answer sets.2 The algorithm based
+on 3AMC is built on top of aspmc (Eiter et al. 2021) and we call it aspmc3.3 During the
+discussion of the results, we denote them as PASTA and aspmc3, respectively. We ran
+the experiments on a computer with Intel® Xeon® E5-2630v3 running at 2.40 GHz with
+8 Gb of RAM and a time limit of 8 hours. Execution times are computed with the bash
+command time and we report the real field. We generated six synthetic datasets for the
+experiments. In the following examples, we report the aspmc3 version of the code. The
+programs are the same for PASTA except for the negation symbol: not for PASTA and
+\+ for aspmc3. All the probabilities of the probabilistic facts are randomly set. In the
+following snippets we will use the values 0.1, 0.2, 0.3, and 0.4 for conciseness. Moreover,
+every PASP obtained from every strategy has at least one answer set per world.
+As a first test (t1 ), we fix the number n of probabilistic facts to 2, 5, 10, and 15
+and increase the number d of decision atoms from 0 until we get a memory error or
+reach the timeout. We associate a utility of 2 to qr and -12 to nqr, as in Example 6.
+We use da/1 for decision atoms and a/1 for probabilistic facts. We identify the different
+individuals of the programs with increasing integers, starting from 0, and, in each of
+these, we add a rule qr : − a(j), da(i) if i is even and two rules qr : − da(i), a(j), \ + nqr
+and nqr : − da(i), a(j), \ + qr, if i is odd, where j = i%n. For example, with n = 2 and
+d = 4, we have:
+0.1::a(0). 0.2::a(1).
+decision da(0). decision da(1). decision da(2). decision da(3).
+utility(qr,2). utility(nqr,-12).
+qr:- a(0), da(0).
+qr:- a(0), da(2).
+qr:- a(1), da(1), \+ nqr.
+nqr:- a(1), da(1), \+ qr.
+qr:- a(1), da(3), \+ nqr.
+nqr:- a(1), da(3), \+ qr.
+2 Available at https://github.com/damianoazzolini/pasta.
+3 Available at https://github.com/raki123/aspmc.
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+21
+
+In a second test (t2 ) we consider a dual scenario w.r.t. t1 : here, we fix the number of
+decision atoms to 2, 5, 10, and 15, and increase the number of probabilistic facts from 0
+until we get a memory error or reach the timeout. The generation of the rules follows the
+same pattern of t1, but with probabilistic facts swapped with decision atoms. Similarly,
+we still consider two utility attributes. For example, with n = 4 and d = 2, we have:
+0.1::a(0). 0.2::a(1). 0.3::a(2). 0.4::a(3).
+decision da(0). decision da(1).
+utility(qr,2). utility(nqr,-12).
+qr:- a(0), da(0).
+qr:- a(2), da(0).
+qr:- a(1), da(1), \+ nqr.
+nqr:- a(1), da(1), \+ qr.
+qr:- a(3), da(1), \+ nqr.
+nqr:- a(3), da(1), \+ qr.
+In a third test (t3 ), for every index i, we insert both a probabilistic fact and a decision
+atom. We add a rule qr : − a(i), da(i) if i is even and two rules qr : − a(i), da(i), \ + nqr
+and nqr : − a(i), da(i), \ + qr if i is odd. Moreover, we add a rule rda(i) : − da(i) for
+every i and associate a random utility between -10 and 10 to each rda(i), in addition to
+qr/0 and nqr/0. For example, with n = d = 4 we have:
+0.1::a(0). 0.2::a(1). 0.3::a(2). 0.4::a(3).
+decision da(0). decision da(1).
+decision da(2). decision da(3).
+utility(qr,2). utility(nqr,-12).
+utility(rda(0),-6.48). utility(rda(1),3.44).
+utility(rda(2),0.49). utility(rda(3),9.63).
+rda(0) :- da(0). rda(1) :- da(1).
+rda(2) :- da(2). rda(3) :- da(3).
+qr:- a(0), da(0).
+qr:- a(2), da(2).
+qr:- a(1), da(1), \+ nqr.
+nqr:- a(1), da(1), \+ qr.
+qr:- a(3), da(3), \+ nqr.
+nqr:- a(3), da(3), \+ qr.
+In a fourth test (t4 ), we adopt the same setting of t3 but the utilities are given only
+to qr/0 and nqr/0.
+V
+In another test (t5 ), we consider three rules: qr : −
+i even a(i), da(i),
+V
+V
+qr : −
+i odd a(i), da(i), \ + qr, and a rule
+i odd a(i), da(i), \ + nqr, and nqr : −
+rda(i) : − da(i) for every i. Utilities are associated with rda/1 atoms (a random integer between -10 and 10), qr/0 (utility 2), and nqr/0 (utility -12). Here as well we test
+instances with increasing maximum index until we get a memory error or reach the timeout. For example, with 4 decision atoms and 4 probabilistic facts we have the following
+program:
+0.1::a(0). 0.2::a(1). 0.3::a(2). 0.4::a(3).
+
+22
+
+Cambridge Author
+·104
+
+PASTA 10 p.f.
+aspmc3 10 p.f.
+PASTA 15 p.f.
+aspmc3 15 p.f.
+
+1
+Execution Time (s)
+
+1
+Execution Time (s)
+
+·104
+
+PASTA 2 p.f.
+aspmc3 2 p.f.
+PASTA 5 p.f.
+aspmc3 5 p.f.
+
+0.5
+
+0
+
+0.5
+
+0
+
+0
+
+5
+
+10
+
+15
+
+20
+
+Decision Atoms
+
+(a) 2 and 5 probabilistic facts.
+
+0
+
+5
+
+10
+
+15
+
+20
+
+Decision Atoms
+
+(b) 10 and 15 probabilistic facts.
+
+Fig. 3: Execution times for PASTA and aspmc3 in t1 with a fixed number of probabilistic
+facts and an increasing number of decision atoms.
+decision da(0). decision da(1).
+decision da(2). decision da(3).
+utility(qr,2). utility(nqr,-12).
+utility(rda(0),-3.76). utility(rda(1),-7.22).
+utility(rda(2),-0.46). utility(rda(3),3.21).
+rda(0) :- da(0).
+rda(1) :- da(1).
+rda(2) :- da(2).
+rda(3) :- da(3).
+qr:- a(0), da(0), a(2), da(2).
+qr:- a(1), da(1), a(3), da(3), \+ nqr.
+nqr:- a(1), da(1), a(3), da(3), \+ qr.
+In a last test (t6 ), we consider instances of Example 7 with an increasing number of
+people and products involved. We associate a probabilistic fact shops(i) and decision
+target(i) for every individual i, where i ranges between 1 and n, the size of the instance.
+Then, for each i, we add a rule with two atoms in the head that define two different
+items that a person i can buy, as in Example 7. Finally, there is an additional rule
+rbi(j) : − item(j) for every item j and an utility attribute for every decision atom and
+rbi/1. For example, the instance of size 10 has 10 probabilistic facts, 10 decision atoms,
+10 rules buy(item(a), i); buy(item(b), i) : − target(i), shops(i) where i is the person and
+item(a) and item(b) represent two different products, randomly sampled from a list of
+100 different products, 10 utility attributes of the form utility(target(i), vt), one for every
+person i where vt is a random integer between -5 and 5, a rule rb(j) : − buy(item(j), i)
+for every selected product (2 · 10 in total) item(j) and person i, and one utility attribute
+utility(rb(j), vu) for every such rule where vu is a random integer between -10 and 10.
+Figures 3, 4, and 5 show the execution times of the six tests: PASTA cannot scale over
+programs with more than 20 decision atoms and probabilistic facts combined. aspmc3 can
+manage larger instances in terms of decision atoms and probabilistic facts in a fraction
+of time w.r.t. PASTA.
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+·104
+
+PASTA 10 d.a.
+aspmc3 10 d.a.
+PASTA 15 d.a.
+aspmc3 15 d.a.
+
+1
+Execution Time (s)
+
+Execution Time (s)
+
+·104
+PASTA 2 d.a.
+aspmc3 2 d.a.
+PASTA 5 d.a.
+aspmc3 5 d.a.
+
+1
+
+23
+
+0.5
+
+0
+
+0.5
+
+0
+0
+
+5
+
+10
+
+15
+
+20
+
+25
+
+30
+
+0
+
+5
+
+10
+
+Probabilistic Facts
+
+15
+
+20
+
+25
+
+30
+
+Probabilistic Facts
+
+(a) 2 and 5 decision atoms.
+
+(b) 10 and 15 decision atoms.
+
+Fig. 4: Execution times for PASTA and aspmc3 in t2 with a fixed number of decision
+atoms and an increasing number of probabilistic facts.
+1.20
+t3 PASTA
+t3 aspmc3
+t4 PASTA
+t4 aspmc3
+
+t5 PASTA
+t5 aspmc3
+t6 PASTA
+t6 aspmc3
+
+1.00
+Execution Time (s)
+
+Execution Time (s)
+
+6,000
+
+·104
+
+4,000
+
+2,000
+
+0.80
+0.60
+0.40
+0.20
+0.00
+
+0
+0
+
+5
+
+10
+Decision Atoms
+
+(a) t3 and t4.
+
+15
+
+0
+
+5
+
+10
+
+15
+
+20
+
+Decision Atoms
+
+(b) t5 and t6.
+
+Fig. 5: Execution times for PASTA and aspmc3 in t3, t4, t5, and t6.
+To better assess the performance of aspmc3, we grouped and reported the results also
+in Figure 6. From Figure 6a we can see that the instances of t1 take more time than
+those of t2 with the same index, so the number of decision atoms impacts more than the
+number of probabilistic facts (being their total number the same) on the execution time.
+For t3 and t4, the execution times are similar, reaching the memory limit at instance
+19. Nevertheless, for size 18, aspmc3 took approximately 200 seconds (Figure 6b) to
+complete: this shows that the program is able to manage up to 18 decision facts and
+probabilistic facts relatively quickly. For t5, the execution time is almost constant: this
+is due to the knowledge compilation step, since the program is composed of only three
+rules with bodies with increasing length. For t6, aspmc3 reaches the memory limit at
+instance 16. For the instance of size 15, the execution time is approximately 360 seconds.
+Table 6 lists all the tests with the number of decision atoms, probabilistic facts, and
+utility attributes for the corresponding largest solvable instance. Overall, the adoption of
+3AMC makes a huge improvement over naive answer set enumeration, even if it requires
+a non-negligible amount of memory.
+
+24
+
+Cambridge Author
+t1 2 p.f.
+t1 5 p.f.
+t1 10 p.f.
+t1 15 p.f.
+t2 2 d.a.
+t2 5 d.a.
+t2 10 d.a.
+t2 15 d.a.
+
+1,000
+
+500
+
+t3
+t4
+t5
+t6
+
+300
+Execution Time (s)
+
+Execution Time (s)
+
+1,500
+
+0
+
+200
+
+100
+
+0
+0
+
+5
+
+10
+
+15
+
+20
+
+25
+
+30
+
+0
+
+Decision Atoms (d.a.) / Probabilistic Facts (p.f.)
+
+5
+
+10
+
+15
+
+20
+
+Decision Atoms and Probabilistic Facts
+
+(b) t3, t4, t5, and t6.
+
+(a) t1 and t2.
+
+Fig. 6: Results for aspmc3 in the six tests.
+Table 6: Largest solvable instances for each test for aspmc3. In the first column for t1 and
+t2 we inserted the number of probabilistic facts (p.f.) and decision atoms (d.a.) between
+parentheses to indicate the test with that number of p.f. and d.a. fixed.
+Test
+
+# decision atoms
+
+# probabilistic facts
+
+# utility attributes
+
+t1 (2 p.f.)
+t1 (5 p.f.)
+t1 (10 p.f.)
+t1 (15 p.f.)
+t2 (2 d.a.)
+t2 (5 d.a.)
+t2 (10 d.a.)
+t2 (15 d.a.)
+t3
+t4
+t5
+t6
+
+21
+21
+19
+19
+2
+5
+10
+15
+18
+18
+91
+15
+
+2
+5
+10
+15
+29
+29
+29
+26
+18
+18
+91
+15
+
+2
+2
+2
+2
+2
+2
+2
+2
+20
+2
+93
+45
+
+8 Related Work
+This work is inspired to DTProbLog (Van den Broeck et al. 2010). If we only consider
+normal rules, the decision theory task can be expressed with both DTProbLog and our
+framework, but our framework is more general, since it admits a large subset of the whole
+ASP syntax.
+The possibility of expressing decision theory problems with ASP gathered a lot of
+research interest in the past years. The author of (Brewka 2002) extended ASP by introducing Logic Programming with Ordered Disjunction (LPODs) based on the use of a new
+connective called ordered disjunction that specifies an order of preferences among the possible answer sets. This was the starting point for several works: Brewka (2003) proposes a
+framework for quantitative decision making while Confalonieri and Prade (2011) adopt a
+possibilistic extension of LPODs. Also Graboś (2004) adopts LPODs and casts the decision theory problem as a constraint satisfaction problem with the goal of identifying the
+preferred stable models. Differently from these works, we define uncertainty using probabilistic facts, possible actions using decision atoms, and associate weights (utilities) to
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+25
+
+(some of the) possible atoms. Moreover, we do not define preferences over the answer sets,
+rather over the possible combinations of decision atoms (strategies) and combinations of
+probabilistic facts (worlds). Preferences among the possible answer sets can be encoded
+through weak constraints (Buccafurri et al. 2000; Calimeri et al. 2020) which are a standard feature of ASP systems. LPMLN (Lee and Wang 2016) and P-log (Baral et al. 2009)
+are two languages to represent uncertainty with ASP, whose relationship, also with weak
+constraints, has been extensively explored in (Balai and Gelfond 2016; Lee and Yang
+2017). The former associates weights with atoms and rules while the latter adopts the
+so-called random selection rules. LPMLN supports the computation of the preferred stable
+models, according to a weight obtained by considering the weighted atoms present in an
+answer set. However, it does not consider the decision theory task. Similar considerations
+hold for P-log.
+We discuss normalization to handle programs where some worlds have no stable models, which has already been proved effective in related scenarios (Fierens et al. 2012).
+There are other possible solutions that can be adopted in case of inconsistent programs,
+such as trying to “repair” them (Lembo et al. 2010; Eiter et al. 2016). However, these are
+often tailored to the considered program. The authors of (Rocha and Gagliardi Cozman
+2022) propose the adoption of least undefined stable models, i.e., partial models where
+the number of undefined atoms is minimum. With this, it is still possible to assign a
+semantics to programs where some worlds are inconsistent, and the probability of a
+query is still defined in terms of probability bounds (lower and upper). However, they do
+not discuss and develop an inference algorithm. Another possibility is the one proposed
+by (Totis et al. 2023): the authors present smProbLog, an extension of the ProbLog2
+framework (Dries et al. 2015) that allows worlds to have more than one model and even
+no models. Their approach consists in uniformly distributing the probability of a world
+into its stable models, and to consider three truth values for an atom (true, false, and
+inconsistent), with three associated probabilities. In this way, every atom has a sharp
+probability value. They also propose a practical algorithm to perform inference. In general, these two approaches do not consider the whole ASP syntax.
+We propose how to find the strategy that maximizes the lower expected reward and the
+one that maximizes the upper expected reward. More generally, Augustin et al. (2014)
+distinguish between non-sequential and sequential decision problems. In non-sequential
+problems, the subject must choose only one of a number of possible actions, each of which
+leads to an uncertain reward. If a subject can express her beliefs through a probability
+measure, then a common solution is for her to choose the act that maximizes her expected
+utility. However, there are occasions when information cannot be represented through a
+linear prevision, but instead by a more general uncertainty model. In such circumstances,
+we would like to identify a best act in any choice. For example, suppose that one must
+choose between two gambles. To identify the preferred gamble from a particular set, we
+can specify gambles that we do not want to choose. The optimal set of gambles is what
+remains after all unacceptable gambles are eliminated. In sequential decision problems,
+the subject may have to make more than one decision, at different times: this problem is
+displayed on a decision tree. Branches emerging from square nodes represent acts, and
+branches emerging from circular nodes represent events. At the end of each path is a
+number representing the utility reward of that particular combination of acts and events.
+
+26
+
+Cambridge Author
+
+Markov Decision Processes (MDP) represent a class of sequential decision-making problems in a stochastic environment. A planning agent has to deliberate over his/her model
+of the world to choose an optimal action in each decision stage in order to maximize
+his/her accumulated reward (or minimize the accumulated cost) given the immediate
+and long-term uncertain effects of available actions. There are situations in which it is
+not easy (or even possible) to define a precise probability measure for a given transition. In this case, it is necessary to consider a more general version of an MDP known
+as Markov Decision Processes with Imprecise Probabilities (Bueno et al. 2017): in this
+model, the probability parameters are imprecise and therefore the transition model cannot be specified by a single conditional distribution, but it must be defined by sets
+of probabilities for each state transition, which are referred to as transition credal sets.
+Bueno et al. (2017) propose a novel language based on Probabilistic Logic Programming,
+enhanced with decision theoretic constructs such as actions, state fluents and utilities.
+They consider interval-valued probabilities attached to independent facts, i.e., a fact has
+to be associated with a probability interval [α, β] :: p, where p is an atom and parameters
+α and β are probability bounds such as 0 ≤ α ≤ β ≤ 1. In the case of α = β, one
+has a standard probabilistic fact. The semantics of a probabilistic logic program with
+interval-valued facts is the credal set that consists of all probability distributions that
+satisfy the constraints (that is, whose marginal probabilities for facts lies within given
+intervals). In our work, we share the use of the credal semantics; however, probabilistic
+facts are annotated with a single probability value.
+
+9 Conclusions and Future Works
+In this paper, we discussed how to encode and solve a decision theory task with Probabilistic Answer Set Programming under the credal semantics. We proposed the class of
+decision theoretic probabilistic answer set programs, i.e., probabilistic answer set programs extended with decision atoms, representing the possible actions that can be taken,
+and utility attributes, representing the rewards that can be obtained. The goal is to
+find the two sets of decision atoms that yield the highest lower bound and the highest
+upper bound for the overall utility, respectively. We developed an algorithm based on
+three layers of Algebraic Model Counting and knowledge compilation and compared it
+against a naive algorithm based on answer set enumeration. Empirical results show that
+our approach is able to manage instances of non trivial sizes in a reasonable amount of
+time. A possible future work consists of proposing a formalization of the decision theory
+task also for other semantics for probabilistic ASP. Moreover, we could consider decision problems also in the case that the probabilistic facts are annotated with probability
+intervals, exploiting the results for inference in Azzolini and Riguzzi (2024).
+
+Acknowledgements
+This work has been partially supported by Spoke 1 “FutureHPC & BigData” of the Italian
+Research Center on High-Performance Computing, Big Data and Quantum Computing
+(ICSC) funded by MUR Missione 4 - Next Generation EU (NGEU) and by Partenariato Esteso PE00000013 - “FAIR - Future Artificial Intelligence Research” - Spoke 8
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+27
+
+“Pervasive AI”, funded by MUR through PNRR - M4C2 - Investimento 1.3 (Decreto
+Direttoriale MUR n. 341 of 15th March 2022) under the Next Generation EU (NGEU).
+Damiano Azzolini and Fabrizio Riguzzi are members of the Gruppo Nazionale Calcolo
+Scientifico – Istituto Nazionale di Alta Matematica (GNCS-INdAM).
+Competing Interests
+The authors declare none.
+
+References
+Sheldon B. Akers. 1978. Binary decision diagrams. IEEE Trans. Comput. 27, 6 (1978), 509–516.
+Mario Alviano and Wolfgang Faber. 2018. Aggregates in answer set programming. KI-Künstliche
+Intelligenz 32, 2 (2018), 119–124. https://doi.org/10.1007/s13218-018-0545-9
+Thomas Augustin, Frank PA Coolen, Gert De Cooman, and Matthias CM Troﬀaes. 2014. Introduction to imprecise probabilities. John Wiley & Sons, Ltd.
+Damiano Azzolini, Elena Bellodi, and Fabrizio Riguzzi. 2022. Statistical Statements in Probabilistic Logic Programming. In Logic Programming and Nonmonotonic Reasoning, Georg Gottlob, Daniela Inclezan, and Marco Maratea (Eds.). Springer International Publishing, Cham,
+43–55. https://doi.org/10.1007/978-3-031-15707-3_4
+Damiano Azzolini and Fabrizio Riguzzi. 2024. Inference in Probabilistic Answer Set Programs
+with Imprecise Probabilities via Optimization. In The 40th Conference on Uncertainty in
+Artificial Intelligence.
+R. Iris Bahar, Erica A. Frohm, Charles M. Gaona, Gary D. Hachtel, Enrico
+Macii, Abelardo Pardo, and Fabio Somenzi. 1997. Algebraic Decision Diagrams and
+Their Applications. Formal Methods in System Design 10, 2/3 (1997), 171–206.
+https://doi.org/10.1023/A:1008699807402
+Evgenii Balai and Michael Gelfond. 2016. On the Relationship between P-log and LPMLN . In
+Proceedings of the Twenty-Fifth International Joint Conference on Artificial Intelligence, IJCAI 2016, New York, NY, USA, 9-15 July 2016, Subbarao Kambhampati (Ed.). IJCAI/AAAI
+Press, 915–921.
+Chitta Baral, Michael Gelfond, and Nelson Rushton. 2009. Probabilistic reasoning
+with answer sets. Theory and Practice of Logic Programming 9, 1 (2009), 57–144.
+https://doi.org/10.1017/S1471068408003645
+Hans L. Bodlaender. 1988. Dynamic Programming on Graphs with Bounded Treewidth.
+In Automata, Languages and Programming, 15th International Colloquium, ICALP88,
+Tampere, Finland, July 11-15, 1988, Proceedings (Lecture Notes in Computer
+Science, Vol. 317), Timo Lepistö and Arto Salomaa (Eds.). Springer, 105–118.
+https://doi.org/10.1007/3-540-19488-6_110
+Gerhard Brewka. 2002. Logic Programming with Ordered Disjunction. In Proceedings of the
+Eighteenth National Conference on Artificial Intelligence and Fourteenth Conference on Innovative Applications of Artificial Intelligence, July 28 - August 1, 2002, Edmonton, Alberta,
+Canada, Rina Dechter, Michael J. Kearns, and Richard S. Sutton (Eds.). AAAI Press / The
+MIT Press, 100–105.
+Gerhard Brewka. 2003. Answer Sets and Qualitative Decision Making. Synthese 146 (02 2003).
+https://doi.org/10.1007/s11229-005-9084-7
+Gerhard Brewka, Thomas Eiter, and Miroslaw Truszczyński. 2011. Answer Set
+Programming at a Glance. Commun. ACM 54, 12 (december 2011), 92–103.
+https://doi.org/10.1145/2043174.2043195
+
+28
+
+Cambridge Author
+
+Francesco Buccafurri, Nicola Leone, and Pasquale Rullo. 2000. Enhancing Disjunctive Datalog
+by constraints. Knowledge and Data Engineering, IEEE Transactions on 12 (10 2000), 845–
+860. https://doi.org/10.1109/69.877512
+Thiago P. Bueno, Denis D. Mauá, Leliane N. Barros, and Fabio G. Cozman. 2017. Modeling
+Markov Decision Processes with Imprecise Probabilities Using Probabilistic Logic Programming. In Proceedings of the Tenth International Symposium on Imprecise Probability: Theories
+and Applications (Proceedings of Machine Learning Research, Vol. 62), Alessandro Antonucci,
+Giorgio Corani, Inés Couso, and Sébastien Destercke (Eds.). PMLR, 49–60.
+Francesco Calimeri, Wolfgang Faber, Martin Gebser, Giovambattista Ianni, Roland Kaminski,
+Thomas Krennwallner, Nicola Leone, Francesco Ricca, and Torsten Schaub. 2020. ASP-Core2: Input language format. Theory and Practice of Logic Programming 20, 2 (2020), 294–309.
+https://doi.org/10.1017/S1471068419000450
+Roberto Confalonieri and Henri Prade. 2011. Answer Set Programming for Computing Decisions
+Under Uncertainty. In Symbolic and Quantitative Approaches to Reasoning with Uncertainty,
+Weiru Liu (Ed.). Springer Berlin Heidelberg, Berlin, Heidelberg, 485–496.
+Fábio Gagliardi Cozman and Denis Deratani Mauá. 2016. The Structure and Complexity of
+Credal Semantics. In PLP 2016 (CEUR Workshop Proceedings, Vol. 1661), Arjen Hommersom
+and Samer A. Abdallah (Eds.). CEUR-WS.org, 3–14.
+Fábio Gagliardi Cozman and Denis Deratani Mauá. 2020. The joy of Probabilistic Answer Set
+Programming: Semantics, complexity, expressivity, inference. International Journal of Approximate Reasoning 125 (2020), 218–239. https://doi.org/10.1016/j.ijar.2020.07.004
+Adnan Darwiche. 2004. New Advances in Compiling CNF into Decomposable Negation Normal
+Form. In 16th European Conference on Artificial Intelligence (ECAI 2004), Ramon López
+de Mántaras and Lorenza Saitta (Eds.). IOS Press, 328–332.
+Adnan Darwiche and Pierre Marquis. 2002. A Knowledge Compilation Map. Journal of Artificial
+Intelligence Research 17 (2002), 229–264. https://doi.org/10.1613/jair.989
+Luc De Raedt, Angelika Kimmig, and Hannu Toivonen. 2007. ProbLog: A Probabilistic Prolog
+and Its Application in Link Discovery. In IJCAI 2007, Manuela M. Veloso (Ed.), Vol. 7. AAAI
+Press, 2462–2467.
+Anton Dries, Angelika Kimmig, Wannes Meert, Joris Renkens, Guy Van den Broeck,
+Jonas Vlasselaer, and Luc De Raedt. 2015. ProbLog2: Probabilistic logic programming.
+In European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases (ECMLPKDD 2015) (LNCS, Vol. 9286). Springer, 312–315.
+https://doi.org/10.1007/978-3-319-23461-8_37
+Jason Eisner. 2002. Parameter Estimation for Probabilistic Finite-State Transducers. In Proceedings of the 40th Annual Meeting of the Association for Computational Linguistics, July
+6-12, 2002, Philadelphia, PA, USA. ACL, 1–8. https://doi.org/10.3115/1073083.1073085
+Thomas Eiter, Markus Hecher, and Rafael Kiesel. 2021. Treewidth-Aware Cycle Breaking for
+Algebraic Answer Set Counting. In Proceedings of the 18th International Conference on Principles of Knowledge Representation and Reasoning, KR 2021, Meghyn Bienvenu, Gerhard
+Lakemeyer, and Esra Erdem (Eds.). 269–279. https://doi.org/10.24963/kr.2021/26
+Thomas Eiter, Thomas Lukasiewicz, and Livia Predoiu. 2016. Generalized Consistent Query
+Answering under Existential Rules. In Proceedings of the Fifteenth International Conference
+on Principles of Knowledge Representation and Reasonig (KR 2016) (Cape Town, South
+Africa) (KR’16). AAAI Press, 359–368. https://doi.org/10.5555/3032027.3032070
+Wolfgang Faber, Nicola Leone, and Gerald Pfeifer. 2004. Recursive aggregates in disjunctive
+logic programs: Semantics and complexity. In European Workshop on Logics in Artificial
+Intelligence. Springer, 200–212. https://doi.org/10.1007/978-3-540-30227-8_19
+Daan Fierens, Guy Van den Broeck, Maurice Bruynooghe, and Luc De Raedt. 2012. Constraints
+for probabilistic logic programming. In Proceedings of the NIPS Probabilistic Programming
+Workshop, Daniel M. Roy, Vikash K. Mansinghka, and Noah D. Goodman (Eds.).
+
+Solving Decision Theory Problems with Probabilistic Answer Set Programming
+
+29
+
+Martin Gebser, Roland Kaminski, Benjamin Kaufmann, and Torsten Schaub. 2019. Multi-shot
+ASP solving with clingo. Theory and Practice of Logic Programming 19, 1 (2019), 27–82.
+https://doi.org/10.1017/S1471068418000054
+Martin Gebser, Benjamin Kaufmann, and Torsten Schaub. 2009. Solution Enumeration
+for Projected Boolean Search Problems. In Integration of AI and OR Techniques in
+Constraint Programming for Combinatorial Optimization Problems, Willem-Jan van Hoeve and John N. Hooker (Eds.). Springer Berlin Heidelberg, Berlin, Heidelberg, 71–86.
+https://doi.org/10.1007/978-3-642-01929-6_7
+Michel Gondran and Michel Minoux. 2008. Graphs, Dioids and Semirings: New Models and
+Algorithms (Operations Research/Computer Science Interfaces Series) (1 ed.). Springer Publishing Company, Incorporated.
+Rafal Graboś. 2004. Qualitative Model of Decision Making. In Artificial Intelligence: Methodology, Systems, and Applications, Christoph Bussler and Dieter Fensel (Eds.). Springer Berlin
+Heidelberg, Berlin, Heidelberg, 480–489.
+Michael Hamann and Ben Strasser. 2018. Graph Bisection with Pareto Optimization. ACM J.
+Exp. Algorithmics 23 (2018). https://doi.org/10.1145/3173045
+Markus Hecher. 2022. Treewidth-aware reductions of normal ASP to SAT – Is normal ASP harder than SAT after all? Artificial Intelligence 304 (2022), 103651.
+https://doi.org/10.1016/j.artint.2021.103651
+Gabriele Kern-Isberner and Matthias Thimm. 2010. Novel Semantical Approaches to Relational
+Probabilistic Conditionals. In Proceedings of the Twelfth International Conference on Principles of Knowledge Representation and Reasoning (Toronto, Ontario, Canada). AAAI Press,
+382–392.
+Rafael Kiesel, Pietro Totis, and Angelika Kimmig. 2022. Eﬃcient Knowledge Compilation Beyond Weighted Model Counting. Theory and Practice of Logic Programming 22, 4 (2022),
+505–522. https://doi.org/10.1017/S147106842200014X
+Angelika Kimmig, Guy Van den Broeck, and Luc De Raedt. 2017. Algebraic Model Counting. J.
+of Applied Logic 22, C (July 2017), 46–62. https://doi.org/10.1016/j.jal.2016.11.031
+Tuukka Korhonen and Matti Järvisalo. 2021. Integrating Tree Decompositions into Decision
+Heuristics of Propositional Model Counters (Short Paper). In CP (LIPIcs, Vol. 210). 8:1–
+8:11. https://doi.org/10.4230/LIPIcs.CP.2021.8
+Jean-Marie Lagniez, Emmanue Lonca, and Pierre Marquis. 2016. Improving model counting by
+leveraging deﬁnability. In Proceedings of the Twenty-Fifth International Joint Conference on
+Artificial Intelligence (New York, New York, USA) (IJCAI’16). AAAI Press, 751–757.
+Joohyung Lee and Yi Wang. 2016. Weighted Rules under the Stable Model Semantics. In Proceedings of the Fifteenth International Conference on Principles of Knowledge Representation
+and Reasoning (Cape Town, South Africa), Chitta Baral, James P. Delgrande, and Frank
+Wolter (Eds.). AAAI Press, 145–154.
+Joohyung Lee and Zhun Yang. 2017. LPMLN, Weak Constraints, and P-log. In Proceedings of the
+Thirty-First AAAI Conference on Artificial Intelligence, February 4-9, 2017, San Francisco,
+California, USA, Satinder Singh and Shaul Markovitch (Eds.). AAAI Press, 1170–1177.
+Domenico Lembo, Maurizio Lenzerini, Riccardo Rosati, Marco Ruzzi, and Domenico Fabio Savo.
+2010. Inconsistency-Tolerant Semantics for Description Logics. In Web Reasoning and Rule
+Systems, Pascal Hitzler and Thomas Lukasiewicz (Eds.). Springer Berlin Heidelberg, Berlin,
+Heidelberg, 103–117. https://doi.org/10.1007/978-3-642-15918-3_9
+John W. Lloyd. 1987. Foundations of Logic Programming, 2nd Edition. Springer.
+Christoph Meinel and Anna Slobodová. 1994. On the complexity of constructing optimal ordered
+binary decision diagrams. Mathematical Foundations of Computer Science (1994), 515–524.
+Umut Oztok and Adnan Darwiche. 2014. On Compiling CNF into Decision-DNNF. In Principles
+and Practice of Constraint Programming - 20th International Conference, CP 2014, Lyon,
+
+30
+
+Cambridge Author
+
+France, September 8-12, 2014. Proceedings (Lecture Notes in Computer Science, Vol. 8656),
+Barry O’Sullivan (Ed.). Springer, 42–57. https://doi.org/10.1007/978-3-319-10428-7_7
+Umut Oztok and Adnan Darwiche. 2015. A Top-Down Compiler for Sentential Decision Diagrams. In 24th International Joint Conference on Artificial Intelligence (IJCAI 2015), Qiang
+Yang and Michael J. Wooldridge (Eds.). AAAI Press/IJCAI, 3141–3148.
+Fabrizio Riguzzi. 2022. Foundations of Probabilistic Logic Programming Languages, Semantics,
+Inference and Learning, Second Edition. River Publishers.
+Victor Hugo Nascimento Rocha and Fabio Gagliardi Cozman. 2022. A Credal Least Undeﬁned
+Stable Semantics for Probabilistic Logic Programs and Probabilistic Argumentation. In Proceedings of the 19th International Conference on Principles of Knowledge Representation and
+Reasoning, KR 2022 (Haifa, Israel), Gabriele Kern-Isberner, Gerhard Lakemeyer, and Thomas
+Meyer (Eds.). 309–319. https://doi.org/10.24963/kr.2022/31
+Taisuke Sato. 1995. A Statistical Learning Method for Logic Programs with Distribution Semantics. In ICLP 1995, Leon Sterling (Ed.). MIT Press, 715–729.
+https://doi.org/10.7551/mitpress/4298.003.0069
+Dimitar Sht. Shterionov, Joris Renkens, Jonas Vlasselaer, Angelika Kimmig, Wannes Meert, and
+Gerda Janssens. 2015. The Most Probable Explanation for Probabilistic Logic Programs with
+Annotated Disjunctions. In ILP 2014 (LNCS, Vol. 9046), Jesse Davis and Jan Ramon (Eds.).
+Springer, Berlin, Heidelberg, 139–153. https://doi.org/10.1007/978-3-319-23708-4_10
+Pietro Totis, Luc De Raedt, and Angelika Kimmig. 2023. smProbLog: Stable Model Semantics in
+ProbLog for Probabilistic Argumentation. Theory and Practice of Logic Programming (2023),
+1–50. https://doi.org/10.1017/S147106842300008X
+Guy Van den Broeck, Ingo Thon, Martijn van Otterlo, and Luc De Raedt. 2010. DTProbLog:
+A Decision-Theoretic Probabilistic Prolog. In Proceedings of the Twenty-Fourth AAAI Conference on Artificial Intelligence, Maria Fox and David Poole (Eds.). AAAI Press, 1217–1222.
+Jonas Vlasselaer, Guy Van den Broeck, Angelika Kimmig, Wannes Meert, and Luc De Raedt.
+2016. Tp-Compilation for Inference in Probabilistic Logic Programs. International Journal of
+Approximate Reasoning 78 (2016), 15–32. https://doi.org/10.1016/j.ijar.2016.06.009
+
+

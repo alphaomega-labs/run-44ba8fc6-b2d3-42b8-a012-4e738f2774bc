@@ -1,0 +1,5 @@
+{"seed": 7, "command": "run_experiments.py --all", "duration_sec": 0.356, "params": {"instances_per_bucket": 40}, "metrics": {"rewrite_rows": 21600, "router_rows": 5760, "e2e_rows": 6480, "cache_rows": 8640}}
+{"seed": 11, "command": "run_experiments.py --all", "duration_sec": 0.344, "params": {"instances_per_bucket": 40}, "metrics": {"rewrite_rows": 21600, "router_rows": 5760, "e2e_rows": 6480, "cache_rows": 8640}}
+{"seed": 23, "command": "run_experiments.py --all", "duration_sec": 0.343, "params": {"instances_per_bucket": 40}, "metrics": {"rewrite_rows": 21600, "router_rows": 5760, "e2e_rows": 6480, "cache_rows": 8640}}
+{"seed": 47, "command": "run_experiments.py --all", "duration_sec": 0.353, "params": {"instances_per_bucket": 40}, "metrics": {"rewrite_rows": 21600, "router_rows": 5760, "e2e_rows": 6480, "cache_rows": 8640}}
+{"seed": 101, "command": "run_experiments.py --all", "duration_sec": 0.349, "params": {"instances_per_bucket": 40}, "metrics": {"rewrite_rows": 21600, "router_rows": 5760, "e2e_rows": 6480, "cache_rows": 8640}}

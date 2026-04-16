@@ -1,0 +1,1660 @@
+dPASP: A Comprehensive Differentiable Probabilistic Answer Set Programming
+Environment For Neurosymbolic Learning and Reasoning
+
+Renato Lui Geh 1 Jonas Gonçalves 1 Igor Cataneo Silveira 1 Denis Deratani Mauá 1 Fabio Gagliardi Cozman 2
+
+arXiv:2308.02944v1 [cs.AI] 5 Aug 2023
+
+Abstract
+
+such as influences(anna,bill) and stress(anna), and used
+to conclude that smokes(bill) must be true (according to
+some selected semantics).
+
+We present dPASP, a novel declarative probabilistic logic programming framework for differentiable neuro-symbolic reasoning. The framework allows for the specification of discrete probabilistic models with neural predicates, logic constraints and interval-valued probabilistic choices,
+thus supporting models that combine low-level
+perception (images, texts, etc), common-sense
+reasoning, and (vague) statistical knowledge. To
+support all such features, we discuss the several
+semantics for probabilistic logic programs that
+can express nondeterministic, contradictory, incomplete and/or statistical knowledge. We also
+discuss how gradient-based learning can be performed with neural predicates and probabilistic
+choices under selected semantics. We then describe an implemented package that supports inference and learning in the language, along with
+several example programs. The package requires
+minimal user knowledge of deep learning system’s inner workings, while allowing end-to-end
+training of rather sophisticated models and loss
+functions.
+
+While powerful, ASP cannot cope with uncertainty, that
+abounds in data-driven situations. For instance, suppose
+that we only known (or are only willing to ascertain) that
+Anna influences Bill with probability 0.8:
+0.8::influences(anna,bill).
+
+Such probabilistic facts appear quite naturally when they
+are the output of perception models. In particular, when
+differentiable models such as deep neural networks are used,
+as is the case of image, text and speech recognition.
+Once probabilistic facts are allowed, we enter the realm of
+Probabilistic Answer Set Programming (PASP) (Cozman &
+Mauá, 2020); and when the probabilistic facts are linked to
+the output of neural probabilistic classifiers, we name the
+resulting framework Neural-Probabilistic Logic Programming (NPLP). Essentially, NPLP provides a tight coupling
+of low-level reasoning models (e.g., image recognition) and
+high-level reasoning (e.g., planning). By exploiting existing domain knowledge, NPLP allows, among other things,
+end-to-end gradient-based weakly supervised learning of
+neural models, thus providing an effective implementation
+for neurosymbolic reasoning (Yang et al., 2020; Manhaeve
+et al., 2021).
+
+1. Introduction
+Answer Set Programming (ASP) (Gebser et al., 2012; Lifschitz, 2019) is a powerful declarative paradigm for specifying domain knowledge by means of logic programming. For
+example, the following program very intuitively describes
+the causal relationships between stress, smoking and peer
+pressure (Fierens et al., 2015).
+
+An important and mostly overlooked component of NPLP
+systems is the interface connecting real-world objects, neural network models and logic programming languages. Existing implementations of NPLP such as D EEP P ROB L OG
+(Manhaeve et al., 2021) and N EUR ASP (Yang et al., 2020)
+require the user to write the “glue” between the neuralprobabilistic logic language and the deep learning framework themselves, a task which is not always straightforward. These frameworks are also limited: D EEP P ROB L OG
+forbids negative cycles and nondeterministic knowledge;
+N EUR ASP disallows probabilistic facts; and neither of them
+deals with contradictions or vague uncertain knowledge.
+
+smokes(X) :- stress(X).
+smokes(X) :- influences(Y,X), smokes(Y).
+
+The program can be extended with a database of known facts
+1
+
+Instituto de Matemática e Estatı́stica, Universidade de
+São Paulo, São Paulo, Brazil. 2 Escola Politécnica, Universidade de São Paulo, São Paulo, Brazil. Correspondence
+to: Renato Lui Geh <renatogeh@gmail.com>, Denis Deratani
+Mauá <ddm@ime.usp.br>, Fabio Gagliardi Cozman <fgcozman@usp.br>.
+
+In order to fill those gaps, we introduce dPASP, a new NPLP
+framework that features a large set of ASP constructs, can
+learn from both probabilistic facts and neural atoms, and
+1
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+An interpretation satisfies a rule r if and only if
+I(head(r)) ≥ I(body(r)). I is a model of a program if
+it satisfies all of its rules. We define a partial order ≤ (reflexive, antisymmetric and transitive) of interpretations as:
+I0 ≤ I1 if and only if I0 (A) ≤ I1 (A) for all A. A model I
+is minimal if there is no model I ′ ≤ I such that I ̸= I ′ . If
+I is total then it is minimal if and only if I t is ⊆-minimal.
+Note that by (3) an interpretation that assigns undefined
+to all atoms is always a model as long as the program can
+be rewritten so it does not contain disjunctive rules nor integrity constraints. Thus, since ≤ is a partial order and the
+Herbrand base is finite, every normal program admits one
+or more minimal models (Przymusinski, 1991). This is in
+contrast to complete (i.e., true/false) semantics, for which a
+normal program might have none, one or multiple minimal
+models.
+
+supports several semantics, from standard maximum entropy
+probability measures to richer semantics that can accommodate contradictions and partial specification of probabilistic
+knowledge.
+
+2. Background
+We review some background knowledge on logic and probabilistic logic programming. We assume the reader has some
+familiarity with the terminology and basics of logic programming (Gebser et al., 2012), and focus on less common
+concepts such as L-stable semantics, probability models and
+the credal L-stable semantics (Rocha & Cozman, 2022).
+2.1. Logic Programming
+A logic program is a finite set of disjunctive rules of the
+form:
+
+The stability of a model I is connected to the notion of
+the program’s reduct w.r.t. I, written P/I, obtained by the
+modified Gelfond–Lifschitz transformation (Przymusinski,
+1991). The transformation operates on each atom A ∈
+body− (r) in the negative body of a rule r ∈ L and replaces
+it by the atom t, f or u corresponding to its semantics in
+I. Formally, it replaces A with: (i) t if A ∈ I f ; or (ii) f if
+A ∈ I t ; or (iii) u if A ∈ I u . We say that I is a partial stable
+model of L if I is a minimal model of L/I. This is the partial
+stable model semantics (P-stable) for logic programs with
+disjunctions and default negation (Przymusinski, 1991). A
+stable model I0 is least undefined if there is no other stable
+model I1 with I0u ⊂ I1u . That is, I is least undefined if
+there is no other stable model that defines (as true or false)
+more atoms than it. Then we say that I is a least undefined
+stable model of L, or L-stable model, for short. This is
+finally the L-stable model semantics of disjunctive logic
+programs (Saccà & Zaniolo, 1997).
+
+h1 ; . . .; hk :- b1 , . . ., bn , not bn+1 , . . ., not bn+m .
+
+where each hi and bj is an atom and not denotes default
+negation. We say that head(r) = {hi }ki=1 is the head of
+the rule, while the atoms right of :- are the body, denoted
+body(r); sets body− (r) and body+ (r) denote, resp., the
+sets of negated (i.e., preceded by not) and non-negated
+atoms in body(r). The rule is disjunctive if the head has
+two or more atoms. It is called an integrity constraint if the
+head is empty, and normal if the head is a singleton. And it
+is a fact if it is normal and the body is empty.
+The Herbrand base of a program is the set formed by all
+ground atoms that can be built using predicate names and
+constants in the program. The grounding of a program is
+the propositional program obtained by grounding each rule,
+that is, replacing variables with constants from the Herbrand
+base in every consistent way. The semantics of a program
+with variables is the semantics of its grounding.
+
+2.2. Probabilistic Logic Programming
+Probabilistic logic programming extend logic programs with
+annotated disjunctive rules (ADR) of the form
+
+Let t, f and u denote ground atoms which do not occur in a program L. A three-valued interpretation I, also
+called a partial interpretation, is a function from the atoms
+in the Herbrand base to {0, 0.5, 1} such that I(t) = 1,
+I(f ) = 0, I(u) = 0.5 We define I t = {A | I(A) = 1},
+I f = {A | I(A) = 0} and I u = {A | I(A) = 0.5} as the
+sets of true, false and undefined atoms, respectively, according to I. An interpretation is total if it assigns every atom
+(other than u) to either true or false. The interpretation of
+the positive body of a rule r is the minimum over the value
+of its atoms, I(body+ (r)) = min{I(A) | A ∈ body+ (r)}.
+The value of the negative body is the minimum of the complements of the atom’s values, I(body− (r)) = min{1 −
+I(A) | A ∈ body− (r)}. The interpretation of the body
+is I(body(p)) = min{I(body+ (r)), I(body− (r))}. Last,
+the interpretation of the rule’s head is the maximum of its
+atoms, I(head(r)) = max{I(A) | A ∈ head(r)}.
+
+p1 ::a1 ;. . .;pk ::ak :- b1 ,. . .,bn ,not bn+1 ,. . .,not bn+m .
+
+where p1 , . . . , pk are nonnegative real values whose
+sum
+P
+is equal to one. We also allow ADRs where i pi < 1.
+Semantically, this is a syntactic sugar where the head is
+extended
+P by atom f (which is never true) with probability
+1 − i pi . For example, a probabilistic fact is an ADR with
+a singleton head and empty body, written as:
+θ::a.
+
+It is equivalent to the ADR
+θ::a; 1 − θ::f .
+
+2
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+3. The dPASP Framework
+
+A probabilistic logic program is a finite set of ADRs and
+(non-probabilistic) rules. The semantics of probabilistic
+logic programs extends that of Sato’s distribution semantics
+(Sato, 1995), in which independent random choices induce
+logic programs.
+
+We now describe the language as well as inference and
+learning routines of the dPASP framework.
+
+A total choice independently selects one atom of the head of
+each ADR in a probabilistic logic program. Note that a total
+choice can select different atoms for rules with the same
+head (and different bodies). Each total choice θ induces
+a logic program where each ADR r is transformed into a
+normal rules
+
+dPASP extends CLINGO’s syntax (Gebser et al., 2017) to
+neural-probabilistic logic programs by including annotated
+disjunctive rules and neural annotated disjunctive rule
+(NADR). The latter are ADR whose probabilities are set by
+a(n externally defined) neural network.
+
+3.1. Language
+
+The neural networks that parametrize NADRs are specified
+using standard deep learning frameworks such as PyTorch.
+To facilitate the integration between the probabilistic logic
+program and the deep learning framework, dPASP allows
+the embedding of Python code within the program via the
+#python guard. Code within this guard is executed and
+all functions declared are available for use within special
+predicates in the program. As an example, consider the
+following #python code prototype for constructing a neural
+network in PyTorch for MNIST.
+
+h :- b1 , . . ., not bm .
+
+where h is the atom selected by the total choice for rule r,
+and b1 , . . . , bm are the body.
+An interpretation of a probabilistic logic program is simply
+an interpretation of the logic program obtained by dropping
+probabilities (i.e., turning ADRs into dijsunctive rules). Let
+θ denote both a total choice and its induced logic program,
+and Γ(θ) denote the selected models of θ, according to some
+semantics. A probability model is a probability measure
+P over the interpretations I of the program such that
+Q (i)
+P(I) > 0 if and only if I is in Γ(θ), (ii) P(Γ(θ)) = r pr ,
+where the product runs over all ADRs in the probabilistic
+logic program and pr is the probability annotating θ(r) in
+rule r. The maximum entropy probability model, or maxent model for short, is the probability model that splits
+P(Γ(θ)) evenly over each stable model, that is, P(I) =
+P
+θ:I∈Γ(θ) (1/|Γ(θ)|) for any stable model I.
+
+#python
+def net(): return ... # Neural network.
+# (i=1)st or (i=2)nd half of train set as tensor.
+def mnist_tr(i): return ...
+# (i=1)st or (i=2)nd half of test set as tensor.
+def mnist_te(i): return ...
+#end.
+
+The specification of the interface between raw data (that
+is fed to the neural network in the python code part) and
+program constants is managed by a special rule of the form
+
+The credal semantics assigns to each atom a a pair of lower
+and upper probabilities such that P(a) = minP P(a) and
+P(a) = maxP P(a), where the optimizations are over the
+set of probability models (which is closed and convex).
+The max-ent semantics assigns to a the probability of the
+corresponding max-ent probability model. Note that by
+definition we have that Pmax-ent (a) ∈ [P(a), P(a)].
+
+atom(x) ∼ test(@arg1), train(@arg2).
+
+In that rule, atom is a user-defined one-place predicate name
+used to represent an object fed into the neural network, x
+is a constant identifying a particular object (since the same
+network can be used several times in the same program) and
+test and train are reserved predicates, whose arguments
+are either paths to CSV files or Python functions as defined
+in #python. As an example, consider the example of adding
+two digit images classified by neural networks, as described
+in Manhaeve et al. (2021); here, the network’s inputs are
+images, with each grounding of the NADR representing one
+of the two digits in the sum, and different images in the train
+and test sets.
+
+Note that the previous probabilistic semantics are agnostic
+with respect to the logic semantics used to produce Γ(θ), requiring only that it is non-empty for each θ. In the literature,
+such a set is more commonly selected as the set of stable
+models (Cozman & Mauá, 2020) or well-founded models
+(Fierens et al., 2015).
+As we will discuss later, dPASP supports the combination of
+either the stable, partial, L-stable or SMP ROB L OG semantics, for the logic part, and the credal or max-ent semantics,
+for the probabilistic part. The result is thus one of eight
+different semantics, to be selected by the user and according
+to the task at hand. Not every feature is however available
+for each selected semantics: for instance, learning under
+credal or L-stable semantics remains an open problem.
+
+input(0) ∼ test(@mnist_tr(0)), train(@mnist_te(0)).
+input(1) ∼ test(@mnist_tr(1)), train(@mnist_te(1)).
+
+Note that 0 and 1 are arbitrary constants used to identify
+the two distinct inputs of the same neural network. These
+3
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+constants are associated with pairs of images taken either
+from the test or the train set, depending on the task being
+solved.
+
+#query digit(0, 4).
+% P(digit(1, 4))
+#query sum(8)|not both_even. % P(sum(4)|¬both_even)
+
+The undef keyword may be used within #query for querying
+the probability of an atom being undefined under the Lstable or partial semantics. Each query returns either a
+precise probability if under the max-entropy semantics, or
+a pair of probabilities encoding lower and upper bounds if
+under the credal semantics.
+
+A NADR’s head must contain a single (possibly non-ground)
+atom of the form l::f(X, {v1 ,. . .,vk }), where l is either a ?,
+indicating the neural ADR is learnable, or a !, in which case
+its parameters are fixed during learning. Variable X is used to
+ground the NADR according to its body, while v1 ,. . .,vk are
+the possible values the annotated disjunctive rule may take.
+Optionally, an interval may be passed as a shorthand; for
+instance, 0..9 is equivalent to writing out all digits from 0 to
+9. The network in the NADR is embedded by either passing
+a function declared in #python or a GitHub repository in
+PyTorch Hub format. If the NADR is learnable, then we
+may optionally pass parameters to the PyTorch optimizer via
+the with operator. Finally, the NADR must then be declared
+with the data predicate as one of the subgoals in its body. In
+our running MNIST addition example, the neural predicate
+digit must cover all digits from 0 to 9.
+
+In order to define the semantics of the program, a special directive #semantics may be used. It must receive at least one
+of the supported logic or probabilistic semantics, i.e. stable
+model, partial, L-stable, max-entropy or credal semantics.
+If none is given, dPASP defaults to the credal and stable
+models semantics. If only one is given, the missing one is
+set to its respective default semantics.
+#semantics lstable, maxent. % L-stable; max-entropy.
+#semantics credal, partial. % Credal; partial.
+#semantics stable.
+% Stable; credal.
+#semantics maxent.
+% Max-entropy, stable.
+
+?::digit(X, {0..9}) as @net :- input(X).
+
+The #learn directive specifies the learning procedure to
+take place in the program, and receives as parameters the
+training dataset with the observed atoms, as well as the
+learning parameters such as learning rate, number of epochs
+and batch size.
+
+Data embedded into special data predicates (e.g. input(0)
+and input(1) in the previous example) are passed as PyTorch tensors to the neural networks, allowing for efficient
+parallelization in the CPU or GPU.
+Regular ADRs are declared in a similar fashion to NADRs
+in dPASP, except they allow setting an initial probability
+value for the optimization when the rule is learnable. For
+example:
+
+#learn @observed_atoms, lr = 0.001, niters = 5.
+
+3.2. Inference
+The most typical inference one draws with neuroprobabilistic logic programming models is to compute
+the probability of a query atom, possibly conditional on
+some evidence. That is, if q = {q1 , . . . , qm } and e =
+{e1 , . . . , en } are disjoint set of literals, then we are usually
+interested in computing
+P
+I|=q,e P(q, e)
+P(q|e) = P
+,
+I|=e P(e)
+
+0.5?::h1 ; ?::h2 ; ?::h3 :- b1 , b2 , . . ., b4 .
+
+When no initialization value is given, like in the case of h2
+and h3 , dPASP uniformly distributes the remaining mass to
+the rest of the atoms. dPASP also supports credal facts in
+order to specify a credal interval for imprecise inference,
+where
+[0.2, 0.7]::f.
+
+for some or all probability models P.
+
+indicates f may take a probability as low as 0.2 and as high
+as 0.7.
+
+dPASP provides exact inference by enumerating total
+choices and using CLINGO’s solver to enumerate all models
+for each induced ASP program. Performing exact inference by that exhaustive approach, be it under the max-ent
+or credal semantics, limits the scalability of inference to
+programs with few NADRs and ADRs.
+
+Purely logic rules may contain arithmetic operations and
+comparisons over variables of annotated disjunctive rules as
+long as they are safe and appear in the body.
+sum(Z) :- digit(0, X), digit(1, Y), Z=X+Y.
+both_even :- digit(0, X), digit(1, Y), X\2=0, Y\2=0.
+
+More scalable approximate inference based on knowledge
+compilation (Totis et al., 2021), sampling (Tuckey et al.,
+2021; Azzolini et al., 2023) and variational methods are
+planned features for future versions of dPASP, which is
+currently in early stage development.
+
+Querying a partial interpretation (possibly conditioned on
+another interpretation) is done through the special directive
+#query.
+4
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+3.2.1. PARTIAL , L- STABLE AND SMP ROB L OG
+
+described in Cozman & Mauá (2020). In short, given query
+q = {q1 , . . . , qm } and evidence e = {e1 , . . . , en } literals,
+we compute the lower P(q|e) and upper P(q|e) probabilities by iterating over each total choice θ and counting the
+models where (a) every model satisfies both q and e, (b)
+some model satisfies both q and e, (c) every model satisfies e but does not satisfy some value in q, and (d) some
+model satisfies e but does not satisfy some value in q. The
+credal interval is then [0, 0] if b + c = 0 and d > 0, [1, 1] if
+a + d = 0 and b > 0, and [a/(a + d), b/(b + c)] otherwise.
+
+SEMANTICS
+
+Internally, dPASP only accepts the stable model semantics
+when performing inference or learning. To enable support
+to different semantics, we implement translation procedures
+to the stable model semantics.
+The partial semantics in dPASP is implemented via the
+translation described in (Janhunen et al., 2006). In a nutshell, dPASP creates an auxiliary atom and rule for each
+non-probabilistic atom in the program and duplicates logic
+rules in order to allow undefined values for non-probabilistic
+atoms. The L-stable semantics is implemented by checking,
+at each total choice, if there exists a stable model for the program: in the positive case, dPASP performs inference over
+the stable models of such a program, otherwise it queries
+from the translated program’s partial stable models.
+
+Credal facts in dPASP are only available when the credal
+semantics is selected. To perform inference with credal
+facts, dPASP constructs four multilinear polynomials corresponding to a, b, c and d; each term is a total choice θ,
+each coefficient is the probability of θ, and variables in the
+polynomial are x if X = 1 in θ or 1 − x otherwise. The
+domain of the polynomial is the cartesian product of all
+pairs of lower and upper probabilities in credal facts. The
+functions a(x)/(a(x) + d(x)) and b(x)/(b(x) + c(x)) are
+then optimized in order to find the two global minimum and
+maximum respectively, with the first amounting to the lower
+and the second the upper probabilities of the queries.
+
+We also implement the SMP ROB L OG semantics, introduced
+in Totis et al. (2021). The main difference between the Lstable and SMP ROB L OG’s semantics is how to deal with
+undefined atoms. While in L-stable a model may contain
+undefined, true and false atoms, in SMP ROB L OG, if an
+atom is set to undefined in a model, then all atoms in this
+model must also be undefined.
+
+3.3. Parameter learning
+dPASP currently implements three parameter learning rules
+for the max-ent stable model semantics: (i) a fixed-point
+learning procedure for non-neural programs, (ii) a Lagrange
+multiplier derivation for gradient ascent, and (iii) an implementation of N EUR ASP’s learning procedure (Yang et al.,
+2020). How to learn the parameters of programs in partial
+or least undefined stable model semantics either under the
+max-ent or credal semantics is an open problem.
+
+3.2.2. M AXIMUM ENTROPY SEMANTICS
+If the max-ent semantics is selected, it is sufficient to simply
+add up the (uniform) probabilities of each model that is
+consistent with the query; this is the same procedure done in
+Yang et al. (2020). More formally, the probability of some
+observation O under the max-ent semantics is given by
+X
+N (Iθ |= O)
+P(O) =
+P(θ) ·
+,
+(1)
+N (θ)
+
+We now describe the first two learning rules, which as far
+as we are aware, are novel in the literature. Both rules
+provide
+rules for maximizing the log-likelihood L(O) =
+P
+log
+P(O) of a set of observations O with respect to
+O∈O
+the parameters p of the program, which are the probabilities
+that annotate ADRs.
+
+θ∈Θ
+
+where Θ is the set of all total choices, and N (Iθ |= O) and
+N (θ) return respectively the number of stable models that
+are consistent with both θ and O, and the number of stable
+models consistent with θ.
+dPASP computes N (Iθ |= O) and N (θ) by calling
+CLINGO’s solver and counting, for each total choice θ, how
+many models are consistent with observation O and how
+many models are in total. The probability P(θ) is easily
+computable by simply multiplying the probabilities of each
+probabilistic and neural component (i.e. probabilistic and
+neural facts, rules and annotated disjunctions), as we assume
+them to be marginally independent from each other.
+
+3.3.1. F IXED - POINT PARAMETER LEARNING
+We start with the fixed-point learning procedure, which can
+be used when we have only ADRs (but no NADR).
+Proposition 3.1. Let P(X = x) be the probability of a
+specific probabilistic component X we wish to learn from
+the set of observations O. If the iterated application of the
+rule
+X P(X = x, O)
+1
+P(X = x) =
+·
+.
+(2)
+|O|
+P(O)
+
+3.2.3. C REDAL SEMANTICS
+
+O∈O
+
+For the credal semantics, one is interested in the interval of
+all probabilities P(q|e) obtained by some probability model.
+That interval can be described by its lower and upper values, which in dPASP are obtained by the exact algorithm
+
+converges, then it does so to a critical point of the loglikelihood function.
+The marginal P(X = x, O) can be computed by counting
+5
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+the models consistent with both the observation O and X =
+x and weighting over the probability of the total choices.
+
+The extension of (4) to the neural case is trivial; by applying
+the chain rule on the derivative of the log-likelihood with
+respect to the output px of the neural component X, we
+easily find that the resulting gradient is (4) multiplied by
+the derivative of the neural network with respect to network
+weights w
+
+3.3.2. L AGRANGIAN PARAMETER LEARNING
+We now derive an update rule that applies also in the presence of NADRs, and is an alternative to N EUR ASP’s learning rule (Yang et al., 2020). To better understand the need
+of our alternative parameter learning method, we must first
+understand the shortcomings of the N EUR ASP’s learning
+rule. The rule updates parameters by p ← p − η∇ρ L(O),
+where η is a learning rate and the gradient components are:
+∂
+L(O) =
+∂px
+1 X P(θx )
+N (Iθx |= O)
+·
+P(O)
+P(X = x)
+N (θx )
+θx
+
+−
+
+X
+x, x̸=x
+
+∂
+∂L(O) ∂px (x)
+L(O) =
+,
+∂w
+∂px
+∂w
+
+x (x)
+where ∂p∂w
+is the standard backward pass in a neural
+network.
+
+4. Experiments
+In this section, we present two preliminary experiments
+showcasing the dPASP system. The first experiment compares the performance of our system against two competitors on the task of parameter learning in image classification.
+The second showcases a possible use of the credal semantics
+in cautious ensemble classification.
+
+(3)
+
+1 X P(θx )
+N (Iθx |= O)
+·
+.
+P(O)
+P(X = x)
+N (θx )
+θx
+
+The intuition is that, interpretations that are consistent with
+O increase the value of the derivative, while interpretations
+that are not decrease it.
+
+4.1. MNIST Addition
+
+Note, however, that the sum of the updates over all the
+parameters px of a probabilistic component X is only zero
+when X is binary, which means that rule (3) can produce
+estimates that are outside the feasible set of valid parameters
+(i.e., they are not probability distributions). This issue can
+be mitigated by either projecting the parameters back to the
+feasible set or ensuring that parameter updates lie within the
+feasible set, for instance by using a softmax layer. To avoid
+this issue, we instead constrain parameters to remain within
+the feasible set by employing Lagrange multipliers.
+Proposition 3.2. The constrained derivative of the loglikelihood function with respect to the probability P(X =
+x) = px of a probabilistic component X is
+∂
+L(O) =
+∂px
+
+
+1
+1 X P(θx )
+N (Iθx |= O)
+1−
+·
+m P(O)
+P(X = x)
+N (θx )
+θx
+
+−
+
+We compare the performance of dPASP to N EUR ASP,
+D EEP P ROB L OG and a purely data-driven convolutional
+neural network (CNN) on the task of learning addition of
+MNIST image digits, a common distant supervision benchmark for NPLP (Manhaeve et al., 2021). This is a preliminary experiment, as dPASP is still in early development.
+Given two unlabelled images (e.g.
+and
+) of digits,
+and the corresponding atom (e.g. sum(9)) as a distant label,
+the program must learn to identify the sum of digits.
+The dPASP program to perform this task is quite simple and
+short if we do not account for the Python code needed for
+processing the MNIST data. The program in its entirety can
+be found in Appendix B.
+#python
+def net(): ...
+# neural network
+def mnist_tr(i): ... # train images for i-th digit
+def mnist_te(i): ... # test images for i-th digit
+def labels(): ...
+# sum(x) labels
+#end.
+
+(4)
+
+1 X
+1 X P(θx )
+N (Iθx |= O)
+·
+.
+m
+P(O)
+P(X = x)
+N (θx )
+x, x̸=x
+
+(5)
+
+θx
+
+input(0) ∼ test(@mnist_te(0)), train(@mnist_tr(0)).
+input(1) ∼ test(@mnist_te(1)), train(@mnist_tr(1)).
+
+where m is the number of possible values X can take.
+Interestingly, (4) yields a similar expression to (3), with
+1
+1
+the only distinction being the factors 1 − m
+and m
+. Thus,
+when m = 2, the Lagrangian rule is equivalent to halving
+the learning rate of N EUR ASP’s rule. For m > 2, rule (4)
+assigns more weight to the probability of interpretations
+consistent with the observation, and less weight to its complement. Note that this is more sensible, since the latter
+sums over more terms than the former.
+
+?::digit(X, {0..9}) as @net :- input(X).
+sum(Z) :- digit(0, X), digit(1, Y), Z = X+Y.
+#semantics maxent.
+#learn @labels, lr = 0.001, niters = 5, batch = 1000.
+
+We briefly highlight the fact that the prior know-how needed
+to write a program in N EUR ASP or D EEP P ROB L OG can be
+6
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+a significant barrier to the widespread use of NPLPs. Not
+only is the user required to have a good grasp of Python,
+but they must also have a significant understanding of the
+deep learning system used by the NPLP. For instance, one
+might compare the equivalent programs in N EUR ASP1 and
+D EEP P ROB L OG2 to ours in order to understand the steep
+learning curve of current NPLPs.
+
+the four methods, with a surprising gap between dPASP
+and CNN. We conjecture that the main factor that explains
+this discrepancy is implementation overhead: dPASP is
+mostly written in C, with only the grammar parsing part
+of the language implemented in Python; in contrast, even
+though most of the computation in a pure Python script using
+PyTorch or any other deep learning framework is also done
+in C, a lot of the boilerplate code runs in Python. Thus, the
+careful implementation of highly optimized C code might
+make up for the use of logical inference routines in small
+problems like MNIST addition.
+
+Going back to our preliminary experiment, we follow a similar methodology used in N EUR ASP (Yang et al., 2020) and
+D EEP P ROB L OG (Manhaeve et al., 2021) for the MNIST
+digit addition task. Just like the aforementioned works, we
+split the original MNIST dataset in half, taking the first
+(resp. second) half as the images of the first (resp. second)
+digit; the labels observed by the program are the atoms corresponding to the sum of the labels of the two halves. We
+use the same learning parameters for dPASP, N EUR ASP,
+D EEP P ROB L OG and CNN: a learning rate of 0.001, batch
+size of 1000, and the A DAM optimizer for the neural components/networks (Kingma & Ba, 2017).
+
+Given that dPASP is quite faster compared to the other approaches, we argue that this speed-up is a key advantage
+of dPASP (when the number of probabilistic and neural
+components is low) and should be exploited. With this in
+mind, we lower the batch size of dPASP in order to show
+how, by taking advantage of the careful optimized implementation in dPASP, we might achieve better performance
+by slightly increasing training time. The dPASP batch 500
+curve in Figure 1 shows the impact of performance in terms
+of accuracy when halving the batch size, which causes only
+a slight increase (6 seconds) in training time.
+
+Figure 1 shows a comparison of both the performance in
+terms of classification accuracy, as well as training time.
+The plot on the left compares the accuracy of programs in
+classifying the correct sum of digits, while the plot on the
+right shows the digit classification accuracy of the embedded
+neural networks in the programs while they learn to classify
+the sum of digits. Curve CNN SUM corresponds to the
+performance of evaluating a CNN whose input is a single
+image consisting of concatenating the two digits and whose
+output are the probabilities of the 19 possible two-digit
+sum values; CNN DIGIT is the accuracy of a single digit
+classification network under the same parameter conditions
+as dPASP, N EUR ASP and D EEP P ROB L OG.
+
+4.2. Ensemble Classification
+The following program considers pooling probabilistic predictions of different forecasters without information about
+accuracy of each forecaster. The neural predicates f and
+g are pre-trained MNIST digit classifiers. Our goal is to
+perform a digit classification from a two-classifier ensemble
+and compare a precise strategy that gives equal weight to
+each of the two classifiers, against a credal strategy that
+employs a more cautious approach.
+
+Interestingly, both purely data-driven CNN approaches performed poorly compared to NPLPs. In particular, CNN
+SUM struggled to even break 50% accuracy, while CNN
+DIGIT quickly converged to the 80% mark, below that of
+NPLPs. We again stress the fact that these results were
+obtained by subjecting all systems to the same learning
+parameters.
+
+data(x) ∼ test(@mnist_test), train(@mnist_train).
+% we have two classifiers/forecasters
+class(f). class(g).
+!::f(X,{0,. . .,9}) as @net1 :- data(X).
+!::g(X,{0,. . .,9}) as @net2 :- data(X).
+pred(f,Y) :- f(x,Y). pred(g,Y) :- g(x,Y).
+% at least one of them is correct
+hit(f); hit(g).
+% their correctness is consistent
+hit(N2) :- pred(N1,Y), pred(N2,Y), N1 != N2, hit(N1).
+miss(N2) :- pred(N1,Y), pred(N2,Y), N1 != N2, miss(N1).
+miss(N1); miss(N2) :- pred(N1,Y), pred(N2,Z), Y != Z.
+miss(N) :- not hit(N), class(N).
+% classification agrees with correct prediction
+digit(Y) :- pred(N,Y), hit(N).
+% We must pick one of the below semantics.
+#semantics credal. % for credal semantics.
+#semantics maxent. % for max-ent semantics.
+% Query for the digit probabilities.
+#query digit(0). ... #query digit(9).
+
+Comparing dPASP against D EEP P ROB L OG and N EUR ASP,
+we find that N EUR ASP achieves better accuracy faster, although dPASP eventually catches up. This difference between dPASP and N EUR ASP might be explained by the
+correction factor discussed in Section 3.3.2; the factors involved in the Lagrangian optimization slow down learning,
+as the gradient is diminished due to the correction.
+Of note is the significant difference in training time for
+1
+https://github.com/azreasoners/NeurASP/blob/
+master/examples/mnistAdd/mnistAdd.py
+2
+https://github.com/ML-KULeuven/deepproblog/blob/
+master/src/deepproblog/examples/MNIST/addition.py
+
+The program encodes the assumption that some of the predictions made by the forecaster must be correct (hit), and
+7
+
+Accuracy (%)
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+dPASP 1000 batch
+dPASP 500 batch
+N EUR ASP
+D EEP P ROB L OG
+CNN SUM
+CNN DIGIT
+
+20
+
+0
+0
+
+1
+
+2
+3
+Epochs
+
+4
+
+0
+
+5
+
+0
+
+1
+
+2
+3
+Epochs
+
+4
+
+T IME
+14s
+20s
+9m 17s
+17m 22s
+29s
+30s
+
+5
+
+Figure 1. Sum and digit classification accuracy and training time for dPASP, N EUR ASP, D EEP P ROB L OG and CNN. On the left, accuracy
+per iteration of classifying sums; on the right, accuracy of learned networks on classifying digits.
+
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Total
+
+Max-Ent
+98.36
+98.14
+92.24
+93.56
+95.92
+92.48
+96.13
+94.06
+89.42
+46.77
+89.73
+
+Credal
+97.95
+98.23
+92.92
+92.57
+95.72
+93.83
+96.55
+94.35
+89.93
+47.77
+89.99
+
+# examples
+980
+1135
+1032
+1010
+982
+892
+958
+1028
+974
+1009
+10000
+
+ensemble strategy based on the credal semantics can achieve
+slightly better performance in terms of accuracy compared
+to a simple uniform weighting of components.
+
+5. Conclusion
+We have presented dPASP, a new and flexible framework
+for neurosymbolic reasoning based on probabilistic logic
+programming. The framework extends the answer set programming declarative language with probabilistic and neural
+facts that allows the specification of uncertain knowledge
+and the tight integration of deep perception models (image classifiers, named entity recognizers, etc) with logic
+reasoning and constraint solving.
+
+Table 1. Accuracy when classifying each MNIST digit under the
+max-ent or credal semantics. Best accuracy in bold.
+
+Unlike other similar systems such as N EUR ASP and D EEP P ROB L OG, the framework implementation provides several
+different semantics for the logic and probabilistic parts, and
+a more friendly interface between machine learning components (e.g., PyTorch models) and the logic specification.
+
+rules outs inconsistent assessments (e.g., two different predictions being considered both correct).
+Using our framework and the previous logic program, we
+can perform either precise or credal inference. The precise
+inference amounts to simply computing the probability of
+each class under the maximum entropy semantics and taking
+the most likely one. For the credal semantics, we employ
+a max-max decision strategy to classify digits; for each
+digit’s lower and an upper probabilities, we select the upper
+(max) as the probability of being that digit. Once all upper
+probabilities have been selected, we then select the class
+with the highest (max) probability.
+
+The system is also relatively fast for learning certain class
+of models, as illustrated by preliminary empirical results.
+This is due to a careful software implementation, which
+we release as free and open source at https://kamel.ime.
+usp.br/dpasp.
+There is still much to achieve to make the system more
+broadly applicable. In particular, more efficient learning
+and inference routines need to be devised to scale to larger
+domains.
+
+The accuracy for detecting each digit using the two strategies is shown in Table 1. We can see that a more cautious
+8
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+A. Proofs
+
+x ̸= x for X
+
+Proposition 3.1. Let P(X = x) be the probability of a
+specific probabilistic component X we wish to learn from
+the set of observations O. If the iterated application of the
+rule
+X P(X = x, O)
+1
+P(X = x) =
+·
+.
+|O|
+P(O)
+
+X 1
+∂
+L(O) =
+·
+∂wx
+P(O)
+O∈O
+
+(11)
+
+z
+
+}|
+
+ ∂
+∂wx
+
+(2)
+
+O∈O
+
+X
+θx ∈Θx
+
+e
+P
+
+{
+
+wx
+
+ewx′
+
+· P(θ−x ) ·
+
+N (Iθx |= O)
+N (θx )
+
+x′ ∈X
+
+
+X
+ewx
+N (Iθx |= O) 
+∂
+P w ′ · P(θ−x ) ·
++
+.
+∂wx
+e x
+N (θx )
+θx ∈Θx ′
+x ∈X
+|
+{z
+}
+
+converges, then it does so to a critical point of the loglikelihood function.
+
+(12)
+
+(10)
+
+Proof. The log-likelihood function of the program is given
+by
+X
+
+L(O) =
+
+X
+
+log
+
+O∈O
+
+θ∈Θ
+
+N (Iθ |= O)
+P(θ) ·
+.
+N (θ)
+
+θ |=O)
+For the sake of clarity, let us call NθO = N (I
+N (θ) . We may
+simplify the first term in (10) to
+
+(6)
+
+P w′
+wx
+e
+·
+e x − ewx · ewx
+X
+′
+x ∈X
+P
+P w′
+· P(θ−x ) · NθOx =
+ewx′ ·
+e x
+θx ∈Θx
+x′ ∈X
+x′ ∈X
+
+
+2 
+X  ewx
+ewx′
+
+O
+ P wx′ −  P wx′   · P(θ−x ) · Nθx =
+e
+e
+
+We wish to constrain
+P the probabilities of a probabilistic
+component X to x∈X P(X = x) = 1 and P(X = x) >
+0, where X is the set of all possible values X can take.
+To do this, instead of directly computing the derivative of
+∂
+L with respect to P(X = x), we instead compute ∂w
+L,
+x
+where wx ∈ R is unconstrained and define
+
+θx ∈Θx
+
+X
+ew x
+P(X = x) = P w ′ ,
+e x
+
+(7)
+
+x′ ∈X
+
+x′ ∈X
+
+P(θx ) · NθOx −
+
+θx ∈Θx
+
+ewx′
+P w ′ · P(θx ) · NθOx =
+e x
+
+X
+θx ∈Θx
+
+x′ ∈X
+
+P(X = x, O) − P(X = x) · P(X = x, O)
+
+x′ ∈X
+
+(11)
+i.e. we optimize with respect to a softmax function instead
+of directly working with the probabilities. With this in mind,
+the derivative of the log-likelihood function is given by
+
+and the second term to
+−
+
+∂
+L(O) =
+∂wx
+X 1 X
+ewx
+N (Iθ |= O)
+P w ′ · P(θ−x ) ·
+,
+P(O)
+e x
+N (θ)
+O∈O
+
+θ∈Θ
+
+X
+θx ∈Θx
+
+−
+
+X
+
+ewx
+ewx
+P w ′ · P w ′ · P(θ−x ) · NθOx =
+e x
+e x
+x′ ∈X
+
+x′ ∈X
+
+P(X = x) · P(θx ) · NθOx =
+
+(12)
+
+θx ∈Θx
+
+x′ ∈X
+
+P(X = x) · P(X = x, O).
+
+(8)
+
+Putting (11) and (12) together, we get
+where P(θ−x ) is the probability of the total choice θ excluding the probability of X, or more formally
+
+X 1 
+∂
+L(O) =
+P(X = x, O)−
+∂wx
+P(O)
+O∈O
+
+P(θ−x ) :=
+
+Y
+(Y =y)∈θ
+Y ̸=X
+
+P(θ)
+P(Y = y) =
+.
+P(X = x)
+
+
+P(X = x) · P(X = x, O) − P(X = x) · P(X = x, O) =
+X 1 
+
+P(X = x, O) − P(X = x) · P(O) .
+P(O)
+
+(9)
+
+O∈O
+
+(13)
+
+We may then split (6) into two terms: one where the total
+choices Θx agree with the weight wx to be derived, and
+another where total choices Θx choose other values X = x,
+
+By setting the derivative of the objective function to zero to
+9
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+find the critical point, we finally find that
+
+which is achievable by noting that the sum of all derivatives
+with respect to X must sum to zero
+
+
+1 
+P(X = x, O) − P(X = x) · P(O) =
+P(O)
+O∈O
+
+X  P(X = x, O)
+− P(X = x) =
+P(O)
+X
+
+O∈O
+
+(14)
+
+X P(X = x, O)
+O∈O
+
+
+X ∂
+X ∂
+L̂({px }x∈X , λ, O) =
+L(O) − λ =
+∂px
+∂px
+x∈X
+x∈X
+X ∂
+1 X ∂
+L(O) − |X | · λ =⇒ λ =
+L(O).
+∂px
+|X |
+∂px
+
+=⇒ P(X = x) =
+
+x∈X
+
+x∈X
+
+− |O| · P(X = x) = 0
+
+P(O)
+
+(18)
+
+1 X P(X = x, O)
+.
+|O|
+P(O)
+
+Let us first revisit (16), as it appears as a term of the gradient
+of our new objective function. We may split (16) into two
+terms, one where total choices Θx agree with the assignment
+X = x, and the other where total choices Θx choose other
+values X = x, x ̸= x
+
+O∈O
+
+Proposition 3.2. The constrained derivative of the loglikelihood function with respect to the probability P(X =
+x) = px of a probabilistic component X is
+
+(16) =
+X
+
+∂
+L(O) =
+∂px
+
+
+1 X P(θx )
+N (Iθx |= O)
+1
+·
+1−
+m P(O)
+P(X = x)
+N (θx )
+θx
+
+O∈O
+
+∂
+∂px
+
+(4)
+
+1 X
+N (Iθx |= O)
+1 X P(θx )
+.
+−
+·
+m
+P(O)
+P(X = x)
+N (θx )
+
+θx ∈Θx
+
+We now derive each coordinate of the gradient of (17)
+
+θx
+
+x, x̸=x
+
+∂
+∂
+L̂({px }x∈X , λ, O) =
+L(O) − λ =
+∂px
+∂px
+1 X ∂
+(19) −
+L(O).
+|X | ′
+∂px′
+
+where m is the number of possible values X can take.
+Proof. Recall that the log-likelihood function is given by
+L(O) =
+
+∂ X
+N (Iθx |= O)
+P(θx )
++
+∂px
+N (θx )
+(19)
+θx ∈Θx
+!
+X
+N (Iθx |= O)
+P(θx )
+.
+N (θx )
+
+1
+P(O)
+
+X
+O∈O
+
+log
+
+X
+
+P(θ) ·
+
+θ∈Θ
+
+N (Iθ |= O)
+,
+N (θ)
+
+x ∈X
+
+(15)
+
+To further simplify the above expression, we must further
+develop the formula in (19). Within the constraints set by
+the Lagrange multiplier, we may then simplify (19) as
+
+and that the derivative of the log-likelihood function with
+respect to a probabilistic component px = P(X = x) is
+given by the expression
+
+(19) =
+
+X
+O∈O
+
+X 1
+∂
+∂ X
+N (Iθ |= O)
+L(O) =
+P(θ) ·
+.
+∂px
+P(O) ∂px
+N (θ)
+O∈O
+θ∈Θ
+(16)
+We define the objective function as the log-likelihood subject to the restriction that all probabilities over X sum to
+one, that is, let X be the set of all possible values taken
+by X, then the new objective function is the log-likelihood
+with the added Lagrange multiplier λ
+L̂({px }x∈X , λ, O) = L(O) − λ
+
+px − 1 .
+
+X
+1
+P(θx )
+N (Iθx |= O)
+·
+, (21)
+P(O)
+P(X = x)
+N (θx )
+θx ∈Θx
+
+since the second term in (19) cancels out to zero. Note
+that we do not need to write px as a function of px (which
+would mean that the term would not be equal to zero), as
+the Lagrange multiplier is already taking into account this
+relationship. Finally,
+(18) =
+
+X
+O∈O
+
+!
+X
+
+(20)
+
+X
+P(θx )
+N (Iθx |= O)
+1
+·
+−
+P(O)
+P(X = x)
+N (θx )
+θx ∈Θx
+
+X
+N (Iθx′ |= O)
+1 X X 1
+P(θx′ )
+·
+|X | ′
+P(O)
+P(X = x′ )
+N (θx′ )
+
+(17)
+
+x∈X
+
+x ∈X O∈O
+
+θx′ ∈Θx
+
+(22)
+
+Optimization must now take place within the new constrained log-likelihood L̂. To find the complete expression
+of (17), we must find the value of the Lagrange multiplier λ,
+
+can be rearranged so that when x′ = x, the first and second
+10
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+
+terms are subtracted, yielding the final form
+
+Rocha, V. H. N. and Cozman, F. G. A Credal Least Undefined Stable Semantics for Probabilistic Logic Programs
+and Probabilistic Argumentation. In Proceedings of the
+19th International Conference on Principles of Knowledge Representation and Reasoning, 2022.
+
+∂
+L̂(O) =
+∂px
+
+
+X
+P(θx )
+1
+1
+N (Iθx |= O)
+1−
+·
+|X | P(O)
+P(X = x)
+N (θx )
+θx ∈Θx
+
+Saccà, D. and Zaniolo, C. Deterministic and nondeterministic stable models. Journal of Logic and Computation, 7(5):555–579, 1997.
+
+X
+1
+P(θx )
+1 X
+N (Iθx |= O)
+;
+−
+·
+|X |
+P(O)
+P(X = x)
+N (θx )
+x, x̸=x
+
+θx ∈Θx
+
+(23)
+
+Sato, T. A statistical learning method for logic programs
+with distribution semantics. In International Conference
+on Logic Programming, 1995.
+
+call m = |X | and we get the expression in our claim.
+
+B. dPASP MNIST Addition Program
+
+Totis, P., Kimmig, A., and Raedt, L. D. Smproblog: Stable model semantics in problog and its applications in
+argumentation. ArXiv, abs/2110.01990, 2021.
+
+References
+
+Tuckey, D., Russo, A., and Broda, K. PASOCS: A parallel
+approximate solver for probabilistic logic programs under
+the credal semantics. CoRR, abs/2105.10908, 2021.
+
+Azzolini, D., Bellodi, E., and Riguzzi, F. Approximate
+inference in probabilistic answer set programming for
+statistical probabilities. In Dovier, A., Montanari, A., and
+Orlandini, A. (eds.), AIxIA 2022 – Advances in Artificial
+Intelligence, pp. 33–46, Cham, 2023.
+
+Yang, Z., Ishay, A., and Lee, J. Neurasp: Embracing neural
+networks into answer set programming. In Proceedings
+of the Twenty-Ninth International Joint Conference on
+Artificial Intelligence, IJCAI-20, 2020.
+
+Cozman, F. G. and Mauá, D. D. The joy of probabilistic
+answer set programming: Semantics, complexity, expressivity, inference. International Journal of Approximate
+Reasoning, 2020.
+Fierens, D., Van den Broeck, G., Renkens, J., Shterionov,
+D., Gutmann, B., Thon, I., Janssens, G., and de Raedt,
+L. Inference and learning in probabilistic logic programs
+using weighted boolean formulas. Theory and Practice
+of Logic Programming, 15:358–401, 2015.
+Gebser, M., Kaminski, R., Kaufmann, B., and Schaub, T.
+Answer set solving in practice. In Answer Set Solving in
+Practice, 2012.
+Gebser, M., Kaminski, R., Kaufmann, B., and Schaub,
+T. Multi-shot ASP solving with clingo. CoRR,
+abs/1705.09811, 2017.
+Janhunen, T., Niemelä, I., Seipel, D., Simons, P., and You, J.H. Unfolding partiality and disjunctions in stable model
+semantics. ACM Trans. Comput. Logic, 7, 2006.
+Kingma, D. P. and Ba, J. Adam: A method for stochastic
+optimization, 2017.
+Lifschitz, V. Answer Set Programming. Springer Cham,
+2019.
+Manhaeve, R., Dumančić, S., Kimmig, A., Demeester, T.,
+and De Raedt, L. Neural probabilistic logic programming
+in deepproblog. Artificial Intelligence, 298, 2021.
+Przymusinski, T. Stable semantics for disjunctive programs.
+New Generation Computing, 9:401–424, 1991.
+11
+
+dPASP: Differentiable Probabilistic Answer Set Programming
+% Addition of MNIST digits.
+#python
+import torch
+import torchvision
+class Net(torch.nn.Module):
+def __init__(self):
+super().__init__()
+self.encoder = torch.nn.Sequential(
+torch.nn.Conv2d(1, 6, 5),
+torch.nn.MaxPool2d(2, 2),
+torch.nn.ReLU(True),
+torch.nn.Conv2d(6, 16, 5),
+torch.nn.MaxPool2d(2, 2),
+torch.nn.ReLU(True)
+)
+self.classifier = torch.nn.Sequential(
+torch.nn.Linear(16 * 4 * 4, 120),
+torch.nn.ReLU(),
+torch.nn.Linear(120, 84),
+torch.nn.ReLU(),
+torch.nn.Linear(84, 10),
+torch.nn.Softmax(1)
+)
+def forward(self, x):
+x = self.encoder(x)
+x = x.view(-1, 16 * 4 * 4)
+x = self.classifier(x)
+return x
+def digit_net(): return Net()
+def mnist_data():
+train = torchvision.datasets.MNIST(root = "/tmp", train = True, download = True)
+test = torchvision.datasets.MNIST(root = "/tmp", train = False, download = True)
+return train.data.float().reshape(len(train), 1, 28, 28)/255., train.targets, \
+test.data.float().reshape(len(test), 1, 28, 28)/255., test.targets
+def normalize(X_R, Y_R, X_T, Y_T, mu, sigma):
+return (X_R-mu)/sigma, Y_R, (X_T-mu)/sigma, Y_T
+train_X, train_Y, test_X, test_Y = normalize(*mnist_data(), 0.1307, 0.3081)
+def pick_slice(data, which):
+h = len(data)//2
+return slice(h, len(data)) if which else slice(0, h)
+def mnist_images_train(which): return train_X[pick_slice(train_X, which)]
+def mnist_images_test(which): return test_X[pick_slice(test_X, which)]
+def mnist_labels_train():
+labels = torch.concatenate((train_Y[:(h := len(train_Y)//2)].reshape(-1, 1),
+train_Y[h:].reshape(-1, 1)), axis=1)
+return [[f"sum({x.item() + y.item()})"] for x, y in labels]
+#end.
+input(0) ∼ test(@mnist_images_test(0)), train(@mnist_images_train(0)).
+input(1) ∼ test(@mnist_images_test(1)), train(@mnist_images_train(1)).
+?::digit(X, {0..9}) as @digit_net with optim = "Adam", lr = 0.001 :- input(X).
+sum(Z) :- digit(0, X), digit(1, Y), Z = X + Y.
+#semantics maxent.
+#learn @mnist_labels_train, lr = 1., niters = 5, alg = "lagrange", batch = 1000.
+
+12
+
+
